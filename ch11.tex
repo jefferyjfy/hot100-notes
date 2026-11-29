@@ -1,0 +1,625 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 11 章 · 栈与单调栈}
+
+% ============================================================
+% 第 11 章 第 1 页：本章全景与识别信号
+% ============================================================
+\begin{frame}[label=ch11]{第 11 章\quad 栈与单调栈：后进先出与“候车室”思想}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{大白话理解（两类核心用法）}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{普通栈（嵌套与回退）}：像一摞盘子，最近打开的括号或子任务必须最先关闭，天然适合处理\textbf{对称配对、嵌套解码、同步维护历史最值}。
+        \item \textbf{单调栈（候车室）}：只存“还没等到答案的下标”，对应数值保持单调；新元素打破单调性时，栈顶立刻弹出结算，总时间严格 $O(n)$。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号}
+      \footnotesize
+      \begin{itemize}
+        \item 括号匹配、带嵌套括号的表达式/字符串解析；
+        \item 需要 $O(1)$ 查询栈内最小值（辅助栈同步记录）；
+        \item “下一个更大/更暖/更高元素”或“左右第一个更矮柱子”。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \begin{exampleblock}{本章 5 道例题（由浅入深）}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.32}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{栈类型与核心考点} \\
+        \midrule
+        \hyperlink{q20}{\textbf{20. 有效的括号}} & 普通栈：右括号必须匹配最近的左括号 \\
+        \hyperlink{q155}{\textbf{155. 最小栈}} & 辅助栈：同步记录每个深度的前缀最小值 \\
+        \hyperlink{q394}{\textbf{394. 字符串解码}} & 状态栈：遇 \texttt{[} 保存现场，遇 \texttt{]} 弹出拼接 \\
+        \hyperlink{q739}{\textbf{739. 每日温度}} & 单调递减栈：找右边第一个更大的数 \\
+        \hyperlink{q84}{\textbf{84. 柱状图最大矩形}} & 单调递增栈 + 哨兵：一次弹栈拿到左右边界 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 11 章 第 2 页：通用思维框架与代码骨架
+% ============================================================
+\begin{frame}[fragile]{栈与单调栈通用框架：单调栈为何能同时知道“左右边界”？}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \textbf{\small\textcolor{ink}{单调栈通用骨架（以找右边更大为例）}}
+\begin{lstlisting}
+stack = []
+ans = [0] * len(nums)
+
+for i, x in enumerate(nums):
+    while stack and nums[stack[-1]] < x:
+        j = stack.pop()
+        ans[j] = i - j
+    stack.append(i)
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L1}：\texttt{stack} 一律存\textbf{下标}，既能算距离/宽度，也能通过 \texttt{nums[idx]} 取值。
+        \item \textbf{L5--L7}：新元素 \texttt{x} 打破单调性时弹栈并结算；若找“更小”，把 \texttt{<} 改为 \texttt{>}。
+        \item \textbf{L8}：当前下标 \texttt{i} 入栈，等待它自己的答案。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \begin{block}{单调递增栈的神奇性质（84 题的钥匙）}
+      \footnotesize
+      维护\textbf{单调递增栈}（遇到更小的 \texttt{x} 就弹栈）时，下标 \texttt{j} 被当前下标 \texttt{i} 弹出，立刻免费得到\textbf{两个信息}：
+      \begin{enumerate}
+        \item \textbf{右边第一个比 \texttt{h[j]} 小的柱子}：就是把 \texttt{j} 弹出来的 \textcolor{ink}{\textbf{\texttt{i}}}；
+        \item \textbf{左边第一个比 \texttt{h[j]} 小的柱子}：就是 \texttt{j} 弹出后，压在它下面的\textbf{新栈顶 \textcolor{ink}{\texttt{stack[-1]}}}。
+      \end{enumerate}
+      \smallskip
+      因此 \texttt{j} 可覆盖的开区间为 \texttt{(left, i)}，宽度等于 \texttt{i - left - 1}。
+    \end{block}
+    \begin{alertblock}{普通栈核心口诀}
+      \scriptsize
+      遇到“开启符号”（左括号、\texttt{[}）就\textbf{入栈存档}；遇到“闭合符号”（右括号、\texttt{]}）就\textbf{出栈配对或恢复现场}。
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 20 有效的括号 (1/2)
+% ============================================================
+\begin{frame}[label=q20]{20\quad 有效的括号（1/2：最近未匹配左括号原则）}
+\textbf{\small 题意：}给定只包含 \texttt{()[]\{\}} 的字符串 \texttt{s}，判断括号是否按正确类型和正确嵌套顺序闭合。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么必须用栈，不能只数个数？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{反例}：\texttt{"([)]"} 左右括号数量相等，但交叉嵌套不合法。
+        \item \textbf{核心性质}：每遇到一个右括号，它必须与\textbf{最近出现、尚未闭合的左括号}匹配——这正是栈的\textbf{后进先出（LIFO）}。
+        \item 用哈希表 \texttt{pairs} 把右括号映射到对应左括号：遇左括号入栈；遇右括号判栈非空且栈顶匹配后弹栈；扫完后栈必须为空。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{s = "([\{\}])"}}}\par
+    \vspace{2pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabularx}{\linewidth}{@{}cclX@{}}
+      \toprule
+      步 & 字符 & 动作 & 操作后栈 \\
+      \midrule
+      1 & \texttt{(} & 左括号，入栈 & \texttt{['(']} \\
+      2 & \texttt{[} & 左括号，入栈 & \texttt{['(', '[']} \\
+      3 & \texttt{\{} & 左括号，入栈 & \texttt{['(', '[', '\{']} \\
+      4 & \texttt{\}} & 匹配栈顶 \texttt{\{}，弹栈 & \texttt{['(', '[']} \\
+      5 & \texttt{]} & 匹配栈顶 \texttt{[}，弹栈 & \texttt{['(']} \\
+      6 & \texttt{)} & 匹配栈顶 \texttt{(}，弹栈 & \texttt{[]} $\Rightarrow$ \textcolor{ink}{\textbf{合法 \texttt{True}}} \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 20 有效的括号 (2/2)
+% ============================================================
+\begin{frame}[fragile]{20\quad 有效的括号（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}
+def isValid(s: str) -> bool:
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in s:
+        if ch in pairs:
+            if not stack:
+                return False
+            if stack.pop() != pairs[ch]:
+                return False
+        else:
+            stack.append(ch)
+    return not stack
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（单次遍历）；\textbf{空间 $O(n)$}（最坏全为左括号）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：建立“右括号 $\rightarrow$ 对应左括号”的映射，便于 O(1) 判类型与配对。
+        \item \textbf{L5--L9}：遇到右括号时，先检查栈是否为空（多余右括号），再弹出栈顶核对是否配对。
+        \item \textbf{L10--L11}：遇到左括号直接入栈等待闭合。
+        \item \textbf{L12}：遍历结束后栈必须为空，否则说明有多余未闭合的左括号。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{忘记判空（L6）}：输入 \texttt{"]"} 时直接 \texttt{stack.pop()} 会抛异常。
+        \item \textbf{最后直接 \texttt{return True}（L12）}：输入 \texttt{"(("} 会误判为合法，必须返回 \texttt{not stack}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 155 最小栈 (1/2)
+% ============================================================
+\begin{frame}[label=q155]{155\quad 最小栈（1/2：辅助栈同步记录前缀最小值）}
+\textbf{\small 题意：}设计一个支持 \texttt{push}、\texttt{pop}、\texttt{top}，且能在\textbf{常数时间 $O(1)$} 内检索最小元素 \texttt{getMin} 的栈。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{痛点与直觉：为什么不能只用一个变量存 \texttt{min}？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{痛点}：只记一个全局最小值变量，一旦这个最小值被 \texttt{pop()} 弹走，你不知道“剩下的数里谁最小”，只能 $O(n)$ 重新扫描。
+        \item \textbf{核心思路}：维护一个与数据栈 \texttt{stk} \textbf{严格同步升降}的辅助栈 \texttt{min\_stk}。
+        \item \texttt{min\_stk} 的每个位置保存“从栈底到当前深度为止的最小值”：入栈时压入 \texttt{min(val, min\_stk[-1])}，出栈时两栈一起弹。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{同步推演：\texttt{push(-2), push(0), push(-3), pop()}}}\par
+    \vspace{2pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}lllX@{}}
+      \toprule
+      操作 & \texttt{stk} & \texttt{min\_stk}（含哨兵 $\infty$） & \texttt{getMin()} \\
+      \midrule
+      初始 & \texttt{[]} & \texttt{[inf]} & -- \\
+      \texttt{push(-2)} & \texttt{[-2]} & \texttt{[inf, -2]} & \texttt{-2} \\
+      \texttt{push(0)} & \texttt{[-2, 0]} & \texttt{[inf, -2, -2]} & \texttt{-2} \\
+      \texttt{push(-3)} & \texttt{[-2, 0, -3]} & \texttt{[inf, -2, -2, -3]} & \textcolor{ink}{\textbf{\texttt{-3}}} \\
+      \texttt{pop()} & \texttt{[-2, 0]} & \texttt{[inf, -2, -2]} & \textcolor{ink}{\textbf{\texttt{-2}}} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \footnotesize\textcolor{muted}{预先在 \texttt{min\_stk} 放哨兵 \texttt{inf}，省去每次 \texttt{push} 时的判空分支。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 155 最小栈 (2/2)
+% ============================================================
+\begin{frame}[fragile]{155\quad 最小栈（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{8.0}\selectfont\color{black}]
+class MinStack:
+    def __init__(self):
+        self.stk = []
+        self.min_stk = [float("inf")]
+
+    def push(self, val: int) -> None:
+        self.stk.append(val)
+        cur = min(val, self.min_stk[-1])
+        self.min_stk.append(cur)
+
+    def pop(self) -> None:
+        self.stk.pop()
+        self.min_stk.pop()
+
+    def top(self) -> int:
+        return self.stk[-1]
+
+    def getMin(self) -> int:
+        return self.min_stk[-1]
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{所有操作时间 $O(1)$}；\textbf{空间 $O(n)$}（辅助栈与数据栈同长度）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L4}：\texttt{stk} 存原始数据；\texttt{min\_stk} 预置 \texttt{inf} 哨兵存同步前缀最小值。
+        \item \textbf{L6--L9}：数据入栈，同时将新值与旧最小值的较小者压入 \texttt{min\_stk}。
+        \item \textbf{L11--L13}：两栈同步弹出，自动回退到上一层深度对应的最小值。
+        \item \textbf{L15--L19}：\texttt{top} 和 \texttt{getMin} 直接 $O(1)$ 读取各自栈顶。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{非同步写法漏处理重复最小值}：若只在 \texttt{val < min} 时入辅助栈，遇到两个相同的最小值弹掉一个就会出错；同步栈写法彻底杜绝此坑。
+        \item \textbf{忘记同时 \texttt{pop} 辅助栈（L13）}：会导致后续 \texttt{getMin} 返回已删除的过期值。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 394 字符串解码 (1/2)
+% ============================================================
+\begin{frame}[label=q394]{394\quad 字符串解码（1/2：嵌套括号的状态保存与恢复）}
+\textbf{\small 题意：}给定编码字符串，规则为 \texttt{k[encoded\_string]} 表示方括号内字符串重复 \texttt{k} 次（支持多层嵌套），返回解码后的字符串。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{把括号当成“函数调用现场”}
+      \footnotesize
+      维护两个当前状态：\texttt{cur}（当前层已拼好的字符串）和 \texttt{num}（当前读到的重复倍数）：
+      \begin{itemize}
+        \item \textbf{数字}：可能是多位数，写 \texttt{num = num * 10 + int(ch)}；
+        \item \textbf{字母}：直接拼到 \texttt{cur += ch}；
+        \item \textbf{遇到 \texttt{[}}：把外层现场 \texttt{(cur, num)} 压栈存档，重置 \texttt{cur = "", num = 0} 进入内层；
+        \item \textbf{遇到 \texttt{]}}：弹出外层 \texttt{(prev, k)}，把内层重复 \texttt{k} 次接回外层：\texttt{cur = prev + cur * k}。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{s = "3[a2[c]]"}}}\par
+    \vspace{2pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\linewidth}{@{}ccllX@{}}
+      \toprule
+      字符 & \texttt{num} & \texttt{cur} & 栈（外层现场） & 说明 \\
+      \midrule
+      \texttt{3} & 3 & \texttt{""} & \texttt{[]} & 累加倍数 \\
+      \texttt{[} & 0 & \texttt{""} & \texttt{[("",3)]} & 存档并重置 \\
+      \texttt{a} & 0 & \texttt{"a"} & \texttt{[("",3)]} & 拼接字母 \\
+      \texttt{2} & 2 & \texttt{"a"} & \texttt{[("",3)]} & 累加倍数 \\
+      \texttt{[} & 0 & \texttt{""} & \texttt{[("",3),("a",2)]} & 存档并重置 \\
+      \texttt{c} & 0 & \texttt{"c"} & \texttt{[("",3),("a",2)]} & 拼接字母 \\
+      \texttt{]} & 0 & \texttt{"acc"} & \texttt{[("",3)]} & \texttt{"a"+"c"*2} \\
+      \texttt{]} & 0 & \textcolor{ink}{\textbf{\texttt{"accaccacc"}}} & \texttt{[]} & \texttt{""+"acc"*3} \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 394 字符串解码 (2/2)
+% ============================================================
+\begin{frame}[fragile]{394\quad 字符串解码（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}
+def decodeString(s: str) -> str:
+    stack = []
+    cur, num = "", 0
+    for ch in s:
+        if ch.isdigit():
+            num = num * 10 + int(ch)
+        elif ch == "[":
+            stack.append((cur, num))
+            cur, num = "", 0
+        elif ch == "]":
+            prev, k = stack.pop()
+            cur = prev + cur * k
+        else:
+            cur += ch
+    return cur
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(S)$}、\textbf{空间 $O(S)$}，其中 $S$ 为解码后最终字符串的长度。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：\texttt{stack} 存外层现场元组 \texttt{(prev\_str, repeat\_k)}；\texttt{cur, num} 为当前层状态。
+        \item \textbf{L5--L6}：连续数字按十进制累乘（如 \texttt{"12"} 读成 12）。
+        \item \textbf{L7--L9}：进入括号前保存外层字符串与倍数，并清空当前状态。
+        \item \textbf{L10--L12}：退出括号时恢复外层 \texttt{prev}，将当前层重复 \texttt{k} 次后拼接。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{只按个位数解析 \texttt{int(ch)}（L6）}：遇到 \texttt{"100[a]"} 会出错，必须写 \texttt{num = num * 10 + int(ch)}。
+        \item \textbf{遇 \texttt{[} 后忘记清空 \texttt{cur, num}（L9）}：内层会把外层字符和旧倍数带进去重复拼接。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 739 每日温度 (1/2)
+% ============================================================
+\begin{frame}[label=q739]{739\quad 每日温度（1/2：思路与栈变化推演）}
+\textbf{\small 题意：}给定每天的温度数组 \texttt{temperatures}，返回数组 \texttt{ans}，其中 \texttt{ans[i]} 表示第 \texttt{i} 天之后\textbf{还要等几天}才会出现更暖和的温度（若没有填 \texttt{0}）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.44\textwidth}
+    \begin{block}{为什么暴力慢？单调栈怎么省时间？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力}：对每一天 $i$，往后逐天找第一个比它高的温度，最坏 $O(n^2)$。
+        \item \textbf{直觉}：从左往右扫描温度。如果今天比昨天冷，昨天还没等到答案，今天也没等到，两人都放进栈里等。
+        \item 一旦某天温度升高，\textbf{栈顶所有比今天冷的日子，全都同时等到了第一个更暖的日子}，依次弹栈写答案 \texttt{i - j}。
+        \item 扫描完还留在栈里的人，后面没有更暖的天，保持初始值 \texttt{0}。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.53\textwidth}
+    \textbf{\small\textcolor{ink}{逐步推演：\texttt{T = [73, 71, 69, 72, 76]}}}\par
+    \vspace{2pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabularx}{\linewidth}{@{}cc>{\raggedright\arraybackslash}p{3.0cm}X@{}}
+      \toprule
+      $i$ & 温度 & 动作与结算 & 操作后栈（下标:温度） \\
+      \midrule
+      0 & 73 & 栈空，0 入栈 & \texttt{[0:73]} \\
+      1 & 71 & $71 \le 73$，1 入栈 & \texttt{[0:73, 1:71]} \\
+      2 & 69 & $69 \le 71$，2 入栈 & \texttt{[0:73, 1:71, 2:69]} \\
+      3 & 72 & \textcolor{ink}{\textbf{弹 2}}：\texttt{ans[2]=1}\newline\textcolor{ink}{\textbf{弹 1}}：\texttt{ans[1]=2}\newline $72 \le 73$ 停，3 入栈 & \texttt{[0:73, 3:72]} \\
+      4 & 76 & \textcolor{ink}{\textbf{弹 3}}：\texttt{ans[3]=1}\newline\textcolor{ink}{\textbf{弹 0}}：\texttt{ans[0]=4}\newline 4 入栈 & \texttt{[4:76]} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{ink}{\footnotesize 最终输出：\texttt{ans = [4, 2, 1, 1, 0]}。每个下标只入栈一次、出栈最多一次。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 739 每日温度 (2/2)
+% ============================================================
+\begin{frame}[fragile]{739\quad 每日温度（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}
+def dailyTemperatures(temps: list[int]):
+    n = len(temps)
+    ans = [0] * n
+    stack = []
+
+    for i, t in enumerate(temps):
+        while stack and temps[stack[-1]] < t:
+            prev_day = stack.pop()
+            ans[prev_day] = i - prev_day
+        stack.append(i)
+
+    return ans
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每下标最多入栈 1 次、出栈 1 次，总操作 $\le 2n$）；\textbf{空间 $O(n)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L4}：\texttt{ans} 默认全 0；\texttt{stack} 存尚未等到更暖天气的下标（对应温度单调递减）。
+        \item \textbf{L7}：只要今天温度 \texttt{t} 严格高于栈顶那天的温度，栈顶就迎来答案。
+        \item \textbf{L8--L9}：弹出 \texttt{prev\_day}，等待天数就是下标差 \texttt{i - prev\_day}。
+        \item \textbf{L10}：今天 \texttt{i} 入栈，继续等待后面的更高温度。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{严格小于 \texttt{<}（L7）}：温度相同不算更暖，不能写 \texttt{<=}。
+        \item \textbf{栈里存下标}：只存温度值的话，弹出时算不出等待天数。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 84 柱状图中最大的矩形 (1/2)
+% ============================================================
+\begin{frame}[label=q84]{84\quad 柱状图中最大的矩形（1/2：几何直觉与图解）}
+\textbf{\small 题意：}给定非负整数数组 \texttt{heights} 表示柱状图中每根柱子的高度（每根宽度为 1），求能勾勒出来的\textbf{最大矩形面积}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+    \begin{block}{核心转化：固定高度，求最大宽度}
+      \footnotesize
+      最大矩形的高度，\textbf{一定等于某根柱子 $j$ 的高度 \texttt{h[j]}}。\par\smallskip
+      那以 \texttt{h[j]} 为高的矩形，左右最多能宽到哪？
+      \begin{itemize}
+        \item 向左扩，直到遇到\textbf{左边第一个比它矮的柱子 \texttt{left}}；
+        \item 向右扩，直到遇到\textbf{右边第一个比它矮的柱子 \texttt{right}}；
+        \item 宽度 = \texttt{right - left - 1}，面积 = \texttt{h[j] * 宽度}。
+      \end{itemize}
+      用\textbf{单调递增栈}：遇到更矮的柱子 \texttt{i} 时，弹出的栈顶 \texttt{j} 恰好以 \texttt{i} 为右界、以新栈顶为左界。
+    \end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \textbf{\small\textcolor{ink}{图解：\texttt{heights = [2, 1, 5, 6, 2, 3]}}}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.52]
+        \draw[->,muted] (-0.5,0) -- (8.8,0);
+        \draw[dashed,muted] (0,0) rectangle (0.9,0.2);
+        \node[muted,font=\tiny] at (0.45,-0.4) {0(哨)};
+        \foreach \x/\h/\idx in {1/2/1, 2/1/2, 3/5/3, 4/6/4, 5/2/5, 6/3/6}{
+          \draw[fill=inklight,draw=inkmid] (\x,0) rectangle (\x+0.9,\h);
+          \node[font=\scriptsize] at (\x+0.45,\h+0.35) {\h};
+          \node[muted,font=\tiny] at (\x+0.45,-0.4) {\idx};
+        }
+        \draw[fill=inkhead,draw=ink,very thick,opacity=0.9] (3,0) rectangle (4.9,5);
+        \node[ink,font=\scriptsize\bfseries] at (3.95,2.5) {面积 $5\times 2=10$};
+        \draw[dashed,muted] (7,0) rectangle (7.9,0.2);
+        \node[muted,font=\tiny] at (7.45,-0.4) {7(哨)};
+        \draw[{Stealth}-,inkmid,thick] (2.45,1.2) -- (2.45,3.2) node[above,font=\tiny] {left=2};
+        \draw[{Stealth}-,ink,thick] (5.45,2.2) -- (5.45,3.8) node[above,font=\tiny] {right=5};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{遍历到下标 5（高 2）时，先弹出下标 4（高 6，面积 6），再弹出下标 3（高 5，\texttt{left=2, right=5}，宽 $5-2-1=2$，面积 \textbf{10}）。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 84 柱状图中最大的矩形 (2/2)
+% ============================================================
+\begin{frame}[fragile]{84\quad 柱状图中最大的矩形（2/2：完整代码与哨兵技巧）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.9}{8.4}\selectfont\color{black}]
+def largestRectangleArea(heights: list[int]):
+    h = [0] + heights + [0]
+    stack = [0]
+    best = 0
+
+    for i in range(1, len(h)):
+        while h[stack[-1]] > h[i]:
+            mid = stack.pop()
+            height = h[mid]
+            width = i - stack[-1] - 1
+            best = max(best, height * width)
+        stack.append(i)
+
+    return best
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$，空间 $O(n)$}；相同高度留在栈中时，较早那根最终会覆盖完整宽度。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：首尾各补一个高度 0 的哨兵；左哨兵下标 0 预先入栈。
+        \item \textbf{L7}：当前柱子 \texttt{h[i]} 比栈顶矮，说明栈顶柱子无法继续向右延伸。
+        \item \textbf{L8--L11}：弹出 \texttt{mid} 作为矩形高度，右界是 \texttt{i}，左界是新栈顶 \texttt{stack[-1]}，计算面积并更新最大值。
+        \item \textbf{L12}：当前柱子入栈，维持栈内高度单调非降。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点（哨兵妙用）}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{左补 0}：高度 0 永不被弹出，栈永不为空，省去 \texttt{if stack else -1}。
+        \item \textbf{右补 0}：扫到末尾时，把栈里剩余柱子一次性全部逼出来结算。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch11}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

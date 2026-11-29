@@ -1,0 +1,169 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>堆与TopK · HOT 100 算法精讲</title><style>*{box-sizing:border-box}html{scroll-padding:20px}body{margin:0;color:#263c43;font:17px/1.8 'Microsoft YaHei',sans-serif}a{color:#18604c;text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:285px;padding:24px 18px;background:#f4f7f5;border-right:1px solid #dbe3df;overflow:auto}aside a{display:block;text-decoration:none;padding:4px 8px}aside a:hover,aside a:focus{background:#dcebe4}summary{cursor:pointer;font-weight:bold}aside>details>summary{font-size:21px;margin-bottom:12px}aside details details{margin:8px 0}aside details details summary{font-size:15px}aside details details a{font-size:14px;margin-left:10px}main{max-width:1260px;margin-left:285px;padding:44px clamp(20px,5vw,85px) 15vh}h1,h2,h3,h4{line-height:1.45}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:28px;border-top:1px solid #ccdcd6;padding-top:22px}h3{font-size:22px;margin-top:32px}h4{font-size:18px;color:#26574b;margin:20px 0 6px}p{margin:8px 0}li{margin:4px 0}pre{background:#162c30;color:#edf6f4;padding:18px;overflow:auto;border-radius:8px;font:15px/1.7 Consolas,monospace}p code,li code,td code{font-size:.93em;background:#eff4f2;padding:1px 3px}.table{overflow:auto}table{border-collapse:collapse;font-size:15px;margin:12px 0}td{border:1px solid #d5e1dd;padding:6px 10px}tr:first-child{background:#edf5f1}footer{margin-top:40px}.contents{padding-left:0;list-style:none}.contents li{border-bottom:1px solid #dce4e1;padding:7px 0}.contents small{color:#60736d;margin-left:12px}@media(max-width:760px){aside{position:static;width:auto;border-bottom:1px solid #dbe3df;padding:10px 16px}main{margin:0;padding:18px 16px 12vh}pre{font-size:13px}}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><aside><details open id="menu"><summary>HOT 100 算法精讲</summary><nav><a href="index.html">全书目录</a><details ><summary>01 · 哈希表</summary><a href="ch01.html">本章提要与通用框架</a><a href="ch01.html#p1">1 · 两数之和</a><a href="ch01.html#p49">49 · 字母异位词分组</a><a href="ch01.html#p128">128 · 最长连续序列</a></details><details ><summary>02 · 双指针</summary><a href="ch02.html">本章提要与通用框架</a><a href="ch02.html#p283">283 · 移动零</a><a href="ch02.html#p11">11 · 盛最多水的容器</a><a href="ch02.html#p15">15 · 三数之和</a><a href="ch02.html#p42">42 · 接雨水</a><a href="ch02.html#p75">75 · 颜色分类</a></details><details ><summary>03 · 滑动窗口与单调队列</summary><a href="ch03.html">本章提要与通用框架</a><a href="ch03.html#p3">3 · 无重复字符的最长子串</a><a href="ch03.html#p438">438 · 找到字符串中所有字母异位词</a><a href="ch03.html#p76">76 · 最小覆盖子串</a><a href="ch03.html#p239">239 · 滑动窗口最大值</a></details><details ><summary>04 · 前缀和与数组技巧</summary><a href="ch04.html">本章提要与通用框架</a><a href="ch04.html#p560">560 · 和为 K 的子数组</a><a href="ch04.html#p437">437 · 路径总和 III</a><a href="ch04.html#p56">56 · 合并区间</a><a href="ch04.html#p189">189 · 轮转数组</a><a href="ch04.html#p238">238 · 除了自身以外数组的乘积</a><a href="ch04.html#p41">41 · 缺失的第一个正数</a></details><details ><summary>05 · 矩阵与网格技巧</summary><a href="ch05.html">本章提要与通用框架</a><a href="ch05.html#p73">73 · 矩阵置零</a><a href="ch05.html#p54">54 · 螺旋矩阵</a><a href="ch05.html#p48">48 · 旋转图像</a><a href="ch05.html#p240">240 · 搜索二维矩阵 II</a></details><details ><summary>06 · 链表高频套路</summary><a href="ch06.html">本章提要与通用框架</a><a href="ch06.html#p160">160 · 相交链表</a><a href="ch06.html#p206">206 · 反转链表</a><a href="ch06.html#p234">234 · 回文链表</a><a href="ch06.html#p141">141 · 环形链表</a><a href="ch06.html#p142">142 · 环形链表 II</a><a href="ch06.html#p21">21 · 合并两个有序链表</a><a href="ch06.html#p2">2 · 两数相加</a><a href="ch06.html#p19">19 · 删除链表的倒数第 N 个结点</a><a href="ch06.html#p24">24 · 两两交换链表中的节点</a><a href="ch06.html#p25">25 · K 个一组翻转链表</a><a href="ch06.html#p138">138 · 随机链表的复制</a><a href="ch06.html#p148">148 · 排序链表</a><a href="ch06.html#p23">23 · 合并 K 个升序链表</a><a href="ch06.html#p146">146 · LRU 缓存</a></details><details ><summary>07 · 二叉树核心遍历与构造</summary><a href="ch07.html">本章提要与通用框架</a><a href="ch07.html#p94">94 · 二叉树的中序遍历</a><a href="ch07.html#p104">104 · 二叉树的最大深度</a><a href="ch07.html#p226">226 · 翻转二叉树</a><a href="ch07.html#p101">101 · 对称二叉树</a><a href="ch07.html#p543">543 · 二叉树的直径</a><a href="ch07.html#p102">102 · 二叉树的层序遍历</a><a href="ch07.html#p108">108 · 将有序数组转换为二叉搜索树</a><a href="ch07.html#p98">98 · 验证二叉搜索树</a><a href="ch07.html#p230">230 · 二叉搜索树中第 K 小的元素</a><a href="ch07.html#p199">199 · 二叉树的右视图</a><a href="ch07.html#p114">114 · 二叉树展开为链表</a><a href="ch07.html#p105">105 · 从前序与中序遍历序列构造二叉树</a><a href="ch07.html#p236">236 · 二叉树的最近公共祖先</a><a href="ch07.html#p124">124 · 二叉树中的最大路径和</a></details><details ><summary>08 · 图论搜索与前缀树</summary><a href="ch08.html">本章提要与通用框架</a><a href="ch08.html#p200">200 · 岛屿数量</a><a href="ch08.html#p994">994 · 腐烂的橘子</a><a href="ch08.html#p207">207 · 课程表</a><a href="ch08.html#p208">208 · 实现 Trie (前缀树)</a></details><details ><summary>09 · 回溯与剪枝</summary><a href="ch09.html">本章提要与通用框架</a><a href="ch09.html#p46">46 · 全排列</a><a href="ch09.html#p78">78 · 子集</a><a href="ch09.html#p17">17 · 电话号码的字母组合</a><a href="ch09.html#p39">39 · 组合总和</a><a href="ch09.html#p22">22 · 括号生成</a><a href="ch09.html#p79">79 · 单词搜索</a><a href="ch09.html#p131">131 · 分割回文串</a><a href="ch09.html#p51">51 · N 皇后</a></details><details ><summary>10 · 二分查找</summary><a href="ch10.html">本章提要与通用框架</a><a href="ch10.html#p35">35 · 搜索插入位置</a><a href="ch10.html#p74">74 · 搜索二维矩阵</a><a href="ch10.html#p34">34 · 查找元素的第一个和最后一个位置</a><a href="ch10.html#p33">33 · 搜索旋转排序数组</a><a href="ch10.html#p153">153 · 寻找旋转排序数组中的最小值</a><a href="ch10.html#p4">4 · 寻找两个正序数组的中位数</a></details><details ><summary>11 · 栈与单调栈</summary><a href="ch11.html">本章提要与通用框架</a><a href="ch11.html#p20">20 · 有效的括号</a><a href="ch11.html#p155">155 · 最小栈</a><a href="ch11.html#p394">394 · 字符串解码</a><a href="ch11.html#p739">739 · 每日温度</a><a href="ch11.html#p84">84 · 柱状图中最大的矩形</a></details><details open><summary>12 · 堆与TopK</summary><a href="ch12.html">本章提要与通用框架</a><a href="ch12.html#p215">215 · 数组中的第 K 个最大元素</a><a href="ch12.html#p347">347 · 前 K 个高频元素</a><a href="ch12.html#p295">295 · 数据流的中位数</a></details><details ><summary>13 · 贪心与位运算数学技巧</summary><a href="ch13.html">本章提要与通用框架</a><a href="ch13.html#p121">121 · 买卖股票的最佳时机</a><a href="ch13.html#p55">55 · 跳跃游戏</a><a href="ch13.html#p45">45 · 跳跃游戏 II</a><a href="ch13.html#p763">763 · 划分字母区间</a><a href="ch13.html#p136">136 · 只出现一次的数字</a><a href="ch13.html#p169">169 · 多数元素</a><a href="ch13.html#p31">31 · 下一个排列</a><a href="ch13.html#p287">287 · 寻找重复数</a></details><details ><summary>14 · 一维动态规划与背包</summary><a href="ch14.html">本章提要与通用框架</a><a href="ch14.html#p70">70 · 爬楼梯</a><a href="ch14.html#p118">118 · 杨辉三角</a><a href="ch14.html#p198">198 · 打家劫舍</a><a href="ch14.html#p279">279 · 完全平方数</a><a href="ch14.html#p322">322 · 零钱兑换</a><a href="ch14.html#p139">139 · 单词拆分</a><a href="ch14.html#p300">300 · 最长递增子序列</a><a href="ch14.html#p53">53 · 最大子数组和</a><a href="ch14.html#p152">152 · 乘积最大子数组</a><a href="ch14.html#p416">416 · 分割等和子集</a><a href="ch14.html#p32">32 · 最长有效括号</a></details><details ><summary>15 · 二维与多维动态规划</summary><a href="ch15.html">本章提要与通用框架</a><a href="ch15.html#p62">62 · 不同路径</a><a href="ch15.html#p64">64 · 最小路径和</a><a href="ch15.html#p5">5 · 最长回文子串</a><a href="ch15.html#p1143">1143 · 最长公共子序列</a><a href="ch15.html#p72">72 · 编辑距离</a></details></nav></details></aside><main><h1>12 · 堆与TopK</h1><p><a href="ch12.pdf">阅读本章 PDF</a>　<a href="ch12.tex" download>下载 TeX 源码</a></p><h3>第 12 章  堆与 Top-K：只维护最关心的那几个最值</h3><h4>大白话理解（把它当成“VIP 席位榜单”）</h4>
+<p>全排序要花 \(O(n \log n)\) 把所有人的名次都排出来；但很多题只关心<strong>前 \(k\) 名</strong>或<strong>动态插入时的中位数</strong>。<br></p>
+<p><strong>堆（优先队列）</strong>像一个自动把最值顶到门口的榜单：</p>
+<ul>
+<li>\(O(1)\) 查看堆顶最值，\(O(\log k)\) 插入或弹出；
+</li>
+<li>找<strong>前 \(k\) 大</strong>，反而用<strong>容量为 \(k\) 的小顶堆</strong>——堆顶是 \(k\) 人里的“守门员（最弱者）”，新人比它强就顶掉它！
+</li></ul>
+<h4>做题识别信号</h4>
+<ul>
+<li>“第 \(k\) 大 / 第 \(k\) 小”、“前 \(k\) 个高频元素”；
+</li>
+<li>数据源源不断到达（数据流），要求随时查询当前最值或中位数；
+</li>
+<li>Python 内置 <code>heapq</code> 默认是<strong>小顶堆</strong>，大顶堆只需存<strong>相反数 <code>-x</code></strong>。
+</li></ul>
+<h4>本章 3 道例题（由浅入深）</h4>
+<div class="table"><table><tr><td><strong>题目</strong></td><td><strong>堆结构与核心考点</strong></td></tr><tr><td><a href="#p215"><strong>215. 第 K 个最大元素</strong></a></td><td>容量 \(k\) 小顶堆：守门员机制，\(O(n \log k)\)</td></tr><tr><td><a href="#p347"><strong>347. 前 K 个高频元素</strong></a></td><td>哈希计数 + 容量 \(k\) 小顶堆：按 <code>(freq, num)</code> 排序</td></tr><tr><td><a href="#p295"><strong>295. 数据流的中位数</strong></a></td><td>对顶堆（左大顶堆 + 右小顶堆）：\(O(\log n)\) 维护中位数</td></tr></table></div>
+<h4>核心口诀</h4>
+<ul>
+<li><strong>Top-K 大用小顶堆，Top-K 小用大顶堆</strong>（堆顶负责淘汰）；
+</li>
+<li><strong>动态中位数用对顶堆</strong>：左半大顶堆（取反）、右半小顶堆，始终保持左边比右边多 0 或 1 个。
+</li></ul><h3>堆通用框架：容量 \(k\) 守门员模板与 Python <code>heapq</code> 速查</h3><p><strong>Top-K 最大元素通用骨架（小顶堆）</strong></p>
+<pre><code>import heapq
+
+heap = []
+for x in nums:
+    if len(heap) &lt; k:
+        heapq.heappush(heap, x)
+    elif x &gt; heap[0]:
+        heapq.heapreplace(heap, x)</code></pre>
+<h4>行号对照说明</h4>
+<ul>
+<li><strong>L5--L6</strong>：席位还没满 \(k\) 个时，直接入堆占位。
+</li>
+<li><strong>L7--L8</strong>：席位已满且新人 <code>x</code> 严格大于守门员 <code>heap[0]</code>，用 <code>heapreplace</code> 一步完成弹出堆顶 + 压入新人。
+</li>
+<li>循环结束后，<code>heap</code> 里留下的就是最大的 \(k\) 个数，堆顶 <code>heap[0]</code> 恰好是第 \(k\) 大。
+</li></ul>
+<h4>Python <code>heapq</code> 必会操作</h4>
+<div class="table"><table><tr><td><strong>写法</strong></td><td><strong>作用与时间复杂度</strong></td></tr><tr><td><code>heap[0]</code></td><td>查看堆顶最小值，\(O(1)\)</td></tr><tr><td><code>heappush(h, x)</code></td><td>插入元素并维持堆序，\(O(\log k)\)</td></tr><tr><td><code>heappop(h)</code></td><td>弹出并返回最小值，\(O(\log k)\)</td></tr><tr><td><code>heapreplace(h, x)</code></td><td>先弹堆顶再压入 <code>x</code>，比两次调用更快</td></tr><tr><td><code>heapify(arr)</code></td><td>原地线性建堆，\(O(n)\)</td></tr></table></div>
+<h4>元组入堆注意事项</h4>
+<p>存 <code>(priority, item)</code> 时，Python 按元组第一维比较；若第一维相等会继续比较第二维，确保第二维可比较（如整数）或加入唯一序号防报错。</p><h2 id="p215">215 · 数组中的第 K 个最大元素</h2><h3>小顶堆守门员机制</h3><p><strong> 题意：</strong>给定整数数组 <code>nums</code> 和整数 <code>k</code>，返回数组中<strong>第 \(k\) 个最大的元素</strong>（排序后的第 \(k\) 大，非去重第 \(k\) 大）。</p>
+<h4>为什么求“第 \(k\) 大”要用“小顶堆”？</h4>
+<ul>
+<li><strong>误区</strong>：建大顶堆弹出 \(k\) 次也能做，但堆大小是 \(n\)，内存占 \(O(n)\)，不适合海量数据流。
+</li>
+<li><strong>守门员直觉</strong>：维护一个<strong>只留前 \(k\) 名</strong>的小顶堆，堆顶 <code>heap[0]</code> 是这 \(k\) 个强者里最弱的一个（门槛）。
+</li>
+<li>每来一个新数 <code>x</code>：若 <code>x &lt;= heap[0]</code> 直接淘汰；若 <code>x &gt; heap[0]</code> 就把守门员踢出去、换 <code>x</code> 进堆。扫完后守门员就是第 \(k\) 大！
+</li></ul>
+<p><strong>推演：<code>nums = [3, 2, 1, 5, 6, 4], k = 2</code></strong><br></p>
+<div class="table"><table><tr><td>读入 <code>x</code></td><td>比较守门员</td><td>动作</td><td>堆内元素（堆顶居左）</td></tr><tr><td>3</td><td>堆未满</td><td>入堆</td><td><code>[3]</code></td></tr><tr><td>2</td><td>堆未满</td><td>入堆</td><td><code>[2, 3]</code></td></tr><tr><td>1</td><td>\(1 \le 2\)</td><td>直接忽略</td><td><code>[2, 3]</code></td></tr><tr><td>5</td><td>\(5 &gt; 2\)</td><td>踢 2 换 5</td><td><code>[3, 5]</code></td></tr><tr><td>6</td><td>\(6 &gt; 3\)</td><td>踢 3 换 6</td><td><code>[5, 6]</code></td></tr><tr><td>4</td><td>\(4 \le 5\)</td><td>直接忽略</td><td><code>[5, 6]</code> \(\Rightarrow\) <strong>堆顶 <code>5</code></strong></td></tr></table></div>
+<p>提示：若面试追问 \(O(n)\) 期望时间解法，可补充基于快排划分的<strong>快速选择（QuickSelect）</strong>。</p><h3>完整代码与逐行说明</h3><pre><code>import heapq
+
+def findKthLargest(nums: list[int], k: int):
+    heap = []
+    for x in nums:
+        if len(heap) &lt; k:
+            heapq.heappush(heap, x)
+        elif x &gt; heap[0]:
+            heapq.heapreplace(heap, x)
+    return heap[0]</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n \log k)\)</strong>（每元素最多一次堆调整）；<strong>空间 \(O(k)\)</strong>（堆中最多存 \(k\) 个元素）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L4</strong>：初始化空列表作为小顶堆，容量上限为 <code>k</code>。
+</li>
+<li><strong>L6--L7</strong>：前 <code>k</code> 个元素直接入堆填满席位。
+</li>
+<li><strong>L8--L9</strong>：后续元素只有严格大于堆顶门槛时，才替换掉当前最小值并下沉调整。
+</li>
+<li><strong>L10</strong>：遍历结束后，<code>heap[0]</code> 即为前 \(k\) 大中最小的那个——第 \(k\) 大元素。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>用大顶堆并限制容量为 \(k\)</strong>：大顶堆堆顶是最大值，替换会把真正的最大值踢走，逻辑完全反了！
+</li>
+<li><strong>堆为空时调用 <code>heapreplace</code></strong>：必须先通过 <code>len(heap) &lt; k</code> 填满堆后再替换。
+</li></ol><h2 id="p347">347 · 前 K 个高频元素</h2><h3>频次统计 + 小顶堆</h3><p><strong> 题意：</strong>给定整数数组 <code>nums</code> 和整数 <code>k</code>，返回其中出现频率<strong>前 \(k\) 高</strong>的元素（任意顺序），要求优于 \(O(n \log n)\)。</p>
+<h4>拆成两步：先数数，再 Top-K</h4>
+<ol>
+<li><strong>哈希统计频次</strong>：用 <code>Counter(nums)</code> 一遍扫描得到每个不同数字的出现次数 <code>(num, freq)</code>，耗时 \(O(n)\)。
+</li>
+<li><strong>容量 \(k\) 小顶堆筛选</strong>：把二元组 <code>(freq, num)</code> 放入小顶堆（<strong>频次放第一位</strong>作为排序关键字）。堆满后只保留频次高于堆顶 <code>heap[0][0]</code> 的元素，耗时 \(O(u \log k)\)（\(u \le n\) 为不同元素个数）。
+</li></ol>
+<p><strong>推演：<code>nums = [1,1,1,2,2,3], k = 2</code></strong><br></p>
+<div class="table"><table><tr><td>步</td><td><code>(freq, num)</code></td><td>动作</td><td>堆内元组（按 <code>freq</code> 排）</td></tr><tr><td>统计</td><td><code>Counter</code> \(\Rightarrow\) <code>{1: 3, 2: 2, 3: 1}</code></td></tr><tr><td>1</td><td><code>(3, 1)</code></td><td>堆未满，入堆</td><td><code>[(3, 1)]</code></td></tr><tr><td>2</td><td><code>(2, 2)</code></td><td>堆未满，入堆</td><td><code>[(2, 2), (3, 1)]</code></td></tr><tr><td>3</td><td><code>(1, 3)</code></td><td>\(1 \le 2\)，忽略</td><td><code>[(2, 2), (3, 1)]</code></td></tr><tr><td>输出</td><td>取出每项的第二维 <code>num</code> \(\Rightarrow\) <strong><code>[2, 1]</code></strong></td></tr></table></div><h3>完整代码与逐行说明</h3><pre><code>from collections import Counter
+from heapq import heappush, heapreplace
+
+def topKFrequent(nums: list[int], k: int):
+    cnt = Counter(nums)
+    heap = []
+    for num, freq in cnt.items():
+        if len(heap) &lt; k:
+            heappush(heap, (freq, num))
+        elif freq &gt; heap[0][0]:
+            heapreplace(heap, (freq, num))
+    return [num for _, num in heap]</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n + u \log k)\)</strong>（\(u\) 为不同数字个数，严格优于 \(O(n \log n)\)）；<strong>空间 \(O(n)\)</strong>（哈希表存频次）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L5</strong>：<code>Counter</code> 统计每个数字的出现次数。
+</li>
+<li><strong>L7--L11</strong>：遍历所有 <code>(num, freq)</code>，用容量 \(k\) 的小顶堆维护频次最高的前 \(k\) 项；注意入堆元组写成 <code>(freq, num)</code>。
+</li>
+<li><strong>L12</strong>：列表推导提取堆中保留的 \(k\) 个数字返回。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>把元组写成 <code>(num, freq)</code>（L9、L11）</strong>：会变成按数字大小而非按频次排序，必须把 <code>freq</code> 放首位！
+</li>
+<li><strong>漏写 <code>heap[0][0]</code> 的第二个下标（L10）</strong>：<code>heap[0]</code> 是元组，直接和整数 <code>freq</code> 比较会报 <code>TypeError</code>。
+</li></ol><h2 id="p295">295 · 数据流的中位数</h2><h3>对顶堆结构与平衡不变量</h3><p><strong> 题意：</strong>设计数据结构支持两个操作：<code>addNum(num)</code> 从数据流添加一个整数；<code>findMedian()</code> 返回目前所有元素的<strong>中位数</strong>。</p>
+<h4>核心思路：把有序数组从中间劈成两个堆</h4>
+<p>中位数只关心<strong>左半边最大值</strong>和<strong>右半边最小值</strong>！用两个堆维护：</p>
+<ul>
+<li><strong>左堆 <code>lo</code>（大顶堆，存负值）</strong>：存放较小的一半数，堆顶是左半最大；
+</li>
+<li><strong>右堆 <code>hi</code>（小顶堆）</strong>：存放较大的一半数，堆顶是右半最小。
+</li></ul>
+<p><strong>始终维持两个不变量</strong>：</p>
+<ol>
+<li><strong>有序性</strong>：<code>lo</code> 中所有数 \(\le\) <code>hi</code> 中所有数；
+</li>
+<li><strong>平衡性</strong>：<code>len(lo) == len(hi)</code> 或 <code>len(lo) == len(hi) + 1</code>。
+</li></ol>
+<p><strong>对顶堆示意：已插入 <code>1, 2, 3, 5, 8</code></strong></p>
+<p><a href="ch12.pdf#page=7" target="_blank">查看原稿图解（第 7 页） ↗</a></p>
+<p>精妙插入法（免分类讨论）：新数先入 <code>lo</code>，把 <code>lo</code> 的最大值倒进 <code>hi</code>（保有序）；若 <code>hi</code> 比 <code>lo</code> 多，再把 <code>hi</code> 的最小值倒回 <code>lo</code>（保平衡）。</p><h3>完整代码与逐行说明</h3><pre><code>import heapq
+
+class MedianFinder:
+    def __init__(self):
+        self.lo = []
+        self.hi = []
+
+    def addNum(self, num: int) -&gt; None:
+        heapq.heappush(self.lo, -num)
+        mx = -heapq.heappop(self.lo)
+        heapq.heappush(self.hi, mx)
+        if len(self.hi) &gt; len(self.lo):
+            mn = heapq.heappop(self.hi)
+            heapq.heappush(self.lo, -mn)
+
+    def findMedian(self) -&gt; float:
+        if len(self.lo) &gt; len(self.hi):
+            return float(-self.lo[0])
+        return (-self.lo[0] + self.hi[0]) / 2</code></pre>
+<h4>复杂度</h4>
+<p><strong><code>addNum</code> 时间 \(O(\log n)\)</strong>，<strong><code>findMedian</code> 时间 \(O(1)\)</strong>；<strong>空间 \(O(n)\)</strong>。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L5--L6</strong>：<code>lo</code> 存相反数模拟大顶堆；<code>hi</code> 是标准小顶堆。
+</li>
+<li><strong>L9--L11</strong>：新数先过一遍 <code>lo</code>，将左半最大值转入 <code>hi</code>，确保 <code>lo</code> 所有元素 \(\le\) <code>hi</code> 所有元素。
+</li>
+<li><strong>L12--L14</strong>：若右堆比左堆多 1 个，把右堆最小值转回左堆，恢复 <code>len(lo) &gt;= len(hi)</code> 的平衡。
+</li>
+<li><strong>L17--L19</strong>：总数为奇数直接返回左堆顶 <code>-lo[0]</code>；偶数返回两堆顶平均值。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>忘记对 <code>lo</code> 的进出元素取负号（L9、L10、L14、L18、L19）</strong>：Python <code>heapq</code> 只有小顶堆，存和取都必须加负号。
+</li>
+<li><strong>直接按数量决定放左堆还是右堆</strong>：容易破坏“左堆 \(\le\) 右堆”的有序性；先“过左转右”再平衡最稳妥。
+</li></ol><footer><a href="index.html">返回全书目录</a></footer></main><script>if(innerWidth<=760)document.querySelector("#menu").open=false;</script></body></html>

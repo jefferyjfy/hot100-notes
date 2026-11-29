@@ -1,0 +1,644 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二叉树核心遍历与构造 · HOT 100 算法精讲</title><style>*{box-sizing:border-box}html{scroll-padding:20px}body{margin:0;color:#263c43;font:17px/1.8 'Microsoft YaHei',sans-serif}a{color:#18604c;text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:285px;padding:24px 18px;background:#f4f7f5;border-right:1px solid #dbe3df;overflow:auto}aside a{display:block;text-decoration:none;padding:4px 8px}aside a:hover,aside a:focus{background:#dcebe4}summary{cursor:pointer;font-weight:bold}aside>details>summary{font-size:21px;margin-bottom:12px}aside details details{margin:8px 0}aside details details summary{font-size:15px}aside details details a{font-size:14px;margin-left:10px}main{max-width:1260px;margin-left:285px;padding:44px clamp(20px,5vw,85px) 15vh}h1,h2,h3,h4{line-height:1.45}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:28px;border-top:1px solid #ccdcd6;padding-top:22px}h3{font-size:22px;margin-top:32px}h4{font-size:18px;color:#26574b;margin:20px 0 6px}p{margin:8px 0}li{margin:4px 0}pre{background:#162c30;color:#edf6f4;padding:18px;overflow:auto;border-radius:8px;font:15px/1.7 Consolas,monospace}p code,li code,td code{font-size:.93em;background:#eff4f2;padding:1px 3px}.table{overflow:auto}table{border-collapse:collapse;font-size:15px;margin:12px 0}td{border:1px solid #d5e1dd;padding:6px 10px}tr:first-child{background:#edf5f1}footer{margin-top:40px}.contents{padding-left:0;list-style:none}.contents li{border-bottom:1px solid #dce4e1;padding:7px 0}.contents small{color:#60736d;margin-left:12px}@media(max-width:760px){aside{position:static;width:auto;border-bottom:1px solid #dbe3df;padding:10px 16px}main{margin:0;padding:18px 16px 12vh}pre{font-size:13px}}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><aside><details open id="menu"><summary>HOT 100 算法精讲</summary><nav><a href="index.html">全书目录</a><details ><summary>01 · 哈希表</summary><a href="ch01.html">本章提要与通用框架</a><a href="ch01.html#p1">1 · 两数之和</a><a href="ch01.html#p49">49 · 字母异位词分组</a><a href="ch01.html#p128">128 · 最长连续序列</a></details><details ><summary>02 · 双指针</summary><a href="ch02.html">本章提要与通用框架</a><a href="ch02.html#p283">283 · 移动零</a><a href="ch02.html#p11">11 · 盛最多水的容器</a><a href="ch02.html#p15">15 · 三数之和</a><a href="ch02.html#p42">42 · 接雨水</a><a href="ch02.html#p75">75 · 颜色分类</a></details><details ><summary>03 · 滑动窗口与单调队列</summary><a href="ch03.html">本章提要与通用框架</a><a href="ch03.html#p3">3 · 无重复字符的最长子串</a><a href="ch03.html#p438">438 · 找到字符串中所有字母异位词</a><a href="ch03.html#p76">76 · 最小覆盖子串</a><a href="ch03.html#p239">239 · 滑动窗口最大值</a></details><details ><summary>04 · 前缀和与数组技巧</summary><a href="ch04.html">本章提要与通用框架</a><a href="ch04.html#p560">560 · 和为 K 的子数组</a><a href="ch04.html#p437">437 · 路径总和 III</a><a href="ch04.html#p56">56 · 合并区间</a><a href="ch04.html#p189">189 · 轮转数组</a><a href="ch04.html#p238">238 · 除了自身以外数组的乘积</a><a href="ch04.html#p41">41 · 缺失的第一个正数</a></details><details ><summary>05 · 矩阵与网格技巧</summary><a href="ch05.html">本章提要与通用框架</a><a href="ch05.html#p73">73 · 矩阵置零</a><a href="ch05.html#p54">54 · 螺旋矩阵</a><a href="ch05.html#p48">48 · 旋转图像</a><a href="ch05.html#p240">240 · 搜索二维矩阵 II</a></details><details ><summary>06 · 链表高频套路</summary><a href="ch06.html">本章提要与通用框架</a><a href="ch06.html#p160">160 · 相交链表</a><a href="ch06.html#p206">206 · 反转链表</a><a href="ch06.html#p234">234 · 回文链表</a><a href="ch06.html#p141">141 · 环形链表</a><a href="ch06.html#p142">142 · 环形链表 II</a><a href="ch06.html#p21">21 · 合并两个有序链表</a><a href="ch06.html#p2">2 · 两数相加</a><a href="ch06.html#p19">19 · 删除链表的倒数第 N 个结点</a><a href="ch06.html#p24">24 · 两两交换链表中的节点</a><a href="ch06.html#p25">25 · K 个一组翻转链表</a><a href="ch06.html#p138">138 · 随机链表的复制</a><a href="ch06.html#p148">148 · 排序链表</a><a href="ch06.html#p23">23 · 合并 K 个升序链表</a><a href="ch06.html#p146">146 · LRU 缓存</a></details><details open><summary>07 · 二叉树核心遍历与构造</summary><a href="ch07.html">本章提要与通用框架</a><a href="ch07.html#p94">94 · 二叉树的中序遍历</a><a href="ch07.html#p104">104 · 二叉树的最大深度</a><a href="ch07.html#p226">226 · 翻转二叉树</a><a href="ch07.html#p101">101 · 对称二叉树</a><a href="ch07.html#p543">543 · 二叉树的直径</a><a href="ch07.html#p102">102 · 二叉树的层序遍历</a><a href="ch07.html#p108">108 · 将有序数组转换为二叉搜索树</a><a href="ch07.html#p98">98 · 验证二叉搜索树</a><a href="ch07.html#p230">230 · 二叉搜索树中第 K 小的元素</a><a href="ch07.html#p199">199 · 二叉树的右视图</a><a href="ch07.html#p114">114 · 二叉树展开为链表</a><a href="ch07.html#p105">105 · 从前序与中序遍历序列构造二叉树</a><a href="ch07.html#p236">236 · 二叉树的最近公共祖先</a><a href="ch07.html#p124">124 · 二叉树中的最大路径和</a></details><details ><summary>08 · 图论搜索与前缀树</summary><a href="ch08.html">本章提要与通用框架</a><a href="ch08.html#p200">200 · 岛屿数量</a><a href="ch08.html#p994">994 · 腐烂的橘子</a><a href="ch08.html#p207">207 · 课程表</a><a href="ch08.html#p208">208 · 实现 Trie (前缀树)</a></details><details ><summary>09 · 回溯与剪枝</summary><a href="ch09.html">本章提要与通用框架</a><a href="ch09.html#p46">46 · 全排列</a><a href="ch09.html#p78">78 · 子集</a><a href="ch09.html#p17">17 · 电话号码的字母组合</a><a href="ch09.html#p39">39 · 组合总和</a><a href="ch09.html#p22">22 · 括号生成</a><a href="ch09.html#p79">79 · 单词搜索</a><a href="ch09.html#p131">131 · 分割回文串</a><a href="ch09.html#p51">51 · N 皇后</a></details><details ><summary>10 · 二分查找</summary><a href="ch10.html">本章提要与通用框架</a><a href="ch10.html#p35">35 · 搜索插入位置</a><a href="ch10.html#p74">74 · 搜索二维矩阵</a><a href="ch10.html#p34">34 · 查找元素的第一个和最后一个位置</a><a href="ch10.html#p33">33 · 搜索旋转排序数组</a><a href="ch10.html#p153">153 · 寻找旋转排序数组中的最小值</a><a href="ch10.html#p4">4 · 寻找两个正序数组的中位数</a></details><details ><summary>11 · 栈与单调栈</summary><a href="ch11.html">本章提要与通用框架</a><a href="ch11.html#p20">20 · 有效的括号</a><a href="ch11.html#p155">155 · 最小栈</a><a href="ch11.html#p394">394 · 字符串解码</a><a href="ch11.html#p739">739 · 每日温度</a><a href="ch11.html#p84">84 · 柱状图中最大的矩形</a></details><details ><summary>12 · 堆与TopK</summary><a href="ch12.html">本章提要与通用框架</a><a href="ch12.html#p215">215 · 数组中的第 K 个最大元素</a><a href="ch12.html#p347">347 · 前 K 个高频元素</a><a href="ch12.html#p295">295 · 数据流的中位数</a></details><details ><summary>13 · 贪心与位运算数学技巧</summary><a href="ch13.html">本章提要与通用框架</a><a href="ch13.html#p121">121 · 买卖股票的最佳时机</a><a href="ch13.html#p55">55 · 跳跃游戏</a><a href="ch13.html#p45">45 · 跳跃游戏 II</a><a href="ch13.html#p763">763 · 划分字母区间</a><a href="ch13.html#p136">136 · 只出现一次的数字</a><a href="ch13.html#p169">169 · 多数元素</a><a href="ch13.html#p31">31 · 下一个排列</a><a href="ch13.html#p287">287 · 寻找重复数</a></details><details ><summary>14 · 一维动态规划与背包</summary><a href="ch14.html">本章提要与通用框架</a><a href="ch14.html#p70">70 · 爬楼梯</a><a href="ch14.html#p118">118 · 杨辉三角</a><a href="ch14.html#p198">198 · 打家劫舍</a><a href="ch14.html#p279">279 · 完全平方数</a><a href="ch14.html#p322">322 · 零钱兑换</a><a href="ch14.html#p139">139 · 单词拆分</a><a href="ch14.html#p300">300 · 最长递增子序列</a><a href="ch14.html#p53">53 · 最大子数组和</a><a href="ch14.html#p152">152 · 乘积最大子数组</a><a href="ch14.html#p416">416 · 分割等和子集</a><a href="ch14.html#p32">32 · 最长有效括号</a></details><details ><summary>15 · 二维与多维动态规划</summary><a href="ch15.html">本章提要与通用框架</a><a href="ch15.html#p62">62 · 不同路径</a><a href="ch15.html#p64">64 · 最小路径和</a><a href="ch15.html#p5">5 · 最长回文子串</a><a href="ch15.html#p1143">1143 · 最长公共子序列</a><a href="ch15.html#p72">72 · 编辑距离</a></details></nav></details></aside><main><h1>07 · 二叉树核心遍历与构造</h1><p><a href="ch07.pdf">阅读本章 PDF</a>　<a href="ch07.tex" download>下载 TeX 源码</a></p><h3>第 7 章  二叉树核心遍历与构造：自顶向下与自底向上</h3><h4>大白话理解</h4>
+<p>二叉树天生就是<strong>递归结构</strong>：每个节点都是一棵小树的根。解树题只有两条主线：</p>
+<ul>
+<li><strong>DFS 递归</strong>：要么把信息<strong>自顶向下</strong>传给孩子（如上下界、路径），要么让孩子<strong>自底向上</strong>汇报结果（如高度、贡献、祖先）。
+</li>
+<li><strong>BFS 层序</strong>：用队列按层推进，锁定每层长度即可处理视图与分层统计。
+</li></ul>
+<h4>做题识别信号</h4>
+<ul>
+<li>看到<strong>最大深度 / 直径 / 路径和 / LCA</strong> \(\to\) 后序自底向上汇总。
+</li>
+<li>看到<strong>BST 有序性 / 第 \(K\) 小</strong> \(\to\) 中序遍历或区间上下界。
+</li>
+<li>看到<strong>按层输出 / 右视图</strong> \(\to\) 队列层序遍历。
+</li></ul>
+<h4>本章 14 道例题（点击题号直达）</h4>
+<div class="table"><table><tr><td><strong>题目</strong></td><td><strong>核心考点</strong></td><td><strong>题目</strong></td><td><strong>核心考点</strong></td></tr><tr><td><a href="#p94"><strong>94. 中序遍历</strong></a></td><td>显式栈模拟</td><td><a href="#p98"><strong>98. 验证 BST</strong></a></td><td>上下界传递</td></tr><tr><td><a href="#p104"><strong>104. 最大深度</strong></a></td><td>后序汇总</td><td><a href="#p230"><strong>230. 第 K 小</strong></a></td><td>中序早停</td></tr><tr><td><a href="#p226"><strong>226. 翻转树</strong></a></td><td>左右互换</td><td><a href="#p199"><strong>199. 右视图</strong></a></td><td>层序末元素</td></tr><tr><td><a href="#p101"><strong>101. 对称树</strong></a></td><td>双指针镜像</td><td><a href="#p114"><strong>114. 展开链表</strong></a></td><td>前驱重连</td></tr><tr><td><a href="#p543"><strong>543. 树直径</strong></a></td><td>贡献分离</td><td><a href="#p105"><strong>105. 构造树</strong></a></td><td>哈希切分</td></tr><tr><td><a href="#p102"><strong>102. 层序遍历</strong></a></td><td>队列分层</td><td><a href="#p236"><strong>236. 最近祖先</strong></a></td><td>后序汇报</td></tr><tr><td><a href="#p108"><strong>108. 转 BST</strong></a></td><td>中点分治</td><td><a href="#p124"><strong>124. 最大路径</strong></a></td><td>负值剪枝</td></tr></table></div>
+<h4>本章核心心法</h4>
+<p>写递归时<strong>不要人肉展开整棵树</strong>：先定死“函数返回给父节点的值是什么”，假设左右子树已经算对，只写当前节点怎么合并即可。</p><h3>二叉树通用思维框架：递归三要素与层序骨架</h3><p><strong>后序自底向上通用骨架</strong></p>
+<pre><code>def solve(root):
+    ans = 0
+
+    def dfs(node):
+        nonlocal ans
+        if not node:
+            return 0
+        left = dfs(node.left)
+        right = dfs(node.right)
+        ans = max(ans, left + right)
+        return 1 + max(left, right)
+
+    dfs(root)
+    return ans</code></pre>
+<h4>行号对照说明</h4>
+<ul>
+<li><strong>L6--L7</strong>：<strong>终止条件</strong>——空节点返回基准值（0、<code>None</code> 或 <code>True</code>）。
+</li>
+<li><strong>L8--L9</strong>：<strong>信任子问题</strong>——分别获取左右子树的汇报结果。
+</li>
+<li><strong>L10--L11</strong>：<strong>后序汇总</strong>——先更新全局答案，再向父节点返回单边值。
+</li></ul>
+<h4>递归三要素（每题先问自己三句话）</h4>
+<ol>
+<li><strong>返回值含义</strong>：子函数向父节点汇报什么？（单边高度？单边最大贡献？是否找到目标？）
+</li>
+<li><strong>终止条件</strong>：遇到 <code>None</code> 或叶子节点时返回什么？
+</li>
+<li><strong>当前层逻辑</strong>：拿到 <code>left</code> 和 <code>right</code> 后，如何更新答案并向上返回？
+</li></ol>
+<h4>区分“返回给父节点”与“更新全局答案”</h4>
+<p>在 <strong>543（直径）</strong>和 <strong>124（最大路径和）</strong>中，经过当前节点的完整路径可以同时走左右两边（用来更新全局 <code>ans</code>），但<strong>返回给父节点时只能选一条单边</strong>，否则路径会分叉！</p><h2 id="p94">94 · 二叉树的中序遍历</h2><h3>左链入栈与迭代模拟</h3><p><strong> 题意：</strong>给定二叉树的根节点 <code>root</code>，返回它的<strong>中序遍历</strong>（左 \(\to\) 根 \(\to\) 右）节点值列表。</p>
+<h4>递归直觉 vs 显式栈迭代</h4>
+<ul>
+<li><strong>递归</strong>：三行即可写出，但面试常追问“不用递归怎么写？”。
+</li>
+<li><strong>迭代核心（左链入栈）</strong>：中序必须先访问最左边的节点。因此指针 <code>cur</code> 一路向左把沿途节点压栈；无路可走时弹出栈顶访问，再转向它的右子树重复上述过程。
+</li></ul>
+<p><a href="ch07.pdf#page=3" target="_blank">查看原稿图解（第 3 页） ↗</a></p>
+<p><strong>样例 <code>[1, null, 2, 3]</code> 显式栈推演</strong><br></p>
+<div class="table"><table><tr><td>步</td><td>动作</td><td>栈（底\(\to\)顶）</td><td>输出 <code>res</code></td></tr><tr><td>1</td><td><code>cur=1</code> 入栈，向左为空</td><td><code>[1]</code></td><td><code>[]</code></td></tr><tr><td>2</td><td>弹 <code>1</code>，访问，转右 <code>2</code></td><td><code>[]</code></td><td><code>[1]</code></td></tr><tr><td>3</td><td><code>2, 3</code> 沿左链依次入栈</td><td><code>[2, 3]</code></td><td><code>[1]</code></td></tr><tr><td>4</td><td>弹 <code>3</code>，访问，右为空</td><td><code>[2]</code></td><td><code>[1, 3]</code></td></tr><tr><td>5</td><td>弹 <code>2</code>，访问，右为空</td><td><code>[]</code></td><td><code>[1, 3, 2]</code></td></tr></table></div>
+<p>循环条件为 <code>cur or stack</code>：栈空但 <code>cur</code> 指向右子树时仍需继续。</p><h3>完整代码与逐行说明</h3><pre><code>def inorderTraversal(root) -&gt; list[int]:
+    res = []
+    stack = []
+    cur = root
+
+    while cur or stack:
+        while cur:
+            stack.append(cur)
+            cur = cur.left
+        cur = stack.pop()
+        res.append(cur.val)
+        cur = cur.right
+
+    return res</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每个节点恰好入栈、出栈各一次）；<strong>空间 \(O(h)\)</strong>（\(h\) 为树高，最坏链状树为 \(O(n)\)）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2--L4</strong>：初始化结果列表、显式栈和当前探测指针 <code>cur</code>。
+</li>
+<li><strong>L6</strong>：只要还有未探索节点或栈内待访问祖先，循环继续。
+</li>
+<li><strong>L7--L9</strong>：将当前子树的最左链全部压栈，模拟递归向左深入。
+</li>
+<li><strong>L10--L12</strong>：弹出最左未访问节点记录其值，并切换至其右子树。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>漏写 <code>cur or stack</code></strong>：只写 <code>while stack</code> 会导致根节点尚未入栈就退出，或刚弹完根转向右子树时提前结束。
+</li>
+<li><strong>误把右孩子直接压栈</strong>：应只赋值 <code>cur = cur.right</code>，交给外层循环统一走左链入栈。
+</li></ol><h2 id="p104">104 · 二叉树的最大深度</h2><h3>后序自底向上汇报</h3><p><strong> 题意：</strong>给定二叉树根节点 <code>root</code>，返回其<strong>最大深度</strong>（从根节点到最远叶子节点的最长路径上的节点数）。</p>
+<h4>递归三要素拆解</h4>
+<ul>
+<li><strong>返回值含义</strong>：<code>maxDepth(node)</code> 返回以 <code>node</code> 为根的子树的最大深度。
+</li>
+<li><strong>终止条件</strong>：空节点没有节点，深度为 <code>0</code>。
+</li>
+<li><strong>后序汇总</strong>：整棵树的深度等于左右子树深度的较大值，再加上当前节点自己这一层：<strong><code>1 + max(left, right)</code></strong>。
+</li></ul>
+<h4>为什么它是本章基石？</h4>
+<p>几乎所有后序汇总题（543 直径、110 平衡树、124 最大路径和）都是在这个 4 行模板上做加法。</p>
+<p><strong>图解：每个节点向父节点汇报子树深度</strong></p>
+<p><a href="ch07.pdf#page=5" target="_blank">查看原稿图解（第 5 页） ↗</a></p><h3>完整代码与逐行说明</h3><pre><code>def maxDepth(root) -&gt; int:
+    if not root:
+        return 0
+
+    left_h = maxDepth(root.left)
+    right_h = maxDepth(root.right)
+    return 1 + max(left_h, right_h)</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每个节点访问一次）；<strong>空间 \(O(h)\)</strong>（递归调用栈深度，最坏 \(O(n)\)，平衡树为 \(O(\log n)\)）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2--L3</strong>：递归出口，空子树深度记为 0。
+</li>
+<li><strong>L5--L6</strong>：递归求出左、右子树各自的最大深度。
+</li>
+<li><strong>L7</strong>：取较大者并加上当前节点本身的 1 层高度返回。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>节点数 vs 边数</strong>：本题定义深度为<strong>节点数</strong>（单节点树深度为 1），因此空节点返回 0；而 543 题直径按边数算，切勿混淆。
+</li>
+<li><strong>也可 BFS 层序</strong>：记录队列扩展的总层数即可，空间最坏 \(O(n)\)。
+</li></ol><h2 id="p226">226 · 翻转二叉树</h2><h3>左右子树互换与递归视角</h3><p><strong> 题意：</strong>给定一棵二叉树的根节点 <code>root</code>，将整棵树左右镜像翻转，并返回翻转后的根节点。</p>
+<h4>核心直觉</h4>
+<ul>
+<li>要翻转整棵树，只需做两件事：<strong>把左右子树各自翻转好</strong>，再把当前节点的左右孩子指针<strong>互换</strong>。
+</li>
+<li>前序（先换再递归）或后序（先递归再换）都完全等价；<strong>唯独不能用中序</strong>，因为换完一次指针后，再递归“右子树”实际会重复翻转原来的左子树！
+</li></ul>
+<p><strong>图解：每个节点内部左右指针互换</strong></p>
+<p><a href="ch07.pdf#page=7" target="_blank">查看原稿图解（第 7 页） ↗</a></p><h3>完整代码与逐行说明</h3><pre><code>def invertTree(root):
+    if not root:
+        return None
+
+    left = invertTree(root.left)
+    right = invertTree(root.right)
+    root.left = right
+    root.right = left
+    return root</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每个节点交换一次指针）；<strong>空间 \(O(h)\)</strong>（递归栈深度）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2--L3</strong>：空节点无需翻转，直接返回 <code>None</code>。
+</li>
+<li><strong>L5--L6</strong>：先递归翻转原左、右子树，并用临时变量接住结果。
+</li>
+<li><strong>L7--L9</strong>：将翻转后的右子树挂到左边、左子树挂到右边，返回当前根。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>直接覆盖未暂存</strong>：若写成 <code>root.left = invertTree(root.right)</code> 后再写 <code>root.right = invertTree(root.left)</code>，原左子树已丢失！
+</li>
+<li><strong>误用中序翻转</strong>：交换后左右身份互换，中序会漏翻一侧、重翻另一侧。
+</li></ol><h2 id="p101">101 · 对称二叉树</h2><h3>双指针镜像配对</h3><p><strong> 题意：</strong>给定二叉树根节点 <code>root</code>，检查它是否<strong>轴对称</strong>（左子树与右子树互为镜像）。</p>
+<h4>为什么不能只判断单节点左右相等？</h4>
+<ul>
+<li>对称是<strong>两棵子树之间</strong>的全局镜像关系，必须同时派出两个指针 <code>a, b</code> 同步向下比对。
+</li>
+<li>两棵子树互为镜像，当且仅当：
+<ol>
+<li>根节点值相等：<code>a.val == b.val</code>；
+</li>
+<li><strong>外侧配外侧</strong>：<code>a.left</code> 与 <code>b.right</code> 互为镜像；
+</li>
+<li><strong>内侧配内侧</strong>：<code>a.right</code> 与 <code>b.left</code> 互为镜像。
+</li></ol>
+</li></ul>
+<p><strong>图解：外侧对表外侧，内侧对表内侧</strong></p>
+<p><a href="ch07.pdf#page=9" target="_blank">查看原稿图解（第 9 页） ↗</a></p><h3>完整代码与逐行说明</h3><pre><code>def isSymmetric(root) -&gt; bool:
+    def isMirror(a, b) -&gt; bool:
+        if not a and not b:
+            return True
+        if not a or not b:
+            return False
+        if a.val != b.val:
+            return False
+        return (isMirror(a.left, b.right)
+                and isMirror(a.right, b.left))
+
+    if not root:
+        return True
+    return isMirror(root.left, root.right)</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每对对称节点最多访问一次）；<strong>空间 \(O(h)\)</strong>（递归栈深度）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L3--L4</strong>：两指针同时为空，说明此分支镜像匹配成功。
+</li>
+<li><strong>L5--L8</strong>：仅一侧为空或节点值不等，立即剪枝返回 <code>False</code>。
+</li>
+<li><strong>L9--L10</strong>：同时验证外侧配对与内侧配对。
+</li>
+<li><strong>L12--L14</strong>：空树视为对称，否则从根的左右孩子启动双指针。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>L3 与 L5 顺序不能反</strong>：必须先判“都为空”，再判“仅一个为空”。
+</li>
+<li><strong>误用中序回文判断</strong>：结构不同但值相同的树（如 <code>[1,2,2,2,null,2]</code>）中序也是回文，必须用结构配对。
+</li></ol><h2 id="p543">543 · 二叉树的直径</h2><h3>返回值与全局答案分离</h3><p><strong> 题意：</strong>给定二叉树根节点 <code>root</code>，求任意两节点之间最长路径的<strong>边数</strong>（这条路径<strong>不一定</strong>经过根节点）。</p>
+<h4>暴力痛点与后序拆分</h4>
+<ul>
+<li><strong>痛点</strong>：若对每个节点分别求左右深度，时间会退化到 \(O(n^2)\)。
+</li>
+<li><strong>核心观察</strong>：任何路径都有一个最高拐点 <code>node</code>。经过该拐点的最长边数，就是<strong>左子树最大深度 + 右子树最大深度</strong>。
+</li>
+<li><strong>一次 DFS 搞定</strong>：
+<ul>
+<li><strong>更新全局</strong>：<code>ans = max(ans, left + right)</code>；
+</li>
+<li><strong>向上返回</strong>：<code>1 + max(left, right)</code>（给父节点用的单边深度）。
+</li></ul>
+</li></ul>
+<p><strong>图解：直径不一定经过根节点</strong></p>
+<p><a href="ch07.pdf#page=11" target="_blank">查看原稿图解（第 11 页） ↗</a></p>
+<p>在节点 2 处，左深 2 + 右深 2 = 4 条边，无需经过根也能刷新全局最大值。</p><h3>完整代码与逐行说明</h3><pre><code>def diameterOfBinaryTree(root) -&gt; int:
+    ans = 0
+
+    def depth(node) -&gt; int:
+        nonlocal ans
+        if not node:
+            return 0
+        left = depth(node.left)
+        right = depth(node.right)
+        ans = max(ans, left + right)
+        return 1 + max(left, right)
+
+    depth(root)
+    return ans</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每个节点仅遍历一次）；<strong>空间 \(O(h)\)</strong>（递归栈深度）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2</strong>：用外层变量 <code>ans</code> 记录全局最大边数。
+</li>
+<li><strong>L6--L9</strong>：空节点深度为 0；后序获取左右子树各自的最大深度。
+</li>
+<li><strong>L10</strong>：以当前节点为拐点，用 <code>left + right</code> 更新直径。
+</li>
+<li><strong>L11</strong>：向上返回包含当前节点的单边最大深度。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>混淆节点数与边数</strong>：左子树深 <code>left</code> 个节点、右子树深 <code>right</code> 个节点，加上当前节点共 <code>left+right+1</code> 个节点，<strong>边数恰好是 <code>left + right</code></strong>，不要多加 1。
+</li>
+<li><strong>忘记 <code>nonlocal ans</code></strong>：在 Python 嵌套函数中修改外层整型变量必须声明。
+</li></ol><h2 id="p102">102 · 二叉树的层序遍历</h2><h3>队列快照分层</h3><p><strong> 题意：</strong>给定二叉树根节点 <code>root</code>，按<strong>从上到下、从左到右</strong>的层序返回二维列表，每层单独一个子列表。</p>
+<h4>怎么把同一层的节点打包在一起？</h4>
+<ul>
+<li>队列（FIFO）天然按离根的距离先后出队。
+</li>
+<li><strong>分层关键</strong>：在每轮 <code>while q</code> 开始时，先记下 <strong><code>size = len(q)</code></strong>。此时队列里恰好全是当前层的节点。
+</li>
+<li>内层 <code>for _ in range(size)</code> 只弹出这 <code>size</code> 个节点并把它们的孩子塞入队尾，这样新进来的下一层节点不会混入本层！
+</li></ul>
+<p><strong>样例 <code>[3,9,20,null,null,15,7]</code> 队列推演</strong><br></p>
+<div class="table"><table><tr><td>层</td><td><code>size</code></td><td>本层出队</td><td>出队后队列（下一层）</td></tr><tr><td>0</td><td>1</td><td><code>[3]</code></td><td><code>[9, 20]</code></td></tr><tr><td>1</td><td>2</td><td><code>[9, 20]</code></td><td><code>[15, 7]</code></td></tr><tr><td>2</td><td>2</td><td><code>[15, 7]</code></td><td><code>[]</code>（结束）</td></tr></table></div>
+<h4>一招通吃层序变体</h4>
+<p>只要掌握“锁定 <code>size = len(q)</code>”，<strong>199 右视图</strong>（取每层末元素）、锯齿层序、层平均值全都是改一行代码的事。</p><h3>完整代码与逐行说明</h3><pre><code>from collections import deque
+
+def levelOrder(root) -&gt; list[list[int]]:
+    if not root:
+        return []
+    res = []
+    q = deque([root])
+
+    while q:
+        size = len(q)
+        level = []
+        for _ in range(size):
+            node = q.popleft()
+            level.append(node.val)
+            if node.left:
+                q.append(node.left)
+            if node.right:
+                q.append(node.right)
+        res.append(level)
+    return res</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每节点入队出队各一次）；<strong>空间 \(O(n)\)</strong>（队列最多存底层 \(\le n/2\) 个节点）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L4--L7</strong>：空树特判；将根节点放入双端队列 <code>deque</code>。
+</li>
+<li><strong>L10--L11</strong>：锁定本层节点数 <code>size</code>，准备本层结果列表。
+</li>
+<li><strong>L12--L18</strong>：弹出本层所有节点，记录值并将非空左右孩子入队。
+</li>
+<li><strong>L19</strong>：本层收集完毕，整体加入最终答案。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>忘判 <code>if not root</code></strong>：若把 <code>None</code> 塞进队列，执行 <code>node.val</code> 会直接报 <code>AttributeError</code>。
+</li>
+<li><strong>用 <code>list.pop(0)</code> 代替 <code>deque</code></strong>：列表头部弹出是 \(O(n)\)，务必用 <code>deque.popleft()</code> 保证 \(O(1)\)。
+</li></ol><h2 id="p108">108 · 将有序数组转换为二叉搜索树</h2><h3>中点分治</h3><p><strong> 题意：</strong>给定严格递增整数数组 <code>nums</code>，将其转换为一棵<strong>高度平衡</strong>（任意节点左右子树高度差 \(\le 1\)）的二叉搜索树。</p>
+<h4>为什么必须选“区间中点”当根？</h4>
+<ul>
+<li>BST 的中序遍历就是有序数组，任意元素都可当根，但要<strong>高度平衡</strong>，就必须让左右子树的节点数量尽可能均分（最多差 1）。
+</li>
+<li>因此每层直接取 <strong><code>mid = (l + r) // 2</code></strong> 作为当前根：
+<ul>
+<li>左半区间 <code>[l, mid - 1]</code> 递归建左子树；
+</li>
+<li>右半区间 <code>[mid + 1, r]</code> 递归建右子树。
+</li></ul>
+</li></ul>
+<p><strong>样例 <code>[-10, -3, 0, 5, 9]</code> 分治建树</strong></p>
+<p><a href="ch07.pdf#page=15" target="_blank">查看原稿图解（第 15 页） ↗</a></p>
+<p>传下标 <code>(l, r)</code> 而非数组切片，避免每层复制子数组。</p><h3>完整代码与逐行说明</h3><pre><code>def sortedArrayToBST(nums: list[int]):
+    def build(l: int, r: int):
+        if l &gt; r:
+            return None
+        mid = (l + r) // 2
+        node = TreeNode(nums[mid])
+        node.left = build(l, mid - 1)
+        node.right = build(mid + 1, r)
+        return node
+
+    return build(0, len(nums) - 1)</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每个元素恰好创建 1 个节点）；<strong>空间 \(O(\log n)\)</strong>（平衡树递归栈高度，不含输出树本身）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L3--L4</strong>：闭区间 <code>[l, r]</code> 为空时返回 <code>None</code>。
+</li>
+<li><strong>L5--L6</strong>：取区间中点作为当前子树根节点。
+</li>
+<li><strong>L7--L8</strong>：分别用左右半闭区间递归构造左右子树。
+</li>
+<li><strong>L11</strong>：从全数组范围 <code>[0, n-1]</code> 启动构造。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>切勿传数组切片</strong>：若写 <code>nums[:mid]</code>，每层切片耗时 \(O(n)\)，总时间退化为 \(O(n\log n)\) 且浪费内存。
+</li>
+<li><strong>区间开闭要统一</strong>：闭区间对应 <code>l &gt; r</code> 终止，若改为左闭右开则对应 <code>l &gt;= r</code>。
+</li></ol><h2 id="p98">98 · 验证二叉搜索树</h2><h3>经典反例与上下界传递</h3><p><strong> 题意：</strong>给定二叉树根节点 <code>root</code>，判断其是否为有效的二叉搜索树（左子树<strong>所有</strong>节点 \(&lt; \text{根} &lt;\) 右子树<strong>所有</strong>节点）。</p>
+<h4>最经典的坑：只比较父子关系</h4>
+<ul>
+<li>很多人只检查 <code>left.val &lt; root.val &lt; right.val</code>，这在右图会直接翻车：节点 <code>3</code> 小于父节点 <code>6</code>，却跑到了根 <code>5</code> 的右子树里！
+</li>
+<li><strong>正确做法（自顶向下传上下界）</strong>：每个节点必须严格落在区间 <code>(low, high)</code> 内：
+<ul>
+<li>往左走：上界收紧为 <code>(low, node.val)</code>；
+</li>
+<li>往右走：下界收紧为 <code>(node.val, high)</code>。
+</li></ul>
+</li></ul>
+<p><strong>反例图解：节点 3 违背了祖先 5 的下界</strong></p>
+<p><a href="ch07.pdf#page=17" target="_blank">查看原稿图解（第 17 页） ↗</a></p><h3>完整代码与逐行说明</h3><pre><code>def isValidBST(root) -&gt; bool:
+    def check(node, lo, hi) -&gt; bool:
+        if not node:
+            return True
+        if node.val &lt;= lo or node.val &gt;= hi:
+            return False
+        ok_l = check(node.left, lo, node.val)
+        ok_r = check(node.right, node.val, hi)
+        return ok_l and ok_r
+
+    inf = float(&#x27;inf&#x27;)
+    return check(root, -inf, inf)</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每个节点校验一次）；<strong>空间 \(O(h)\)</strong>（递归栈深度）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L3--L4</strong>：空节点天然满足 BST 条件，返回 <code>True</code>。
+</li>
+<li><strong>L5--L6</strong>：当前节点值不在开区间 <code>(lo, hi)</code> 内，立刻返回 <code>False</code>。
+</li>
+<li><strong>L7--L9</strong>：左子树收紧上界、右子树收紧下界，两者均合法才返回 <code>True</code>。
+</li>
+<li><strong>L11--L12</strong>：根节点初始无约束，区间为 \((-\infty, +\infty)\)。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>必须用严格不等号</strong>：BST 不允许相等值，<code>&lt;=</code> 和 <code>&gt;=</code> 都算非法。
+</li>
+<li><strong>另解：中序递增</strong>：中序遍历记录前驱 <code>prev</code>，若 <code>node.val &lt;= prev</code> 即判假，同样是 \(O(n)\)。
+</li></ol><h2 id="p230">230 · 二叉搜索树中第 K 小的元素</h2><h3>中序早停</h3><p><strong> 题意：</strong>给定一棵二叉搜索树的根节点 <code>root</code> 和正整数 <code>k</code>，找出其中第 <code>k</code> 小的元素（1-indexed）。</p>
+<h4>为什么优先写“迭代中序早停”？</h4>
+<ul>
+<li>BST 的<strong>中序遍历序列就是严格升序</strong>，因此第 <code>k</code> 个被访问到的节点就是答案。
+</li>
+<li>如果用普通递归把整棵树全存进列表再取 <code>res[k-1]</code>，即使 <code>k=1</code> 也要遍历 \(O(n)\)。
+</li>
+<li>复用 <strong>94 题迭代中序栈</strong>，每弹出一个节点就执行 <code>k -= 1</code>，一旦 <code>k == 0</code> <strong>立刻返回</strong>，时间降至 \(O(h + k)\)！
+</li></ul>
+<p><strong>样例 <code>[5,3,6,2,4,null,null,1]</code>, <code>k = 3</code> 推演</strong><br></p>
+<div class="table"><table><tr><td>步</td><td>弹出节点</td><td>剩余 <code>k</code></td><td>状态说明</td></tr><tr><td>1</td><td><code>1</code></td><td>\(3 \to 2\)</td><td>左链 <code>[5,3,2,1]</code> 入栈后首弹</td></tr><tr><td>2</td><td><code>2</code></td><td>\(2 \to 1\)</td><td>节点 1 无右子树，继续弹栈</td></tr><tr><td>3</td><td><code>3</code></td><td>\(1 \to \mathbf{0}\)</td><td><strong>命中！直接返回 3，4/5/6 无需访问</strong></td></tr></table></div>
+<p>进阶追问：若树频繁增删且多次查询第 \(k\) 小，可在每个节点额外维护子树大小 <code>size</code>，把查询降到 \(O(h)\)。</p><h3>完整代码与逐行说明</h3><pre><code>def kthSmallest(root, k: int) -&gt; int:
+    stack = []
+    cur = root
+
+    while cur or stack:
+        while cur:
+            stack.append(cur)
+            cur = cur.left
+        cur = stack.pop()
+        k -= 1
+        if k == 0:
+            return cur.val
+        cur = cur.right
+
+    return -1</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(h + k)\)</strong>（先下潜到最左叶 \(O(h)\)，再弹出 \(k\) 次）；<strong>空间 \(O(h)\)</strong>（栈中最多存一条根到叶路径）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L6--L8</strong>：与 94 题完全一致，沿左链一路压栈找到当前最小值。
+</li>
+<li><strong>L9--L10</strong>：弹出当前第小元素，计数器 <code>k</code> 减 1。
+</li>
+<li><strong>L11--L12</strong>：一旦减到 0 立即返回，彻底跳过后续节点。
+</li>
+<li><strong>L13</strong>：尚未到第 <code>k</code> 个，则转向右子树继续中序。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>1-indexed 计数</strong>：先执行 <code>k -= 1</code> 再判 <code>k == 0</code>，避免差一位错位。
+</li>
+<li><strong>递归写法不易早停</strong>：若面试官考察 \(O(h+k)\) 剪枝，迭代栈写法最干净利落。
+</li></ol><h2 id="p199">199 · 二叉树的右视图</h2><h3>层序末元素视角</h3><p><strong> 题意：</strong>假设你站在二叉树的右侧往左看，返回从顶部到底部所能看到的节点值列表。</p>
+<h4>常见误区与正解</h4>
+<ul>
+<li><strong>误区</strong>：一直沿着 <code>root.right</code> 往下走。一旦左子树比右子树更深，底层露出来的左侧节点就会漏掉！
+</li>
+<li><strong>正解（层序 BFS）</strong>：每一层站在右边看到的，恰好就是<strong>该层最右边的那个节点</strong>。
+</li>
+<li>直接复用 <strong>102 题层序模板</strong>：当内层循环走到 <code>i == size - 1</code> 时，把 <code>node.val</code> 加入答案即可。
+</li></ul>
+<p><strong>图解：右子树较短时，左子树底层会被看到</strong></p>
+<p><a href="ch07.pdf#page=21" target="_blank">查看原稿图解（第 21 页） ↗</a></p>
+<p>输出 <code>[1, 3, 4]</code>；也可用“根\(\to\)右\(\to\)左”DFS，每层首次到达深度即记录。</p><h3>完整代码与逐行说明</h3><pre><code>from collections import deque
+
+def rightSideView(root) -&gt; list[int]:
+    if not root:
+        return []
+    res = []
+    q = deque([root])
+
+    while q:
+        size = len(q)
+        for i in range(size):
+            node = q.popleft()
+            if i == size - 1:
+                res.append(node.val)
+            if node.left:
+                q.append(node.left)
+            if node.right:
+                q.append(node.right)
+    return res</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>；<strong>空间 \(O(n)\)</strong>（队列最大宽度；若用根-右-左 DFS 则空间为 \(O(h)\)）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L4--L7</strong>：空树返回空列表，根节点入队。
+</li>
+<li><strong>L10--L12</strong>：锁定本层长度 <code>size</code>，依次弹出本层节点。
+</li>
+<li><strong>L13--L14</strong>：本层最后一个出队的节点即为最右可见节点。
+</li>
+<li><strong>L15--L18</strong>：按先左后右把下一层节点入队，保持从左到右顺序。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>入队顺序写反</strong>：若先右后左入队，则最右节点变成 <code>i == 0</code>，两者必须配套一致。
+</li>
+<li><strong>漏判空树</strong>：输入 <code>root = None</code> 时直接返回 <code>[]</code>。
+</li></ol><h2 id="p114">114 · 二叉树展开为链表</h2><h3>原地前驱重连</h3><p><strong> 题意：</strong>给定二叉树根节点 <code>root</code>，按<strong>前序遍历</strong>顺序原地展开为单链表（全部用 <code>right</code> 指针串起，<code>left</code> 全置 <code>None</code>）。</p>
+<h4>如何做到 \(O(1)\) 额外空间？</h4>
+<ul>
+<li><strong>普通做法</strong>：先序收集全部节点再重连，空间 \(O(n)\)。
+</li>
+<li><strong>原地观察</strong>：对当前节点 <code>cur</code>，若存在左子树，前序遍历完整个左子树后，紧接着访问的就是 <code>cur.right</code>。
+</li>
+<li>左子树中<strong>最后一个被访问的节点</strong>，正是左子树的<strong>最右节点 <code>prev</code></strong>！
+</li>
+<li>三步搬家：<code>prev.right = cur.right</code> \(\to\) <code>cur.right = cur.left</code> \(\to\) <code>cur.left = None</code>。
+</li></ul>
+<p><strong>图解：把右子树接到左子树的最右节点</strong></p>
+<p><a href="ch07.pdf#page=23" target="_blank">查看原稿图解（第 23 页） ↗</a></p>
+<p>接好后将 <code>1.right = 2</code>、<code>1.left = None</code>，再令 <code>cur = cur.right</code> 处理下一个节点。</p><h3>完整代码与逐行说明</h3><pre><code>def flatten(root) -&gt; None:
+    cur = root
+    while cur:
+        if cur.left:
+            prev = cur.left
+            while prev.right:
+                prev = prev.right
+            prev.right = cur.right
+            cur.right = cur.left
+            cur.left = None
+        cur = cur.right</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每个节点最多作为 <code>cur</code> 和 <code>prev</code> 各访问一次）；<strong>空间 \(O(1)\)</strong>（完全原地修改）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L3--L4</strong>：沿右链推进，只有当前节点有左子树时才需搬家。
+</li>
+<li><strong>L5--L7</strong>：一路向右找到左子树的最右节点 <code>prev</code>（前驱）。
+</li>
+<li><strong>L8--L10</strong>：把原右子树挂到 <code>prev</code> 右侧，左子树整体挪到右侧，左指针清零。
+</li>
+<li><strong>L11</strong>：移向下一个节点继续展开。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>忘记置空 <code>cur.left = None</code></strong>：题目明确要求所有左指针为 <code>None</code>，否则判错。
+</li>
+<li><strong>L8 与 L9 顺序不能反</strong>：必须先用 <code>prev.right</code> 保住原 <code>cur.right</code>，再覆盖 <code>cur.right</code>。
+</li></ol><h2 id="p105">105 · 从前序与中序遍历序列构造二叉树</h2><h3>哈希定位切分</h3><p><strong> 题意：</strong>给定无重复元素二叉树的前序遍历 <code>preorder</code> 和中序遍历 <code>inorder</code>，还原并构造这棵二叉树。</p>
+<h4>三步精准切分公式</h4>
+<ol>
+<li><strong>定根</strong>：前序区间的第一个元素 <code>preorder[pl]</code> 就是当前根 <code>root_val</code>。
+</li>
+<li><strong>查位</strong>：用预处理哈希表 <code>pos[root_val]</code> 在 \(O(1)\) 找到根在中序中的下标 <code>idx</code>。
+</li>
+<li><strong>算长度</strong>：左子树节点数 <strong><code>left_sz = idx - il</code></strong>，据此同步切分前序和中序的左右区间！
+</li></ol>
+<p><strong>区间同步切分示意（<code>left_sz = idx - il</code>）</strong></p>
+<p><a href="ch07.pdf#page=25" target="_blank">查看原稿图解（第 25 页） ↗</a></p>
+<p>左子树：<code>pre[pl+1 .. pl+left_sz]</code> 对应 <code>in[il .. idx-1]</code>；右子树占剩余部分。</p><h3>完整代码与逐行说明</h3><pre><code>def buildTree(preorder: list[int],
+              inorder: list[int]):
+    pos = {v: i for i, v in enumerate(inorder)}
+
+    def build(pl, pr, il, ir):
+        if pl &gt; pr:
+            return None
+        val = preorder[pl]
+        idx = pos[val]
+        left_sz = idx - il
+        root = TreeNode(val)
+        root.left = build(pl + 1, pl + left_sz,
+                          il, idx - 1)
+        root.right = build(pl + left_sz + 1, pr,
+                           idx + 1, ir)
+        return root
+
+    n = len(preorder)
+    return build(0, n - 1, 0, n - 1)</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（哈希查位 + 每节点建一次）；<strong>空间 \(O(n)\)</strong>（哈希表与递归栈）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L3</strong>：建立中序值到下标的哈希表，省去线性查找。
+</li>
+<li><strong>L6--L7</strong>：前序区间为空即返回 <code>None</code>。
+</li>
+<li><strong>L8--L11</strong>：取前序首元素为根，查中序位置并算出左子树长度 <code>left_sz</code>。
+</li>
+<li><strong>L12--L16</strong>：用闭区间下标递归构造左右子树，零切片拷贝。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>切勿写 <code>inorder.index(val)</code> 与切片</strong>：每层线性找位置加切片复制，退化到 \(O(n^2)\)。
+</li>
+<li><strong>前序右边界易写错</strong>：左子树结束于 <code>pl + left_sz</code>，右子树紧接着从 <code>pl + left_sz + 1</code> 开始。
+</li></ol><h2 id="p236">236 · 二叉树的最近公共祖先</h2><h3>后序向上汇报</h3><p><strong> 题意：</strong>给定二叉树和树中两个不同节点 <code>p, q</code>，找到它们的<strong>最近公共祖先</strong>（LCA，一个节点可以是它自己的祖先）。</p>
+<h4>递归返回值含义（最精妙之处）</h4>
+<p>定义 <code>dfs(node)</code> 向上汇报：“在以 <code>node</code> 为根的子树中，有没有找到 <code>p</code> 或 <code>q</code>？若已汇合，直接返回 LCA。”</p>
+<ul>
+<li><strong>命中即停</strong>：遇到 <code>None</code>、<code>p</code> 或 <code>q</code>，直接返回 <code>node</code>。
+</li>
+<li><strong>情况 1（两侧均有回报）</strong>：<code>left</code> 和 <code>right</code> 都非空，说明 <code>p, q</code> 分居两侧，<strong>当前节点就是 LCA</strong>！
+</li>
+<li><strong>情况 2（仅一侧有回报）</strong>：哪侧非空就把哪侧的结果原样往上传。
+</li></ul>
+<p><strong>图解：分居两侧在根汇合 vs 祖先直接上传</strong></p>
+<p><a href="ch07.pdf#page=27" target="_blank">查看原稿图解（第 27 页） ↗</a></p>
+<p>若 <code>p=5, q=2</code>（<code>p</code> 是 <code>q</code> 的祖先）：在 5 处直接返回 5，右侧返回 <code>None</code>，3 收到后原样上传 5，依然完全正确！</p><h3>完整代码与逐行说明</h3><pre><code>def lowestCommonAncestor(root, p, q):
+    def dfs(node):
+        if not node or node is p or node is q:
+            return node
+        left = dfs(node.left)
+        right = dfs(node.right)
+        if left and right:
+            return node
+        return left if left else right
+
+    return dfs(root)</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（最坏遍历所有节点）；<strong>空间 \(O(h)\)</strong>（递归调用栈深度）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L3--L4</strong>：空节点返回 <code>None</code>；遇到 <code>p</code> 或 <code>q</code> 立即向上汇报自己。
+</li>
+<li><strong>L5--L6</strong>：后序分别在左右子树中搜寻 <code>p</code> 和 <code>q</code>。
+</li>
+<li><strong>L7--L8</strong>：左右均有收获，说明当前节点是分叉汇合点（LCA）。
+</li>
+<li><strong>L9</strong>：只有一侧找到或都未找到，返回非空那侧（或 <code>None</code>）。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>误以为提前返回 <code>p</code> 会漏查 <code>q</code></strong>：题目保证 <code>p, q</code> 都在树中，若 <code>q</code> 在 <code>p</code> 下方，LCA 本来就是 <code>p</code>，无需再往下搜。
+</li>
+<li><strong>节点比较用对象身份</strong>：<code>root is p</code> 比值比较更安全。
+</li></ol><h2 id="p124">124 · 二叉树中的最大路径和</h2><h3>543 题终极升级版</h3><p><strong> 题意：</strong>给定节点值<strong>可为负数</strong>的二叉树，求任意节点到任意节点的非空路径中，<strong>节点值之和的最大值</strong>。</p>
+<h4>对比 543 题，只多了“负贡献剪枝”</h4>
+<ul>
+<li><strong>子树负贡献直接舍弃</strong>：如果左子树算出的单边最大贡献 \(&lt; 0\)，宁可不走左边，取 <strong><code>left = max(0, dfs(node.left))</code></strong>。
+</li>
+<li><strong>更新全局拐弯路径</strong>：经过当前节点的最大路径和为 <code>node.val + left + right</code>。
+</li>
+<li><strong>向上返回单边贡献</strong>：给父节点用的只能走一侧，返回 <code>node.val + max(left, right)</code>。
+</li></ul>
+<p><strong>图解：<code>[-10, 9, 20, null, null, 15, 7]</code></strong></p>
+<p><a href="ch07.pdf#page=29" target="_blank">查看原稿图解（第 29 页） ↗</a></p>
+<p>节点 20 向上给 -10 返回的单边贡献是 \(20 + \max(15, 7) = 35\)，而非 42！</p><h3>完整代码与逐行说明</h3><pre><code>def maxPathSum(root) -&gt; int:
+    ans = float(&#x27;-inf&#x27;)
+
+    def gain(node) -&gt; int:
+        nonlocal ans
+        if not node:
+            return 0
+        left = max(0, gain(node.left))
+        right = max(0, gain(node.right))
+        ans = max(ans, node.val + left + right)
+        return node.val + max(left, right)
+
+    gain(root)
+    return ans</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每节点后序访问一次）；<strong>空间 \(O(h)\)</strong>（递归栈深度）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2</strong>：<code>ans</code> 必须初始化为负无穷，兼容全负数树。
+</li>
+<li><strong>L8--L9</strong>：递归求左右单边最大贡献，负数直接截断为 0。
+</li>
+<li><strong>L10</strong>：以当前节点为最高拐点，尝试刷新全局最大路径和。
+</li>
+<li><strong>L11</strong>：向上返回当前节点加较优单边的贡献值。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong><code>ans = 0</code> 是头号杀手</strong>：若整棵树只有 <code>[-3]</code>，初始化为 0 会错误返回 0（路径至少含一个节点）。
+</li>
+<li><strong>L11 错返回 <code>left + right</code></strong>：向上汇报若同时带左右两支，父节点连上来就会变成三叉路径！
+</li></ol><footer><a href="index.html">返回全书目录</a></footer></main><script>if(innerWidth<=760)document.querySelector("#menu").open=false;</script></body></html>

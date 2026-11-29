@@ -1,0 +1,424 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>回溯与剪枝 · HOT 100 算法精讲</title><style>*{box-sizing:border-box}html{scroll-padding:20px}body{margin:0;color:#263c43;font:17px/1.8 'Microsoft YaHei',sans-serif}a{color:#18604c;text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:285px;padding:24px 18px;background:#f4f7f5;border-right:1px solid #dbe3df;overflow:auto}aside a{display:block;text-decoration:none;padding:4px 8px}aside a:hover,aside a:focus{background:#dcebe4}summary{cursor:pointer;font-weight:bold}aside>details>summary{font-size:21px;margin-bottom:12px}aside details details{margin:8px 0}aside details details summary{font-size:15px}aside details details a{font-size:14px;margin-left:10px}main{max-width:1260px;margin-left:285px;padding:44px clamp(20px,5vw,85px) 15vh}h1,h2,h3,h4{line-height:1.45}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:28px;border-top:1px solid #ccdcd6;padding-top:22px}h3{font-size:22px;margin-top:32px}h4{font-size:18px;color:#26574b;margin:20px 0 6px}p{margin:8px 0}li{margin:4px 0}pre{background:#162c30;color:#edf6f4;padding:18px;overflow:auto;border-radius:8px;font:15px/1.7 Consolas,monospace}p code,li code,td code{font-size:.93em;background:#eff4f2;padding:1px 3px}.table{overflow:auto}table{border-collapse:collapse;font-size:15px;margin:12px 0}td{border:1px solid #d5e1dd;padding:6px 10px}tr:first-child{background:#edf5f1}footer{margin-top:40px}.contents{padding-left:0;list-style:none}.contents li{border-bottom:1px solid #dce4e1;padding:7px 0}.contents small{color:#60736d;margin-left:12px}@media(max-width:760px){aside{position:static;width:auto;border-bottom:1px solid #dbe3df;padding:10px 16px}main{margin:0;padding:18px 16px 12vh}pre{font-size:13px}}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><aside><details open id="menu"><summary>HOT 100 算法精讲</summary><nav><a href="index.html">全书目录</a><details ><summary>01 · 哈希表</summary><a href="ch01.html">本章提要与通用框架</a><a href="ch01.html#p1">1 · 两数之和</a><a href="ch01.html#p49">49 · 字母异位词分组</a><a href="ch01.html#p128">128 · 最长连续序列</a></details><details ><summary>02 · 双指针</summary><a href="ch02.html">本章提要与通用框架</a><a href="ch02.html#p283">283 · 移动零</a><a href="ch02.html#p11">11 · 盛最多水的容器</a><a href="ch02.html#p15">15 · 三数之和</a><a href="ch02.html#p42">42 · 接雨水</a><a href="ch02.html#p75">75 · 颜色分类</a></details><details ><summary>03 · 滑动窗口与单调队列</summary><a href="ch03.html">本章提要与通用框架</a><a href="ch03.html#p3">3 · 无重复字符的最长子串</a><a href="ch03.html#p438">438 · 找到字符串中所有字母异位词</a><a href="ch03.html#p76">76 · 最小覆盖子串</a><a href="ch03.html#p239">239 · 滑动窗口最大值</a></details><details ><summary>04 · 前缀和与数组技巧</summary><a href="ch04.html">本章提要与通用框架</a><a href="ch04.html#p560">560 · 和为 K 的子数组</a><a href="ch04.html#p437">437 · 路径总和 III</a><a href="ch04.html#p56">56 · 合并区间</a><a href="ch04.html#p189">189 · 轮转数组</a><a href="ch04.html#p238">238 · 除了自身以外数组的乘积</a><a href="ch04.html#p41">41 · 缺失的第一个正数</a></details><details ><summary>05 · 矩阵与网格技巧</summary><a href="ch05.html">本章提要与通用框架</a><a href="ch05.html#p73">73 · 矩阵置零</a><a href="ch05.html#p54">54 · 螺旋矩阵</a><a href="ch05.html#p48">48 · 旋转图像</a><a href="ch05.html#p240">240 · 搜索二维矩阵 II</a></details><details ><summary>06 · 链表高频套路</summary><a href="ch06.html">本章提要与通用框架</a><a href="ch06.html#p160">160 · 相交链表</a><a href="ch06.html#p206">206 · 反转链表</a><a href="ch06.html#p234">234 · 回文链表</a><a href="ch06.html#p141">141 · 环形链表</a><a href="ch06.html#p142">142 · 环形链表 II</a><a href="ch06.html#p21">21 · 合并两个有序链表</a><a href="ch06.html#p2">2 · 两数相加</a><a href="ch06.html#p19">19 · 删除链表的倒数第 N 个结点</a><a href="ch06.html#p24">24 · 两两交换链表中的节点</a><a href="ch06.html#p25">25 · K 个一组翻转链表</a><a href="ch06.html#p138">138 · 随机链表的复制</a><a href="ch06.html#p148">148 · 排序链表</a><a href="ch06.html#p23">23 · 合并 K 个升序链表</a><a href="ch06.html#p146">146 · LRU 缓存</a></details><details ><summary>07 · 二叉树核心遍历与构造</summary><a href="ch07.html">本章提要与通用框架</a><a href="ch07.html#p94">94 · 二叉树的中序遍历</a><a href="ch07.html#p104">104 · 二叉树的最大深度</a><a href="ch07.html#p226">226 · 翻转二叉树</a><a href="ch07.html#p101">101 · 对称二叉树</a><a href="ch07.html#p543">543 · 二叉树的直径</a><a href="ch07.html#p102">102 · 二叉树的层序遍历</a><a href="ch07.html#p108">108 · 将有序数组转换为二叉搜索树</a><a href="ch07.html#p98">98 · 验证二叉搜索树</a><a href="ch07.html#p230">230 · 二叉搜索树中第 K 小的元素</a><a href="ch07.html#p199">199 · 二叉树的右视图</a><a href="ch07.html#p114">114 · 二叉树展开为链表</a><a href="ch07.html#p105">105 · 从前序与中序遍历序列构造二叉树</a><a href="ch07.html#p236">236 · 二叉树的最近公共祖先</a><a href="ch07.html#p124">124 · 二叉树中的最大路径和</a></details><details ><summary>08 · 图论搜索与前缀树</summary><a href="ch08.html">本章提要与通用框架</a><a href="ch08.html#p200">200 · 岛屿数量</a><a href="ch08.html#p994">994 · 腐烂的橘子</a><a href="ch08.html#p207">207 · 课程表</a><a href="ch08.html#p208">208 · 实现 Trie (前缀树)</a></details><details open><summary>09 · 回溯与剪枝</summary><a href="ch09.html">本章提要与通用框架</a><a href="ch09.html#p46">46 · 全排列</a><a href="ch09.html#p78">78 · 子集</a><a href="ch09.html#p17">17 · 电话号码的字母组合</a><a href="ch09.html#p39">39 · 组合总和</a><a href="ch09.html#p22">22 · 括号生成</a><a href="ch09.html#p79">79 · 单词搜索</a><a href="ch09.html#p131">131 · 分割回文串</a><a href="ch09.html#p51">51 · N 皇后</a></details><details ><summary>10 · 二分查找</summary><a href="ch10.html">本章提要与通用框架</a><a href="ch10.html#p35">35 · 搜索插入位置</a><a href="ch10.html#p74">74 · 搜索二维矩阵</a><a href="ch10.html#p34">34 · 查找元素的第一个和最后一个位置</a><a href="ch10.html#p33">33 · 搜索旋转排序数组</a><a href="ch10.html#p153">153 · 寻找旋转排序数组中的最小值</a><a href="ch10.html#p4">4 · 寻找两个正序数组的中位数</a></details><details ><summary>11 · 栈与单调栈</summary><a href="ch11.html">本章提要与通用框架</a><a href="ch11.html#p20">20 · 有效的括号</a><a href="ch11.html#p155">155 · 最小栈</a><a href="ch11.html#p394">394 · 字符串解码</a><a href="ch11.html#p739">739 · 每日温度</a><a href="ch11.html#p84">84 · 柱状图中最大的矩形</a></details><details ><summary>12 · 堆与TopK</summary><a href="ch12.html">本章提要与通用框架</a><a href="ch12.html#p215">215 · 数组中的第 K 个最大元素</a><a href="ch12.html#p347">347 · 前 K 个高频元素</a><a href="ch12.html#p295">295 · 数据流的中位数</a></details><details ><summary>13 · 贪心与位运算数学技巧</summary><a href="ch13.html">本章提要与通用框架</a><a href="ch13.html#p121">121 · 买卖股票的最佳时机</a><a href="ch13.html#p55">55 · 跳跃游戏</a><a href="ch13.html#p45">45 · 跳跃游戏 II</a><a href="ch13.html#p763">763 · 划分字母区间</a><a href="ch13.html#p136">136 · 只出现一次的数字</a><a href="ch13.html#p169">169 · 多数元素</a><a href="ch13.html#p31">31 · 下一个排列</a><a href="ch13.html#p287">287 · 寻找重复数</a></details><details ><summary>14 · 一维动态规划与背包</summary><a href="ch14.html">本章提要与通用框架</a><a href="ch14.html#p70">70 · 爬楼梯</a><a href="ch14.html#p118">118 · 杨辉三角</a><a href="ch14.html#p198">198 · 打家劫舍</a><a href="ch14.html#p279">279 · 完全平方数</a><a href="ch14.html#p322">322 · 零钱兑换</a><a href="ch14.html#p139">139 · 单词拆分</a><a href="ch14.html#p300">300 · 最长递增子序列</a><a href="ch14.html#p53">53 · 最大子数组和</a><a href="ch14.html#p152">152 · 乘积最大子数组</a><a href="ch14.html#p416">416 · 分割等和子集</a><a href="ch14.html#p32">32 · 最长有效括号</a></details><details ><summary>15 · 二维与多维动态规划</summary><a href="ch15.html">本章提要与通用框架</a><a href="ch15.html#p62">62 · 不同路径</a><a href="ch15.html#p64">64 · 最小路径和</a><a href="ch15.html#p5">5 · 最长回文子串</a><a href="ch15.html#p1143">1143 · 最长公共子序列</a><a href="ch15.html#p72">72 · 编辑距离</a></details></nav></details></aside><main><h1>09 · 回溯与剪枝</h1><p><a href="ch09.pdf">阅读本章 PDF</a>　<a href="ch09.tex" download>下载 TeX 源码</a></p><h3>第 9 章  回溯与剪枝：把所有选择画成一棵决策树</h3><h4>大白话理解（把它当成“走迷宫试错”）</h4>
+<p>很多题要求列出<strong>所有可行方案</strong>，没有现成公式能一次算出，只能一步步尝试。<br></p>
+<p><strong>回溯</strong>就是<strong>深度优先搜索 + 撤销现场</strong>：</p>
+<ul>
+<li>每一步从可选集合里挑一个放进 <code>path</code>，递归走下一层；
+</li>
+<li>走到终点收集答案，退回上一层时把刚才放进去的选择<strong>原样弹出</strong>，再试下一个分支；
+</li>
+<li><strong>剪枝</strong>是在明显不可能成功的分支提前 <code>continue</code>/<code>break</code>，省去整棵子树。
+</li></ul>
+<h4>做题识别信号</h4>
+<ul>
+<li>题目要求返回<strong>所有</strong>排列、组合、子集、分割、棋盘摆法；
+</li>
+<li>数据规模很小（\(n \le 20\)），暗示指数级搜索；
+</li>
+<li>在网格中找路径且不能重复走同一格子。
+</li></ul>
+<h4>本章 8 道例题（由浅入深）</h4>
+<div class="table"><table><tr><td><strong>题目</strong></td><td><strong>决策树类型与核心考点</strong></td></tr><tr><td><a href="#p46"><strong>46. 全排列</strong></a></td><td>排列树：<code>used</code> 标记已选元素</td></tr><tr><td><a href="#p78"><strong>78. 子集</strong></a></td><td>子集树：每个节点都是答案，<code>start</code> 防重</td></tr><tr><td><a href="#p17"><strong>17. 电话号码组合</strong></a></td><td>多集合笛卡尔积：按层枚举对应字母</td></tr><tr><td><a href="#p39"><strong>39. 组合总和</strong></a></td><td>可重复选：<code>dfs(i)</code> + 排序后 <code>break</code> 剪枝</td></tr><tr><td><a href="#p22"><strong>22. 括号生成</strong></a></td><td>合法性剪枝：<code>left &lt; n</code> 与 <code>right &lt; left</code></td></tr><tr><td><a href="#p79"><strong>79. 单词搜索</strong></a></td><td>二维网格回溯：四方向试探 + 原地标记回退</td></tr><tr><td><a href="#p131"><strong>131. 分割回文串</strong></a></td><td>字符串切分：枚举右端点 + 回文剪枝</td></tr><tr><td><a href="#p51"><strong>51. N 皇后</strong></a></td><td>棋盘约束：列与两条对角线集合 \(O(1)\) 冲突检测</td></tr></table></div><h3>回溯通用框架：三步走（做选择 \(\rightarrow\) 递归 \(\rightarrow\) 撤销）</h3><p><strong>回溯通用代码骨架</strong></p>
+<pre><code>def backtrack(state, choices):
+    if is_goal(state):
+        ans.append(state[:])
+        return
+    for choice in choices:
+        if not is_valid(choice):
+            continue
+        state.append(choice)
+        backtrack(state, next_choices)
+        state.pop()</code></pre>
+<h4>行号对照说明</h4>
+<ul>
+<li><strong>L2--L4</strong>：到达终点收集快照；<strong>必须写 <code>state[:]</code></strong> 浅拷贝，否则后续 <code>pop</code> 会清空已存答案。
+</li>
+<li><strong>L6--L7</strong>：剪枝入口，不合法分支直接跳过。
+</li>
+<li><strong>L8--L10</strong>：对称三部曲——做选择、递归下一层、撤销选择恢复现场。
+</li></ul>
+<h4>三类经典决策树怎么区分？</h4>
+<div class="table"><table><tr><td><strong>类型</strong></td><td><strong>递归控制方式</strong></td></tr><tr><td><strong>排列</strong></td><td>元素讲究顺序：每层从 <code>0</code> 开始，用 <code>used[i]</code> 避免同分支复用</td></tr><tr><td><strong>组合/子集</strong></td><td>不讲顺序：传 <code>start</code>，只往后选；不可复用传 <code>i+1</code>，可复用传 <code>i</code></td></tr><tr><td><strong>网格/棋盘</strong></td><td>额外维护访问标记或冲突集合，退出分支时成对恢复</td></tr></table></div>
+<h4>剪枝口诀</h4>
+<ul>
+<li><strong>能提前拦截就别等到叶子</strong>：如括号生成限制 <code>right &lt; left</code>，N 皇后用三集合 \(O(1)\) 查冲突；
+</li>
+<li><strong>排序 + <code>break</code></strong>：组合求和先排序，当前数超过剩余目标时，后面更大的数全部直接剪掉。
+</li></ul><h2 id="p46">46 · 全排列</h2><h3>思路与决策树图解</h3><p><strong> 题意：</strong>给定不含重复数字的数组 <code>nums</code>，返回其<strong>所有可能的全排列</strong>（按任意顺序）。</p>
+<h4>直觉：按位置依次填空</h4>
+<ul>
+<li><strong>痛点</strong>：长度 \(n\) 不固定，没法写 \(n\) 层嵌套循环。
+</li>
+<li><strong>核心思路</strong>：把全排列看成给 \(n\) 个空位依次填数。每层都遍历所有元素，但用布尔数组 <code>used[i]</code> 记录“下标 <code>i</code> 是否已经在当前路径 <code>path</code> 里”。
+</li>
+<li>当 <code>len(path) == n</code> 时，说明 \(n\) 个空位全填满，拷贝一份存入 <code>ans</code>；返回上层时撤销 <code>path.pop()</code> 和 <code>used[i] = False</code>。
+</li></ul>
+<p><strong>决策树：<code>nums = [1, 2, 3]</code>（展示首分支）</strong></p>
+<p><a href="ch09.pdf#page=3" target="_blank">查看原稿图解（第 3 页） ↗</a></p>
+<p>共 \(3! = 6\) 个叶子节点；同层不能选已用元素，回退时释放 <code>used[i]</code>。</p><h3>完整代码与逐行说明</h3><pre><code>def permute(nums: list[int]) -&gt; list[list[int]]:
+    n = len(nums)
+    ans, path = [], []
+    used = [False] * n
+
+    def dfs():
+        if len(path) == n:
+            ans.append(path[:])
+            return
+        for i in range(n):
+            if used[i]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            dfs()
+            path.pop()
+            used[i] = False
+
+    dfs()
+    return ans</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n \cdot n!)\)</strong>（共 \(n!\) 个排列，每次拷贝 <code>path[:]</code> 耗时 \(O(n)\)）；<strong>空间 \(O(n)\)</strong>（递归栈与 <code>used</code> 数组，不含输出）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L3--L4</strong>：<code>path</code> 记录当前已选序列；<code>used[i]</code> 标记下标 <code>i</code> 是否已被使用。
+</li>
+<li><strong>L7--L9</strong>：长度达到 <code>n</code> 说明收集到一个完整排列，拷贝后返回。
+</li>
+<li><strong>L10--L12</strong>：枚举所有元素，跳过当前路径中已经用过的。
+</li>
+<li><strong>L13--L17</strong>：做选择（标记 + 入栈）、递归填下一位、撤销选择（出栈 + 取消标记）。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>直接写 <code>ans.append(path)</code>（L8）</strong>：存的是引用，最终全部变成空列表 <code>[]</code>，必须写 <code>path[:]</code>。
+</li>
+<li><strong>忘记恢复 <code>used[i] = False</code>（L17）</strong>：会导致后续分支无法再选该元素。
+</li></ol><h2 id="p78">78 · 子集</h2><h3>思路与决策树推演</h3><p><strong> 题意：</strong>给定不含重复元素的整数数组 <code>nums</code>，返回该数组的<strong>所有可能子集</strong>（幂集），解集不能包含重复子集。</p>
+<h4>为什么不讲究顺序就要传 <code>start</code>？</h4>
+<ul>
+<li>子集里 <code>[1,2]</code> 和 <code>[2,1]</code> 是同一个子集。如果每层都从 <code>0</code> 开始选，就会产生大量重复。
+</li>
+<li><strong>核心规则</strong>：约定元素必须<strong>按原数组从左到右</strong>选。选了下标 <code>i</code> 之后，下一层只允许从 <code>i + 1</code> 往后选。
+</li>
+<li>与全排列不同：子集长度可以是 \(0, 1, \dots, n\)，所以<strong>进入 <code>dfs</code> 的每个节点本身就是一个合法子集</strong>，立刻收集。
+</li></ul>
+<p><strong>逐步收集：<code>nums = [1, 2, 3]</code>（8 个节点全是答案）</strong><br></p>
+<div class="table"><table><tr><td>步</td><td>调用</td><td>立刻收集</td><td>后续循环范围</td></tr><tr><td>1</td><td><code>dfs(0)</code></td><td><strong><code>[]</code></strong></td><td><code>i=0,1,2</code></td></tr><tr><td>2</td><td><code>dfs(1)</code></td><td><strong><code>[1]</code></strong></td><td><code>i=1,2</code></td></tr><tr><td>3</td><td><code>dfs(2)</code></td><td><strong><code>[1,2]</code></strong></td><td><code>i=2</code></td></tr><tr><td>4</td><td><code>dfs(3)</code></td><td><strong><code>[1,2,3]</code></strong></td><td>空，回退</td></tr><tr><td>5</td><td><code>dfs(3)</code></td><td><strong><code>[1,3]</code></strong></td><td>空，回退到 <code>[]</code></td></tr><tr><td>6</td><td><code>dfs(2)</code></td><td><strong><code>[2]</code></strong></td><td><code>i=2</code> \(\rightarrow\) <code>[2,3]</code></td></tr><tr><td>7</td><td><code>dfs(3)</code></td><td><strong><code>[3]</code></strong></td><td>空，结束</td></tr></table></div><h3>完整代码与逐行说明</h3><pre><code>def subsets(nums: list[int]) -&gt; list[list[int]]:
+    n = len(nums)
+    ans, path = [], []
+
+    def dfs(start: int):
+        ans.append(path[:])
+        for i in range(start, n):
+            path.append(nums[i])
+            dfs(i + 1)
+            path.pop()
+
+    dfs(0)
+    return ans</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n \cdot 2^n)\)</strong>（共 \(2^n\) 个子集，每个拷贝耗时 \(O(n)\)）；<strong>空间 \(O(n)\)</strong>（递归栈深度最大为 \(n\)）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L5</strong>：<code>start</code> 表示本层允许选择的起始下标，保证组合有序不重。
+</li>
+<li><strong>L6</strong>：每个递归节点都是一个合法子集（含空集），进入就立刻记录快照。
+</li>
+<li><strong>L7--L10</strong>：依次尝试把 <code>nums[i]</code> 加入子集，递归 <code>i + 1</code> 避免回头选，返回后弹出恢复。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>把 <code>dfs(i + 1)</code> 误写成 <code>dfs(start + 1)</code>（L9）</strong>：会导致同一个元素被重复选或漏掉去重约束。
+</li>
+<li><strong>无需单独写终止条件</strong>：当 <code>start == n</code> 时，<code>range(n, n)</code> 为空，收集完后自然返回。
+</li></ol><h2 id="p17">17 · 电话号码的字母组合</h2><h3>思路与按层推演</h3><p><strong> 题意：</strong>给定仅包含数字 <code>2-9</code> 的字符串 <code>digits</code>，返回所有它能表示的九宫格<strong>字母组合</strong>。</p>
+<h4>与全排列、子集的区别</h4>
+<ul>
+<li>46 和 78 是在<strong>同一个数组</strong>里选元素；本题是<strong>每层对应一个独立的候选集合</strong>。
+</li>
+<li>第 <code>idx</code> 层专门处理 <code>digits[idx]</code> 对应的 3 或 4 个字母，选完一个就进第 <code>idx + 1</code> 层。
+</li>
+<li>既不需要 <code>used</code> 数组，也不需要 <code>start</code> 去重——层数 <code>idx</code> 天然划分了每层的选择范围。
+</li></ul>
+<p><strong>决策树：<code>digits = &quot;23&quot;</code>（<code>2:abc, 3:def</code>）</strong></p>
+<p><a href="ch09.pdf#page=7" target="_blank">查看原稿图解（第 7 页） ↗</a></p>
+<p>共 \(3 \times 3 = 9\) 个组合；特判 <code>digits == &quot;&quot;</code> 直接返回 <code>[]</code>。</p><h3>完整代码与逐行说明</h3><pre><code>def letterCombinations(digits: str):
+    if not digits:
+        return []
+    mp = {
+        &quot;2&quot;: &quot;abc&quot;, &quot;3&quot;: &quot;def&quot;, &quot;4&quot;: &quot;ghi&quot;,
+        &quot;5&quot;: &quot;jkl&quot;, &quot;6&quot;: &quot;mno&quot;, &quot;7&quot;: &quot;pqrs&quot;,
+        &quot;8&quot;: &quot;tuv&quot;, &quot;9&quot;: &quot;wxyz&quot;,
+    }
+    ans, path = [], []
+    def dfs(idx: int):
+        if idx == len(digits):
+            ans.append(&quot;&quot;.join(path))
+            return
+        for ch in mp[digits[idx]]:
+            path.append(ch)
+            dfs(idx + 1)
+            path.pop()
+    dfs(0)
+    return ans</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n \cdot 4^n)\)</strong>（每位最多 4 个字母，拼接耗时 \(O(n)\)）；<strong>空间 \(O(n)\)</strong>（递归深度为 \(n\)）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2--L3</strong>：空输入必须直接返回 <code>[]</code>，否则进入 <code>dfs(0)</code> 会错误收集 <code>[&quot;&quot;]</code>。
+</li>
+<li><strong>L4--L8</strong>：建立数字到字母串的映射表（注意 7 和 9 各有 4 个字母）。
+</li>
+<li><strong>L11--L13</strong>：处理完所有数字时，用 <code>&quot;&quot;.join(path)</code> 拼成字符串加入答案。
+</li>
+<li><strong>L14--L17</strong>：枚举当前数字对应的每个字母，做选择、进下一位、回退。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>漏掉空串特判（L2）</strong>：会返回 <code>[&quot;&quot;]</code> 而不是 <code>[]</code>。
+</li>
+<li><strong>映射表少写字母</strong>：7 是 <code>pqrs</code>，9 是 <code>wxyz</code>，切勿全按 3 个字母算。
+</li></ol><h2 id="p39">39 · 组合总和</h2><h3>可重复选与排序剪枝</h3><p><strong> 题意：</strong>给定无重复正整数数组 <code>candidates</code> 和目标和 <code>target</code>，找出所有和为 <code>target</code> 的组合，<strong>同一个数可无限次重复选</strong>。</p>
+<h4>两大关键设计</h4>
+<ol>
+<li><strong>既要可重复，又要不重组合</strong>：<code>[2,2,3]</code> 合法，但不能同时出现 <code>[2,3,2]</code>。做法是传 <code>start</code>，选了下标 <code>i</code> 后下一层仍传 <code>i</code>（允许再选自己，但绝不回头选 <code>&lt; i</code>）。
+</li>
+<li><strong>排序 + <code>break</code> 剪枝</strong>：先把数组升序排序。若当前数 <code>x &gt; rem</code>（剩余目标），则它后面的数更大，整段循环直接 <code>break</code>。
+</li></ol>
+<p><strong>推演：<code>candidates = [2, 3, 6, 7], target = 7</code></strong><br></p>
+<div class="table"><table><tr><td><code>path</code></td><td><code>rem</code></td><td>尝试 <code>x</code></td><td>结果与剪枝</td></tr><tr><td><code>[]</code></td><td>7</td><td>2</td><td>进入 <code>[2]</code>, <code>rem=5</code></td></tr><tr><td><code>[2]</code></td><td>5</td><td>2</td><td>进入 <code>[2,2]</code>, <code>rem=3</code></td></tr><tr><td><code>[2,2]</code></td><td>3</td><td>2</td><td>进入 <code>[2,2,2]</code>, <code>rem=1</code></td></tr><tr><td><code>[2,2,2]</code></td><td>1</td><td>2</td><td>\(2 &gt; 1\) <strong>直接 <code>break</code> 剪枝</strong></td></tr><tr><td><code>[2,2]</code></td><td>3</td><td>3</td><td><code>rem=0</code> \(\Rightarrow\) <strong>收集 <code>[2,2,3]</code></strong></td></tr><tr><td><code>[2]</code></td><td>5</td><td>3, 6</td><td><code>[2,3]</code> 剩 2 (\(3&gt;2\) 剪)；\(6&gt;5\) 剪</td></tr><tr><td><code>[]</code></td><td>7</td><td>3, 6, 7</td><td>仅 <code>7</code> 命中 \(\Rightarrow\) <strong>收集 <code>[7]</code></strong></td></tr></table></div><h3>完整代码与逐行说明</h3><pre><code>def combinationSum(candidates, target):
+    candidates.sort()
+    ans, path = [], []
+
+    def dfs(start: int, rem: int):
+        if rem == 0:
+            ans.append(path[:])
+            return
+        for i in range(start, len(candidates)):
+            x = candidates[i]
+            if x &gt; rem:
+                break
+            path.append(x)
+            dfs(i, rem - x)
+            path.pop()
+
+    dfs(0, target)
+    return ans</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(S)\)</strong>（\(S\) 为所有可行解长度之和，剪枝后远小于最坏指数界）；<strong>空间 \(O(\text{target}/\min)\)</strong>（递归栈深度）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2</strong>：升序排序，是 L11--L12 可以直接 <code>break</code> 剪枝的前提。
+</li>
+<li><strong>L6--L8</strong>：剩余目标 <code>rem == 0</code>，说明当前路径和恰好等于 <code>target</code>，收集答案。
+</li>
+<li><strong>L11--L12</strong>：因为已排序，只要 <code>x &gt; rem</code>，后面元素必更大，直接跳出循环。
+</li>
+<li><strong>L14</strong>：递归仍传 <code>i</code>（不是 <code>i+1</code>），允许无限次重复使用当前元素。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>没排序就用 <code>break</code></strong>：会导致漏解；不排序时只能写 <code>continue</code>。
+</li>
+<li><strong>误传 <code>i + 1</code>（L14）</strong>：会变成每个元素只能用一次。
+</li></ol><h2 id="p22">22 · 括号生成</h2><h3>合法性约束与剪枝图解</h3><p><strong> 题意：</strong>数字 <code>n</code> 代表生成括号的对数，设计函数生成所有<strong>有效且格式正确</strong>的括号组合。</p>
+<h4>不要“全生成再验证”，要边生成边剪枝</h4>
+<ul>
+<li><strong>暴力</strong>：生成全部 \(2^{2n}\) 个串再逐一验证，大量无效分支白算。
+</li>
+<li><strong>合法括号的充要条件</strong>：任意时刻已放左括号数 <code>left</code>、右括号数 <code>right</code> 满足：
+<ol>
+<li>只要 <code>left &lt; n</code>，就能放一个 <code>(</code>；
+</li>
+<li>只有当 <code>right &lt; left</code> 时，才能放一个 <code>)</code>（否则右括号多于左括号，永远无法配对）。
+</li></ol>
+</li>
+<li>只要全程遵守这两条，走到长度 \(2n\) 的叶子<strong>100% 合法</strong>，无需二次校验。
+</li></ul>
+<p><strong>剪枝决策树：<code>n = 2</code>（节点标 <code>left,right</code>）</strong></p>
+<p><a href="ch09.pdf#page=11" target="_blank">查看原稿图解（第 11 页） ↗</a></p>
+<p>在 <code>(0,0)</code> 和 <code>(1,1)</code> 处因 <code>right == left</code>，自动剪掉放 <code>)</code> 的分支。</p><h3>完整代码与逐行说明</h3><pre><code>def generateParenthesis(n: int) -&gt; list[str]:
+    ans, path = [], []
+
+    def dfs(left: int, right: int):
+        if len(path) == 2 * n:
+            ans.append(&quot;&quot;.join(path))
+            return
+        if left &lt; n:
+            path.append(&quot;(&quot;)
+            dfs(left + 1, right)
+            path.pop()
+        if right &lt; left:
+            path.append(&quot;)&quot;)
+            dfs(left, right + 1)
+            path.pop()
+
+    dfs(0, 0)
+    return ans</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(4^n / \sqrt{n})\)</strong>（第 \(n\) 个卡特兰数 \(C_n\) 乘拼接开销）；<strong>空间 \(O(n)\)</strong>（递归栈深度 \(2n\)）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L4</strong>：<code>left</code>、<code>right</code> 分别记录已放入的左、右括号个数。
+</li>
+<li><strong>L5--L7</strong>：总长度达到 <code>2 * n</code>，收集一个合法组合并返回。
+</li>
+<li><strong>L8--L11</strong>：左括号未用完时，尝试放 <code>(</code>，递归后弹出。
+</li>
+<li><strong>L12--L15</strong>：仅当右括号严格少于左括号时，才尝试放 <code>)</code>，保证前缀时刻合法。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>把 <code>right &lt; left</code> 错写成 <code>right &lt; n</code>（L12）</strong>：会生成 <code>&quot;)(&quot;</code> 等非法括号。
+</li>
+<li><strong>回退漏写 <code>path.pop()</code></strong>：两个 <code>if</code> 分支各自独立，每个分支结束后都必须弹出。
+</li></ol><h2 id="p79">79 · 单词搜索</h2><h3>二维网格回溯与原地标记</h3><p><strong> 题意：</strong>给定 \(m \times n\) 字符网格 <code>board</code> 和字符串 <code>word</code>，判断能否通过上下左右相邻格子拼出 <code>word</code>（同一格子不可重复用）。</p>
+<h4>核心思路：枚举起点 + 四方向 DFS 回溯</h4>
+<ul>
+<li>单词可能从网格中<strong>任意格子</strong>开始，因此外层双循环枚举每个起点 <code>(r, c)</code>。
+</li>
+<li><code>dfs(r, c, k)</code> 表示“当前站在 <code>(r, c)</code>，尝试匹配 <code>word[k]</code>”：
+<ul>
+<li>字符不等立刻返回 <code>False</code>；
+</li>
+<li>若 <code>k == len(word) - 1</code>，最后一个字符也匹配成功，立刻返回 <code>True</code>；
+</li>
+<li>把 <code>board[r][c]</code> 临时改成 <code>&quot;#&quot;</code> 防回头，向四方向试探，<strong>退出前改回原字符</strong>。
+</li></ul>
+</li></ul>
+<p><strong>路径示意：查找 <code>word = &quot;ABCCED&quot;</code></strong></p>
+<p><a href="ch09.pdf#page=13" target="_blank">查看原稿图解（第 13 页） ↗</a></p>
+<p>原地改写为 <code>&quot;#&quot;</code> 省去额外 <code>visited</code> 矩阵；死路回退时恢复原字母，不影响其他分支复用该格。</p><h3>完整代码与逐行说明</h3><pre><code>def exist(board: list[list[str]], word: str):
+    m, n = len(board), len(board[0])
+    dirs = ((-1, 0), (1, 0), (0, -1), (0, 1))
+    def dfs(r: int, c: int, k: int) -&gt; bool:
+        if board[r][c] != word[k]:
+            return False
+        if k == len(word) - 1:
+            return True
+        tmp, board[r][c] = board[r][c], &quot;#&quot;
+        for dr, dc in dirs:
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; m and 0 &lt;= nc &lt; n:
+                if dfs(nr, nc, k + 1):
+                    return True
+        board[r][c] = tmp
+        return False
+    for r in range(m):
+        for c in range(n):
+            if dfs(r, c, 0):
+                return True
+    return False</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(mn \cdot 3^L)\)</strong>（\(L\) 为单词长度，每步除来路外最多 3 个方向）；<strong>空间 \(O(L)\)</strong>（递归深度）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L5--L8</strong>：先判字符不等直接剪枝；若已是最后一位 <code>len(word)-1</code> 则匹配成功。
+</li>
+<li><strong>L9</strong>：暂存原字符并原地标为 <code>&quot;#&quot;</code>，防止同一路径走回头路。
+</li>
+<li><strong>L10--L14</strong>：向四方向扩展，只要有一条路返回 <code>True</code> 就立刻层层短路返回。
+</li>
+<li><strong>L15</strong>：四方向均失败，恢复原字符再返回 <code>False</code>。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>先判 <code>k == len(word)</code> 再判字符</strong>：若写成到 <code>len(word)</code> 才返回，单格网格 <code>[[&quot;a&quot;]]</code> 找不到邻居会错判。
+</li>
+<li><strong>死路忘记恢复 <code>board[r][c] = tmp</code>（L15）</strong>：会破坏后续起点的搜索。
+</li></ol><h2 id="p131">131 · 分割回文串</h2><h3>切分点枚举与回文剪枝</h3><p><strong> 题意：</strong>给定字符串 <code>s</code>，将 <code>s</code> 分割成若干子串，使每个子串都是<strong>回文串</strong>，返回所有可能的分割方案。</p>
+<h4>把“切字符串”转化成“子集/组合树”</h4>
+<ul>
+<li>从当前位置 <code>start</code> 出发，枚举第一刀切在哪里（右端点 <code>end</code> 从 <code>start</code> 到 <code>n-1</code>）。
+</li>
+<li>切出的子串 <code>sub = s[start:end+1]</code>：
+<ul>
+<li>如果 <code>sub</code> <strong>不是回文</strong>，直接跳过（剪掉整棵后续切分子树）；
+</li>
+<li>如果 <code>sub</code> <strong>是回文</strong>，放进 <code>path</code>，递归处理剩余后缀 <code>dfs(end + 1)</code>。
+</li></ul>
+</li>
+<li>当 <code>start == n</code> 时，整个字符串刚好切完，收集 <code>path[:]</code>。
+</li></ul>
+<p><strong>推演：<code>s = &quot;aab&quot;</code></strong><br></p>
+<div class="table"><table><tr><td><code>start</code></td><td><code>end</code></td><td>切出 <code>sub</code></td><td>判断与动作</td></tr><tr><td>0</td><td>0</td><td><code>&quot;a&quot;</code></td><td>回文 \(\Rightarrow\) 入 <code>[&quot;a&quot;]</code>, 进 <code>dfs(1)</code></td></tr><tr><td>1</td><td>1</td><td><code>&quot;a&quot;</code></td><td>回文 \(\Rightarrow\) 入 <code>[&quot;a&quot;,&quot;a&quot;]</code>, 进 <code>dfs(2)</code></td></tr><tr><td>2</td><td>2</td><td><code>&quot;b&quot;</code></td><td>回文 \(\Rightarrow\) <strong>收集 <code>[&quot;a&quot;,&quot;a&quot;,&quot;b&quot;]</code></strong></td></tr><tr><td>1</td><td>2</td><td><code>&quot;ab&quot;</code></td><td>非回文 \(\Rightarrow\) 剪枝跳过</td></tr><tr><td>0</td><td>1</td><td><code>&quot;aa&quot;</code></td><td>回文 \(\Rightarrow\) 入 <code>[&quot;aa&quot;]</code>, 进 <code>dfs(2)</code></td></tr><tr><td>2</td><td>2</td><td><code>&quot;b&quot;</code></td><td>回文 \(\Rightarrow\) <strong>收集 <code>[&quot;aa&quot;,&quot;b&quot;]</code></strong></td></tr><tr><td>0</td><td>2</td><td><code>&quot;aab&quot;</code></td><td>非回文 \(\Rightarrow\) 剪枝结束</td></tr></table></div><h3>完整代码与逐行说明</h3><pre><code>def partition(s: str) -&gt; list[list[str]]:
+    n = len(s)
+    ans, path = [], []
+
+    def dfs(start: int):
+        if start == n:
+            ans.append(path[:])
+            return
+        for end in range(start, n):
+            sub = s[start:end + 1]
+            if sub == sub[::-1]:
+                path.append(sub)
+                dfs(end + 1)
+                path.pop()
+
+    dfs(0)
+    return ans</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n \cdot 2^n)\)</strong>（\(n-1\) 个切点最多 \(2^{n-1}\) 种切法，每次判断与拷贝 \(O(n)\)）；<strong>空间 \(O(n)\)</strong>。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L6--L8</strong>：<code>start == n</code> 说明已切到串尾，当前 <code>path</code> 中每段都已验证为回文，直接收集。
+</li>
+<li><strong>L9--L10</strong>：枚举当前段右端点 <code>end</code>，切出闭区间子串 <code>s[start..end]</code>。
+</li>
+<li><strong>L11--L14</strong>：只有当 <code>sub</code> 是回文时才递归下一段 <code>end + 1</code>，非回文直接剪枝。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>切片右界漏 <code>+1</code>（L10）</strong>：Python 切片左闭右开，闭区间 <code>[start, end]</code> 必须写 <code>s[start:end + 1]</code>。
+</li>
+<li><strong>递归参数误传 <code>start + 1</code>（L13）</strong>：下一段必须紧接在 <code>end</code> 之后，即 <code>end + 1</code>。
+</li></ol><h2 id="p51">51 · N 皇后</h2><h3>按行放皇后与对角线数学规律</h3><p><strong> 题意：</strong>在 \(n \times n\) 棋盘上放置 \(n\) 个皇后，使任意两个皇后不能处于<strong>同行、同列或同斜线</strong>，返回所有合法棋盘方案。</p>
+<h4>核心优化：\(O(1)\) 判断冲突</h4>
+<p>按行递归（第 <code>r</code> 行只放 1 个皇后），天然避免同行冲突。只需用三个集合记录已被占用的列与两条斜线：</p>
+<ul>
+<li><strong>同一列</strong>：列号 <code>c</code> 相同 \(\Rightarrow\) 集合 <code>col</code>；
+</li>
+<li><strong>主对角线（\(\searrow\)）</strong>：行减列 <code>r - c</code> 恒定 \(\Rightarrow\) 集合 <code>d1</code>；
+</li>
+<li><strong>副对角线（\(\swarrow\)）</strong>：行加列 <code>r + c</code> 恒定 \(\Rightarrow\) 集合 <code>d2</code>。
+</li></ul>
+<p>放之前查一次三集合即可 \(O(1)\) 剪枝，无需扫描整个棋盘！</p>
+<p><strong>4 皇后合法解与对角线不变量</strong></p>
+<p><a href="ch09.pdf#page=17" target="_blank">查看原稿图解（第 17 页） ↗</a></p>
+<p>只记录每行皇后的列号 <code>cols</code>，到达 <code>r == n</code> 时再一次性拼出字符串棋盘。</p><h3>完整代码与逐行说明</h3><pre><code>def solveNQueens(n: int) -&gt; list[list[str]]:
+    ans, cols = [], []
+    col, d1, d2 = set(), set(), set()
+    def dfs(r: int):
+        if r == n:
+            ans.append([&quot;.&quot; * c + &quot;Q&quot;
+                + &quot;.&quot; * (n - 1 - c)
+                for c in cols])
+            return
+        for c in range(n):
+            if (c in col or r - c in d1
+                    or r + c in d2):
+                continue
+            col.add(c); d1.add(r - c)
+            d2.add(r + c); cols.append(c)
+            dfs(r + 1)
+            cols.pop(); d2.remove(r + c)
+            d1.remove(r - c); col.remove(c)
+    dfs(0)
+    return ans</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n!)\)</strong>（剪枝后实际远小于 \(n!\)）；<strong>空间 \(O(n)\)</strong>（三集合、<code>cols</code> 及递归栈，不含输出）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2--L3</strong>：<code>cols[r]</code> 存第 <code>r</code> 行皇后所在列；三集合记录被占列与两条对角线。
+</li>
+<li><strong>L5--L9</strong>：放满 <code>n</code> 行，按 <code>cols</code> 生成标准 <code>&quot;..Q.&quot;</code> 字符串列表。
+</li>
+<li><strong>L11--L13</strong>：\(O(1)\) 检查列、主对角线 <code>r-c</code>、副对角线 <code>r+c</code> 是否冲突。
+</li>
+<li><strong>L14--L18</strong>：成对执行“占用 \(\rightarrow\) 递归下一行 \(\rightarrow\) 撤销占用”。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>主副对角线公式记混</strong>：同主对角线 \((\searrow)\) 是 <code>r - c</code> 相等，同副对角线 \((\swarrow)\) 是 <code>r + c</code> 相等。
+</li>
+<li><strong>撤销漏掉某个集合（L17--L18）</strong>：四个状态修改必须一一对应撤销。
+</li></ol><footer><a href="index.html">返回全书目录</a></footer></main><script>if(innerWidth<=760)document.querySelector("#menu").open=false;</script></body></html>

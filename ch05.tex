@@ -1,0 +1,625 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 5 章：矩阵与网格技巧}
+
+% ============================================================
+% 第 5 章第 1 页：全景与识别信号
+% ============================================================
+\begin{frame}[label=ch05]{矩阵与网格技巧：原地标记、边界收缩与单调淘汰}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.53\textwidth}
+    \begin{block}{大白话理解}
+      \footnotesize
+      矩阵题是在 $m \times n$ 二维数组上做\textbf{原地变换}或\textbf{有序搜索}。常见痛点是“改了前面污染后面”或“模拟拐弯容易越界”。\par\smallskip
+      掌握 4 个高频套路就能化繁为简：
+      \begin{itemize}
+        \item \textbf{借位原地标记}：用首行首列充当标记数组，省掉 $O(m+n)$ 空间；
+        \item \textbf{四边界收缩}：用 \texttt{top/bottom/left/right} 代替方向数组与 \texttt{visited}；
+        \item \textbf{对称变换拆解}：旋转 90° = 转置 + 左右翻转；
+        \item \textbf{右上角淘汰}：把行列有序矩阵看作二叉搜索树，每步砍掉一行或一列。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号}
+      \scriptsize
+      \begin{itemize}
+        \item 要求\textbf{原地（$O(1)$ 额外空间）}修改矩阵（置零、旋转）；
+        \item 按\textbf{螺旋 / 蛇形}等固定几何轨迹遍历二维网格；
+        \item 矩阵\textbf{每行递增、每列递增}，要求高效查找目标值。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \begin{exampleblock}{本章 4 道例题（点击跳转）}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{核心技巧与考点} \\
+        \midrule
+        \hyperlink{q73}{\textbf{73. 矩阵置零}} & 首行首列原地借位标记 \\
+        \hyperlink{q54}{\textbf{54. 螺旋矩阵}} & 四边界向内收缩防重 \\
+        \hyperlink{q48}{\textbf{48. 旋转图像}} & 主对角线转置 + 行翻转 \\
+        \hyperlink{q240}{\textbf{240. 搜索二维矩阵 II}} & 右上角起点，单调排除 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+    \smallskip
+    \begin{center}
+      \begin{tikzpicture}[scale=0.58]
+        \draw[fill=codebg,draw=codeframe,thick] (0,0) rectangle (3.2,2.4);
+        \draw[draw=codeframe] (0,0.8) -- (3.2,0.8) (0,1.6) -- (3.2,1.6);
+        \draw[draw=codeframe] (0.8,0) -- (0.8,2.4) (1.6,0) -- (1.6,2.4) (2.4,0) -- (2.4,2.4);
+        \fill[inkhead] (2.4,1.6) rectangle (3.2,2.4);
+        \node[ink,font=\scriptsize\bfseries] at (2.8,2.0) {起点};
+        \draw[-{Stealth},very thick,ink] (2.35,2.0) -- (1.65,2.0);
+        \draw[-{Stealth},very thick,inkmid] (2.8,1.55) -- (2.8,0.85);
+        \node[ink,font=\scriptsize,above] at (2.0,2.42) {变小往左};
+        \node[inkmid,font=\scriptsize,right] at (3.25,1.2) {变大往下};
+      \end{tikzpicture}
+    \end{center}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 5 章第 2 页：通用思维框架与代码骨架
+% ============================================================
+\begin{frame}[fragile]{矩阵题通用思维框架与四边界模拟骨架}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{写矩阵题前的 4 步决策}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{原地修改防覆盖}：先想能否把状态存进首行首列（73 题），或能否拆成两次对称交换（48 题）。
+        \item \textbf{顺序模拟防越界}：优先维护上下左右四条闭区间边界，每走完一条边立刻缩边界并检查是否交错。
+        \item \textbf{坐标映射找规律}：写 3 个具体点 $(0,0), (0,2), (1,2)$ 的新旧坐标，立刻看出转置/翻转公式。
+        \item \textbf{二维搜索找单调性}：选“一个方向变大、另一方向变小”的角点（右上或左下）做起点。
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{四边界收缩通用骨架}}
+\begin{lstlisting}
+top, bottom = 0, len(matrix) - 1
+left, right = 0, len(matrix[0]) - 1
+res = []
+
+while top <= bottom and left <= right:
+    for c in range(left, right + 1):
+        res.append(matrix[top][c])
+    top += 1
+    for r in range(top, bottom + 1):
+        res.append(matrix[r][right])
+    right -= 1
+    if top <= bottom:
+        ...
+    if left <= right:
+        ...
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L1--L2}：定义闭区间 \texttt{[top, bottom]} 与 \texttt{[left, right]}。
+        \item \textbf{L5}：只要上下、左右边界均未交错，就还有未访问元素。
+        \item \textbf{L12--L15}：走完上/右边后必须再判边界，防单行单列重复扫。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+% 例题 73（1/2）
+% ============================================================
+\begin{frame}[label=q73]{73\quad 矩阵置零（1/2：思路与原地借位图解）}
+\textbf{\small 题意：}给定 $m \times n$ 矩阵，如果一个元素为 \texttt{0}，则将其所在\textbf{整行和整列}都设为 \texttt{0}，要求\textbf{原地（$O(1)$ 空间）}完成。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{为什么暴力不行？如何 $O(1)$ 空间？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{直接边扫边置零}：新写出的 0 会和原来的 0 混在一起，导致整个矩阵全变成 0。
+        \item \textbf{常规优化}：用两个布尔数组 \texttt{row[m]}、\texttt{col[n]} 记哪些行列要清零，空间 $O(m+n)$。
+        \item \textbf{$O(1)$ 借位技巧}：直接把\textbf{第 0 行}当 \texttt{col} 数组、\textbf{第 0 列}当 \texttt{row} 数组！
+        \item 为防首行首列本身的信息被覆盖，先用两个布尔变量 \texttt{r0, c0} 记下“原首行/原首列是否含 0”，最后再统一清零首行首列。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{原地借位三步图解}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.68]
+        % Step 1
+        \node[ink,font=\scriptsize\bfseries] at (1.05,2.45) {1. 扫内部写标记};
+        \foreach \r/\row in {2/{1,1,1},1/{1,0,1},0/{1,1,1}}{
+          \foreach \v [count=\c from 0] in \row {
+            \draw[fill=codebg,draw=codeframe] (\c*0.7,\r*0.7) rectangle ++(0.7,0.7);
+            \node[font=\scriptsize] at (\c*0.7+0.35,\r*0.7+0.35) {\texttt{\v}};
+          }
+        }
+        \fill[inkhead] (0.7,1.4) rectangle (1.4,2.1);
+        \fill[inkhead] (0,0.7) rectangle (0.7,1.4);
+        \node[ink,font=\scriptsize\bfseries] at (1.05,1.75) {0};
+        \node[ink,font=\scriptsize\bfseries] at (0.35,1.05) {0};
+        \draw[-{Stealth},thick,ink] (1.05,1.2) -- (1.05,1.55);
+        \draw[-{Stealth},thick,ink] (0.85,1.05) -- (0.55,1.05);
+
+        % Arrow
+        \draw[-{Stealth},thick,inkmid] (2.35,1.05) -- (2.95,1.05);
+
+        % Step 2
+        \begin{scope}[xshift=3.2cm]
+          \node[ink,font=\scriptsize\bfseries] at (1.05,2.45) {2. 按标记清内部};
+          \foreach \r in {0,1,2}{
+            \foreach \c in {0,1,2}{
+              \draw[fill=codebg,draw=codeframe] (\c*0.7,\r*0.7) rectangle ++(0.7,0.7);
+            }
+          }
+          \fill[inkhead] (0.7,0) rectangle (1.4,2.1);
+          \fill[inkhead] (0,0.7) rectangle (2.1,1.4);
+          \foreach \r/\row in {2/{1,0,1},1/{0,0,0},0/{1,0,1}}{
+            \foreach \v [count=\c from 0] in \row {
+              \node[font=\scriptsize] at (\c*0.7+0.35,\r*0.7+0.35) {\texttt{\v}};
+            }
+          }
+        \end{scope}
+      \end{tikzpicture}
+    \end{center}
+    \begin{exampleblock}{执行顺序口诀}
+      \scriptsize
+      1. 记 \texttt{r0, c0} $\to$ 2. 扫内层写首行首列 $\to$ 3. 按标记清内层 $\to$ 4. 按 \texttt{r0, c0} 清首行首列。
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch05}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 73（2/2）
+% ============================================================
+\begin{frame}[fragile]{73\quad 矩阵置零（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.9}\selectfont\color{black}]
+def setZeroes(matrix: list[list[int]]) -> None:
+    m, n = len(matrix), len(matrix[0])
+    r0 = any(v == 0 for v in matrix[0])
+    c0 = any(row[0] == 0 for row in matrix)
+
+    for r in range(1, m):
+        for c in range(1, n):
+            if matrix[r][c] == 0:
+                matrix[r][0] = 0
+                matrix[0][c] = 0
+
+    for r in range(1, m):
+        row = matrix[r]
+        for c in range(1, n):
+            if row[0] == 0 or matrix[0][c] == 0:
+                row[c] = 0
+
+    if r0:
+        for c in range(n):
+            matrix[0][c] = 0
+    if c0:
+        for r in range(m):
+            matrix[r][0] = 0
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L4}：先检查原第 0 行、原第 0 列是否含 0，存入 \texttt{r0, c0}。
+        \item \textbf{L6--L10}：遍历内层 $(1..m-1, 1..n-1)$，遇到 0 就把对应行头、列头设为 0。
+        \item \textbf{L12--L16}：再次遍历内层，只要行头或列头为 0，就将当前位置置 0。
+        \item \textbf{L18--L23}：最后根据 \texttt{r0, c0} 决定是否清零第 0 行和第 0 列。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(mn)$，空间 $O(1)$}。
+        \item \textbf{易错点}：若在 L12 从 0 开始清零，会提前污染标记行/列；必须先清内层，最后清第 0 行/列。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch05}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 54（1/2）
+% ============================================================
+\begin{frame}[label=q54]{54\quad 螺旋矩阵（1/2：思路与四边界图解）}
+\textbf{\small 题意：}给定 $m \times n$ 矩阵，按\textbf{顺时针螺旋顺序}返回矩阵中的所有元素。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{思路：四边界向内收缩}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{方向数组法痛点}：需要额外的 \texttt{visited} 矩阵判撞墙，空间 $O(mn)$，边界转向代码繁琐。
+        \item \textbf{最优解（四边界收缩）}：维护未遍历矩形的四条边 \texttt{top, bottom, left, right}，每轮按“\textbf{右 $\to$ 下 $\to$ 左 $\to$ 上}”走完一圈：
+          \begin{enumerate}
+            \item 顶行从左到右，然后 \texttt{top += 1}；
+            \item 右列从上到下，然后 \texttt{right -= 1}；
+            \item 若 \texttt{top <= bottom}，底行从右到左，\texttt{bottom -= 1}；
+            \item 若 \texttt{left <= right}，左列从下到上，\texttt{left += 1}。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{顺时针一圈与边界收缩示意}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.75]
+        \foreach \r/\row in {2/{1,2,3,4},1/{5,6,7,8},0/{9,10,11,12}}{
+          \foreach \v [count=\c from 0] in \row {
+            \draw[fill=codebg,draw=codeframe] (\c*0.8,\r*0.75) rectangle ++(0.8,0.75);
+            \node[font=\scriptsize] at (\c*0.8+0.4,\r*0.75+0.375) {\texttt{\v}};
+          }
+        }
+        \draw[-{Stealth},very thick,ink] (0.2,2.52) -- (3.0,2.52) node[midway,above,font=\scriptsize] {1. \texttt{top++}};
+        \draw[-{Stealth},very thick,ink] (3.45,2.1) -- (3.45,0.15) node[midway,right,font=\scriptsize] {2. \texttt{right--}};
+        \draw[-{Stealth},very thick,inkmid] (3.0,-0.28) -- (0.2,-0.28) node[midway,below,font=\scriptsize] {3. \texttt{bottom--}};
+        \draw[-{Stealth},very thick,inkmid] (-0.25,0.2) -- (-0.25,1.4) node[midway,left,font=\scriptsize] {4. \texttt{left++}};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{当矩阵只剩 1 行（\texttt{top == bottom}）时，第 1 步走完后 \texttt{top > bottom}，第 3 步的 \texttt{if} 保护可避免把这一行倒着再扫一遍。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch05}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 54（2/2）
+% ============================================================
+\begin{frame}[fragile]{54\quad 螺旋矩阵（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.4}{7.6}\selectfont\color{black}]
+def spiralOrder(
+    matrix: list[list[int]]
+) -> list[int]:
+    top, bottom = 0, len(matrix) - 1
+    left, right = 0, len(matrix[0]) - 1
+    res = []
+
+    while top <= bottom and left <= right:
+        for c in range(left, right + 1):
+            res.append(matrix[top][c])
+        top += 1
+        for r in range(top, bottom + 1):
+            res.append(matrix[r][right])
+        right -= 1
+        if top <= bottom:
+            for c in range(right, left - 1, -1):
+                res.append(matrix[bottom][c])
+            bottom -= 1
+        if left <= right:
+            for r in range(bottom, top - 1, -1):
+                res.append(matrix[r][left])
+            left += 1
+    return res
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L6}：初始化四条闭区间边界与结果数组。
+        \item \textbf{L9--L11}：从左到右扫描顶行，随后上界下移。
+        \item \textbf{L12--L14}：从上到下扫描右列，随后右界左移。
+        \item \textbf{L15--L18}：确认还有行未扫，再从右到左扫底行。
+        \item \textbf{L19--L22}：确认还有列未扫，再从下到上扫左列。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(mn)$，空间 $O(1)$}（不含返回结果）。
+        \item \textbf{高频坑}：漏写 L15 和 L19 的 \texttt{if} 判断，在非方阵（如 $3 \times 4$ 或 $1 \times 5$）最后会多输出重复元素。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch05}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 48（1/2）
+% ============================================================
+\begin{frame}[label=q48]{48\quad 旋转图像（1/2：思路与两步变换图解）}
+\textbf{\small 题意：}给定 $n \times n$ 二维矩阵，将其\textbf{顺时针旋转 90°}，要求\textbf{原地修改}（不能开新矩阵）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{把难记的四点轮换拆成 2 步简单操作}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{坐标公式}：顺时针旋转 90° 后，原位置 $(r, c)$ 会落到 $(c, n - 1 - r)$。
+        \item \textbf{直接原地四点轮换}：下标极易写错，边界难调试。
+        \item \textbf{优雅两步法}：
+          \begin{enumerate}
+            \item \textbf{主对角线转置}：$(r, c) \leftrightarrow (c, r)$；
+            \item \textbf{每行左右翻转}：$(c, r) \to (c, n - 1 - r)$。
+          \end{enumerate}
+        \item 两步都是 $O(1)$ 空间原地交换，代码仅 6 行，面试零失误！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{两步变换图解（$3 \times 3$）}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.58]
+        % Original
+        \node[ink,font=\scriptsize\bfseries] at (1.05,2.55) {原矩阵};
+        \foreach \r/\row in {2/{1,2,3},1/{4,5,6},0/{7,8,9}}{
+          \foreach \v [count=\c from 0] in \row {
+            \draw[fill=codebg,draw=codeframe] (\c*0.7,\r*0.7) rectangle ++(0.7,0.7);
+            \node[font=\scriptsize] at (\c*0.7+0.35,\r*0.7+0.35) {\texttt{\v}};
+          }
+        }
+        \draw[-{Stealth},thick,ink] (2.25,1.05) -- (2.95,1.05) node[midway,above,font=\tiny] {转置};
+
+        % Transposed
+        \begin{scope}[xshift=3.1cm]
+          \node[inkmid,font=\scriptsize\bfseries] at (1.05,2.55) {转置后};
+          \foreach \r/\row in {2/{1,4,7},1/{2,5,8},0/{3,6,9}}{
+            \foreach \v [count=\c from 0] in \row {
+              \draw[fill=codebg,draw=codeframe] (\c*0.7,\r*0.7) rectangle ++(0.7,0.7);
+              \node[font=\scriptsize] at (\c*0.7+0.35,\r*0.7+0.35) {\texttt{\v}};
+            }
+          }
+        \end{scope}
+        \draw[-{Stealth},thick,ink] (5.35,1.05) -- (6.05,1.05) node[midway,above,font=\tiny] {行翻转};
+
+        % Reversed
+        \begin{scope}[xshift=6.2cm]
+          \node[ink,font=\scriptsize\bfseries] at (1.05,2.55) {顺时针 90°};
+          \foreach \r/\row in {2/{7,4,1},1/{8,5,2},0/{9,6,3}}{
+            \foreach \v [count=\c from 0] in \row {
+              \draw[fill=inkhead,draw=codeframe] (\c*0.7,\r*0.7) rectangle ++(0.7,0.7);
+              \node[ink,font=\scriptsize\bfseries] at (\c*0.7+0.35,\r*0.7+0.35) {\texttt{\v}};
+            }
+          }
+        \end{scope}
+      \end{tikzpicture}
+    \end{center}
+    \begin{exampleblock}{拓展记忆}
+      \scriptsize
+      顺时针 90° = 转置 + 左右翻；逆时针 90° = 转置 + 上下翻。
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch05}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 48（2/2）
+% ============================================================
+\begin{frame}[fragile]{48\quad 旋转图像（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def rotate(matrix: list[list[int]]) -> None:
+    n = len(matrix)
+    for i in range(n):
+        for j in range(i + 1, n):
+            matrix[i][j], matrix[j][i] = (
+                matrix[j][i],
+                matrix[i][j],
+            )
+    for row in matrix:
+        row.reverse()
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n^2)$}（每个元素交换常数次）；\textbf{空间 $O(1)$}（完全原地修改）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L8}：只遍历主对角线上三角（\texttt{j} 从 \texttt{i + 1} 到 \texttt{n - 1}），将 \texttt{matrix[i][j]} 与对称位置 \texttt{matrix[j][i]} 交换。
+        \item \textbf{L9--L10}：对每一行调用原地翻转 \texttt{row.reverse()}，完成顺时针 90° 旋转。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{内层循环起点}：L4 必须是 \texttt{range(i + 1, n)}。若写成 \texttt{range(n)}，每对元素会被交换两次，矩阵恢复原样。
+        \item \textbf{原地翻转}：用 \texttt{row.reverse()} 原地反转，不要写成 \texttt{row = row[::-1]}（这只是改了局部变量绑定，不会修改原矩阵）。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch05}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 240（1/2）
+% ============================================================
+\begin{frame}[label=q240]{240\quad 搜索二维矩阵 II（1/2：思路与路径推演）}
+\textbf{\small 题意：}给定 $m \times n$ 矩阵，\textbf{每行从左到右升序}、\textbf{每列从上到下升序}，判断目标值 \texttt{target} 是否存在。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么从右上角出发？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力 / 逐行二分}：全扫 $O(mn)$；逐行二分 $O(m \log n)$，浪费了“列也有序”的性质。
+        \item \textbf{右上角视角}：站在 $(0, n - 1)$，它是\textbf{当前行最大、当前列最小}的元素：
+          \begin{itemize}
+            \item 若当前值 \texttt{> target}：整列下面都更大，直接\textbf{淘汰当前列}（\texttt{c -= 1}）；
+            \item 若当前值 \texttt{< target}：整行左边都更小，直接\textbf{淘汰当前行}（\texttt{r += 1}）。
+          \end{itemize}
+        \item 每步必淘汰一行或一列，最多走 $m + n$ 步！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{查找 \texttt{target = 14} 的淘汰路径}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.68]
+        \foreach \r/\row in {3/{1,4,7,11},2/{2,5,8,12},1/{3,6,9,16},0/{10,13,14,17}}{
+          \foreach \v [count=\c from 0] in \row {
+            \draw[fill=codebg,draw=codeframe] (\c*0.85,\r*0.7) rectangle ++(0.85,0.7);
+            \node[font=\scriptsize] at (\c*0.85+0.425,\r*0.7+0.35) {\texttt{\v}};
+          }
+        }
+        % Highlight path: (0,3)=11 -> (1,3)=12 -> (2,3)=16 -> (2,2)=9 -> (3,2)=14
+        \foreach \c/\r/\v in {3/3/11, 3/2/12, 3/1/16, 2/1/9}{
+          \fill[inkhead] (\c*0.85,\r*0.7) rectangle ++(0.85,0.7);
+          \draw[draw=inkmid] (\c*0.85,\r*0.7) rectangle ++(0.85,0.7);
+          \node[ink,font=\scriptsize\bfseries] at (\c*0.85+0.425,\r*0.7+0.35) {\texttt{\v}};
+        }
+        \fill[ink] (2*0.85,0*0.7) rectangle ++(0.85,0.7);
+        \node[white,font=\scriptsize\bfseries] at (2*0.85+0.425,0*0.7+0.35) {\texttt{14}};
+        \draw[-{Stealth},thick,ink] (3.0,2.2) -- (3.0,1.95);
+        \draw[-{Stealth},thick,ink] (3.0,1.5) -- (3.0,1.25);
+        \draw[-{Stealth},thick,ink] (2.65,1.05) -- (2.4,1.05);
+        \draw[-{Stealth},thick,ink] (2.12,0.8) -- (2.12,0.55);
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{路径：$11(<14)\downarrow 12(<14)\downarrow 16(>14)\leftarrow 9(<14)\downarrow 14$（命中）。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch05}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 240（2/2）
+% ============================================================
+\begin{frame}[fragile]{240\quad 搜索二维矩阵 II（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def searchMatrix(
+    matrix: list[list[int]], target: int
+) -> bool:
+    m, n = len(matrix), len(matrix[0])
+    r, c = 0, n - 1
+
+    while r < m and c >= 0:
+        val = matrix[r][c]
+        if val == target:
+            return True
+        if val > target:
+            c -= 1
+        else:
+            r += 1
+    return False
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(m + n)$}（\texttt{r} 最多加 $m$ 次，\texttt{c} 最多减 $n$ 次）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L5}：从矩阵右上角 \texttt{(0, n - 1)} 出发。
+        \item \textbf{L7}：只要行未越下界且列未越左界，继续搜索。
+        \item \textbf{L9--L10}：命中目标直接返回 \texttt{True}。
+        \item \textbf{L11--L14}：当前值偏大则左移一列（淘汰当前列）；偏小则下移一行（淘汰当前行）。
+        \item \textbf{L15}：走出边界说明不存在，返回 \texttt{False}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{不能从左上/右下出发}：左上角往右和往下都变大，无法二选一淘汰。
+        \item \textbf{左下角同理}：\texttt{(m - 1, 0)} 也可行（大了往上、小了往右）。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch05}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

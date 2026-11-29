@@ -1,0 +1,579 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 3 章\quad 滑动窗口与单调队列}
+
+% ============================================================
+% 第 1 页：本章全景与识别信号
+% ============================================================
+\begin{frame}[label=ch03]{滑动窗口与单调队列：把 $O(n^2)$ 区间枚举降到 $O(n)$}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.53\textwidth}
+    \begin{block}{大白话理解}
+      \footnotesize
+      暴力做法是把所有连续子串/子数组 $[l, r]$ 都枚举一遍，太慢了。\par\smallskip
+      \textbf{滑动窗口}用左右两个指针维护一个连续区间：
+      \begin{itemize}
+        \item \textbf{右指针 $r$ 向右扩}：每次吃进一个新元素，更新窗口状态；
+        \item \textbf{左指针 $l$ 向右缩}：当窗口不合法（或需要找更短解）时，吐出左边元素；
+        \item 若要实时查\textbf{窗口最值}，再配一个\textbf{单调队列}，每个元素最多进出各一次，时间复杂度 $O(n)$。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号（看到这些词先想它）}
+      \footnotesize
+      \begin{itemize}
+        \item 题干出现：\textbf{连续子串 / 连续子数组}；
+        \item 求\textbf{最长 / 最短}、\textbf{固定长度}匹配，或\textbf{定长窗口最值}；
+        \item 窗口状态只和当前区间内的\textbf{字符频次 / 极值}有关，且具有单调性。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \begin{exampleblock}{本章 4 道例题（循序渐进）}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.30}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{窗口类型与核心考点} \\
+        \midrule
+        \hyperlink{q3}{\textbf{3. 无重复最长子串}} & 可变窗口求\textbf{最长}：不合法就缩左界 \\
+        \hyperlink{q438}{\textbf{438. 找异位词}} & \textbf{定长}窗口：长度固定，一进一出 \\
+        \hyperlink{q76}{\textbf{76. 最小覆盖子串}} & 可变窗口求\textbf{最短}：合法后尽量缩 \\
+        \hyperlink{q239}{\textbf{239. 滑动窗口最大值}} & 定长窗口 + \textbf{单调递减队列}维护极值 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+    \smallskip
+    \begin{center}
+      \begin{tikzpicture}[scale=0.78]
+        \foreach \i/\ch in {0/a,1/b,2/c,3/a,4/b,5/c}{
+          \draw[fill=codebg,draw=codeframe] (\i*0.82,0) rectangle ++(0.72,0.58);
+          \node at (\i*0.82+0.36,0.29) {\small\texttt{\ch}};
+        }
+        \draw[very thick,ink,rounded corners=2pt] (0.82-0.05,-0.07) rectangle (3.28+0.05,0.65);
+        \draw[-{Stealth},thick,inkmid] (1.18,-0.46) -- (1.18,-0.10);
+        \node[inkmid,font=\scriptsize] at (1.18,-0.66) {$l$（收缩）};
+        \draw[-{Stealth},thick,ink] (2.82,-0.46) -- (2.82,-0.10);
+        \node[ink,font=\scriptsize\bfseries] at (2.82,-0.66) {$r$（扩张）};
+      \end{tikzpicture}
+    \end{center}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 2 页：通用思维框架与代码骨架
+% ============================================================
+\begin{frame}[fragile]{滑动窗口通用框架：写代码前先回答 3 个问题}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{写滑动窗口前的 3 步思考}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{进窗口做什么？} 右指针 $r$ 指向的新元素进入窗口，怎么更新计数/队列状态？
+        \item \textbf{什么时候缩左界？}
+          \begin{itemize}
+            \item \textbf{求最长}：窗口\textbf{不合法}了，必须缩到重新合法；
+            \item \textbf{求最短}：窗口\textbf{已经合法}了，趁机缩左界看能不能更短；
+            \item \textbf{定长窗口}：长度超过 $k$ 就吐出最左边元素。
+          \end{itemize}
+        \item \textbf{什么时候更新答案？}
+          \begin{itemize}
+            \item 求最长：在 \texttt{while} 收缩\textbf{之后}（此时一定合法）；
+            \item 求最短：在 \texttt{while} 收缩\textbf{里面}（此时每次都合法）。
+          \end{itemize}
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{可变滑动窗口通用骨架}}
+\begin{lstlisting}
+left = 0
+window = {}
+
+for right, ch in enumerate(s):
+    add_to_window(window, ch)
+    while need_shrink(window):
+        remove_from_window(window, s[left])
+        left += 1
+    ans = max(ans, right - left + 1)
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L5}：右端点 \texttt{ch} 进入窗口，更新字频或队列状态。
+        \item \textbf{L6--L8}：条件触发时收缩左边界；\textbf{求最短}时在 L7 前更新答案。
+        \item \textbf{L9}：\textbf{求最长}时在收缩结束后更新答案。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch03}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 1：LeetCode 3（第 1 页：题意与图解推演）
+% ============================================================
+\begin{frame}[label=q3]{3\quad 无重复字符的最长子串（1/2：思路与手动画图）}
+\textbf{\small 题意：}给定字符串 \texttt{s}，找出不含重复字符的\textbf{最长连续子串}的长度。例：\texttt{s = "abba"} $\to$ 输出 \texttt{2}（\texttt{"ab"} 或 \texttt{"ba"}）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么暴力慢？怎么优化？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力}：枚举每个起点 $i$，往右扩展直到出现重复字符，时间 $O(n^2)$。
+        \item \textbf{直觉优化}：如果在区间 $[l, r]$ 里，新字符 $s[r]$ 和之前的某个位置 $p$ 重复了，那么起点在 $l \sim p$ 之间的所有子串都包含这对重复字符，\textbf{直接全部跳过}。
+        \item 只需把左边界直接跳到 $p + 1$。用哈希表 \texttt{last[ch]} 记住每个字符\textbf{上一次出现的下标}即可。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{关键例子推演：\texttt{s = "abba"}}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      $r$ & 字符 & \texttt{last} 更新前 & 新 $l$ & 当前窗口与说明 \\
+      \midrule
+      0 & \texttt{a} & 空 & 0 & \texttt{[a]}，长度 1 \\
+      1 & \texttt{b} & \texttt{\{a:0\}} & 0 & \texttt{[ab]}，长度 2 \\
+      2 & \texttt{b} & \texttt{\{a:0,b:1\}} & \textcolor{ink}{\textbf{2}} & \texttt{b} 重复，$l$ 跳到 $1+1=2$，窗口 \texttt{[b]} \\
+      3 & \texttt{a} & \texttt{\{a:0,b:2\}} & \textcolor{ink}{\textbf{2}} & \texttt{a} 上次在 0（已在窗口外），$l$ \textbf{不能回退}到 1，保持 2，窗口 \texttt{[ba]} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{ink}{\footnotesize 核心亮点：第 4 步若不取 \texttt{max(left, last[ch]+1)}，$l$ 会倒退回 1，把重复的 \texttt{b} 又放进窗口。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch03}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 1：LeetCode 3（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{3\quad 无重复字符的最长子串（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def lengthOfLongestSubstring(s: str) -> int:
+    last = {}
+    left = 0
+    best = 0
+
+    for right, ch in enumerate(s):
+        if ch in last:
+            left = max(left, last[ch] + 1)
+        last[ch] = right
+        best = max(best, right - left + 1)
+
+    return best
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（右指针单次遍历，哈希表操作 $O(1)$）；\textbf{空间 $O(|\Sigma|)$}（最多存字符集大小）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L4}：\texttt{last} 记录字符最近出现的下标；\texttt{left} 为当前无重复窗口左界。
+        \item \textbf{L7--L8}：若 \texttt{ch} 出现过，尝试把 \texttt{left} 推到上次出现位置的下一格；用 \texttt{max} 防止 \texttt{left} 倒退。
+        \item \textbf{L9}：更新 \texttt{ch} 的最新下标为 \texttt{right}。
+        \item \textbf{L10}：用当前合法窗口长度 \texttt{right - left + 1} 更新最大值。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{漏写 \texttt{max}}：直接写 \texttt{left = last[ch] + 1} 会在 \texttt{"abba"} 处出错。
+        \item \textbf{更新顺序}：必须先用旧的 \texttt{last[ch]} 更新 \texttt{left}（L8），再改写 \texttt{last[ch]}（L9）。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch03}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2：LeetCode 438（第 1 页：题意与图解推演）
+% ============================================================
+\begin{frame}[label=q438]{438\quad 找到字符串中所有字母异位词（1/2：思路与图解）}
+\textbf{\small 题意：}给定 \texttt{s} 和 \texttt{p}，找出 \texttt{s} 中所有是 \texttt{p} 的\textbf{字母异位词}（字母种类和数量完全相同、顺序不限）的子串起始下标。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{思路：定长滑动窗口}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力}：对 \texttt{s} 的每个长度为 $m=\text{len}(p)$ 的子串排序再比较，时间 $O(n \cdot m\log m)$。
+        \item \textbf{核心观察}：异位词只看\textbf{26 个字母各自出现几次}，而且长度\textbf{固定等于 $m$}。
+        \item 窗口向右滑动 1 格时，只需做 2 件事：
+          \begin{enumerate}
+            \item 新进来的右边字符计数 \texttt{+1}；
+            \item 被挤出去的左边字符计数 \texttt{-1}；
+          \end{enumerate}
+          然后比较 26 维计数数组是否相等（$O(1)$）。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{图解：\texttt{s = "cbaebab"}，\texttt{p = "abc"}（定长 $m=3$）}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.78]
+        \node[anchor=east,font=\scriptsize] at (-0.1,1.6) {$r=2$:};
+        \foreach \i/\ch in {0/c,1/b,2/a,3/e,4/b,5/a,6/b}{
+          \draw[fill=codebg,draw=codeframe] (\i*0.75,1.3) rectangle ++(0.68,0.58);
+          \node at (\i*0.75+0.34,1.59) {\scriptsize\texttt{\ch}};
+        }
+        \draw[very thick,ink,rounded corners=2pt] (-0.04,1.25) rectangle (2.22,1.93);
+        \node[ink,anchor=west,font=\scriptsize\bfseries] at (5.3,1.6) {匹配，记 $0$};
+
+        \node[anchor=east,font=\scriptsize] at (-0.1,0.55) {$r=3$:};
+        \foreach \i/\ch in {0/c,1/b,2/a,3/e,4/b,5/a,6/b}{
+          \draw[fill=codebg,draw=codeframe] (\i*0.75,0.25) rectangle ++(0.68,0.58);
+          \node at (\i*0.75+0.34,0.54) {\scriptsize\texttt{\ch}};
+        }
+        \draw[thick,inkmid,rounded corners=2pt] (0.71,0.20) rectangle (2.97,0.88);
+        \node[muted,font=\scriptsize] at (0.34,0.0) {出 \texttt{c}};
+        \node[ink,font=\scriptsize] at (2.59,0.0) {进 \texttt{e}};
+        \node[muted,anchor=west,font=\scriptsize] at (5.3,0.55) {不匹配};
+
+        \node[anchor=east,font=\scriptsize] at (-0.1,-0.55) {$r=4$:};
+        \foreach \i/\ch in {0/c,1/b,2/a,3/e,4/b,5/a,6/b}{
+          \draw[fill=codebg,draw=codeframe] (\i*0.75,-0.85) rectangle ++(0.68,0.58);
+          \node at (\i*0.75+0.34,-0.56) {\scriptsize\texttt{\ch}};
+        }
+        \draw[thick,inkmid,rounded corners=2pt] (1.46,-0.90) rectangle (3.72,-0.22);
+        \node[muted,font=\scriptsize] at (1.09,-1.10) {出 \texttt{b}};
+        \node[ink,font=\scriptsize] at (3.34,-1.10) {进 \texttt{b}};
+        \node[muted,anchor=west,font=\scriptsize] at (5.3,-0.55) {不匹配};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{右端到达 $r$ 且已有 $m$ 个字符时，被挤出的是下标 $r - m$，当前起点是 $r - m + 1$。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch03}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2：LeetCode 438（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{438\quad 找到字符串中所有字母异位词（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black}]
+def findAnagrams(s: str, p: str) -> list[int]:
+    n, m = len(s), len(p)
+    if n < m:
+        return []
+
+    need = [0] * 26
+    win  = [0] * 26
+    for ch in p:
+        need[ord(ch) - ord('a')] += 1
+
+    res = []
+    for r, ch in enumerate(s):
+        win[ord(ch) - ord('a')] += 1
+        if r >= m:
+            win[ord(s[r - m]) - ord('a')] -= 1
+        if win == need:
+            res.append(r - m + 1)
+    return res
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L6--L9}：用长度为 26 的数组统计 \texttt{p} 的目标字频 \texttt{need}。
+        \item \textbf{L13}：右端新字符 \texttt{ch} 进入窗口，计数 \texttt{+1}。
+        \item \textbf{L14--L15}：当 $r \ge m$ 时窗口长度超限，将左侧滑出的 \texttt{s[r - m]} 计数 \texttt{-1}。
+        \item \textbf{L16--L17}：两数组相等即找到异位词，记录起点 \texttt{r - m + 1}。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(n)$，空间 $O(1)$}（26 维数组比较与存储均为常数）。
+        \item \textbf{避坑}：用 26 长数组比 \texttt{Counter} 更稳——\texttt{Counter} 减到 0 若不手动 \texttt{del}，字典判等会出错。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch03}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 3：LeetCode 76（第 1 页：题意与图解推演）
+% ============================================================
+\begin{frame}[label=q76]{76\quad 最小覆盖子串（1/2：思路与手动画图）}
+\textbf{\small 题意：}给定 \texttt{s} 和 \texttt{t}，在 \texttt{s} 中找出包含 \texttt{t} 中\textbf{所有字符（含重复次数）}的\textbf{最短子串}。例：\texttt{s="ABAAC", t="AAC"} $\to$ \texttt{"AAC"}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{怎么快速判断“已经完全覆盖”？}
+      \footnotesize
+      \begin{itemize}
+        \item 每次移动指针都把整个 \texttt{need} 表扫一遍太慢。
+        \item \textbf{巧妙技巧}：维护一个整数 \texttt{valid}，表示\textbf{“窗口中已达标的字符种类数”}。
+        \item 例：\texttt{t="AAC"} 需要 \texttt{A:2, C:1}（共 2 种字符）：
+          \begin{itemize}
+            \item 当窗口里 \texttt{A} 的数量\textbf{正好涨到 2} 时，\texttt{valid += 1}；
+            \item 当 \texttt{valid == len(need)} 时完全覆盖，开始\textbf{不断收缩左边界}并更新最短答案；
+            \item 移走左字符导致某关键字符不再达标时，\texttt{valid -= 1}，停止收缩。
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{s = "ABAAC"}，\texttt{t = "AAC"}（\texttt{need=\{A:2, C:1\}}）}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{@{}cccX@{}}
+      \toprule
+      动作 & 窗口 $[l,r]$ & \texttt{valid} & 说明 \\
+      \midrule
+      扩 $r=0..2$ & \texttt{ABA} & 1/2 & \texttt{A} 够 2 个了，缺 \texttt{C} \\
+      扩 $r=3$ & \texttt{ABAA} & 1/2 & \texttt{A} 有 3 个（超了不加 \texttt{valid}） \\
+      扩 $r=4$ & \texttt{ABAAC} & \textcolor{ink}{\textbf{2/2}} & \texttt{C} 达标，记答案 \texttt{"ABAAC"}(5) \\
+      缩 $l=0\to 1$ & \texttt{BAAC} & \textcolor{ink}{2/2} & 删 \texttt{A} 后仍剩 2 个 \texttt{A}，更新 \texttt{"BAAC"}(4) \\
+      缩 $l=1\to 2$ & \texttt{AAC} & \textcolor{ink}{2/2} & 删 \texttt{B}（无关字符），更新 \texttt{"AAC"}(3) \\
+      缩 $l=2\to 3$ & \texttt{AC} & \textcolor{muted}{1/2} & \texttt{A} 跌破 2，\texttt{valid} 变 1，停缩 \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch03}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 3：LeetCode 76（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{76\quad 最小覆盖子串（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.9}\selectfont\color{black}]
+from collections import Counter
+
+def minWindow(s: str, t: str) -> str:
+    need, win = Counter(t), Counter()
+    left = valid = 0
+    best_l, best_len = 0, float('inf')
+
+    for right, ch in enumerate(s):
+        if ch in need:
+            win[ch] += 1
+            if win[ch] == need[ch]:
+                valid += 1
+        while valid == len(need):
+            if right - left + 1 < best_len:
+                best_l = left
+                best_len = right - left + 1
+            out = s[left]
+            left += 1
+            if out in need:
+                if win[out] == need[out]:
+                    valid -= 1
+                win[out] -= 1
+    return "" if best_len == float('inf') \
+        else s[best_l:best_l + best_len]
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L6}：\texttt{need} 存目标频次，\texttt{valid} 统计已达标字符种数，\texttt{best\_l/best\_len} 只记最优起点与长度。
+        \item \textbf{L9--L12}：右端进窗口；仅当 \texttt{win[ch]} \textbf{恰好等于} \texttt{need[ch]} 时 \texttt{valid += 1}。
+        \item \textbf{L13--L16}：完全覆盖期间不断尝试更新最短长度。
+        \item \textbf{L17--L22}：移出左端字符；移走前若恰好达标，先 \texttt{valid -= 1} 再减频次。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(|s|+|t|)$，空间 $O(|\Sigma|)$}。
+        \item \textbf{必须用 \texttt{==}（L11/L20）}：写成 \texttt{>=} 会导致多余字符重复改写 \texttt{valid}。
+        \item \textbf{循环内不切片}：只在最后 L24 切片一次，避免退化到 $O(n^2)$。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch03}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 4：LeetCode 239（第 1 页：题意与推演）
+% ============================================================
+\begin{frame}[label=q239]{239\quad 滑动窗口最大值（1/2：单调递减队列直觉）}
+\textbf{\small 题意：}给定整数数组 \texttt{nums} 和窗口大小 \texttt{k}，窗口每次右移 1 格，返回每个窗口中的最大值。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么用单调队列？（淘汰无用候选人）}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力}：每个窗口扫 $k$ 个元素求最大，时间 $O(nk)$；用大顶堆需 $O(n\log n)$。
+        \item \textbf{单调队列直觉}：若新元素 $x$ 既\textbf{比队尾元素大}、又\textbf{比队尾更晚离开窗口}，那么队尾那些更小的元素\textbf{永远不可能成为最大值}，直接从队尾踢掉！
+        \item 队列里存\textbf{下标}，保持对应数值严格递减：
+          \begin{itemize}
+            \item \textbf{队尾}：踢掉所有 $\le x$ 的旧下标，再入队 $i$；
+            \item \textbf{队头}：若已滑出窗口（$q[0] \le i - k$）则弹出，剩余队头必为当前最大值。
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [5, 3, -1, 2, 1]}，\texttt{k = 3}}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.26}
+    \begin{tabularx}{\linewidth}{@{}cccX@{}}
+      \toprule
+      $i$ & $x$ & 队列 \texttt{下标(值)} & 动作与窗口最大值 \\
+      \midrule
+      0 & 5 & \texttt{[0(5)]} & 入队，窗口未满 \\
+      1 & 3 & \texttt{[0(5), 1(3)]} & $3<5$ 直接入队，未满 \\
+      2 & -1 & \texttt{[0(5), 1(3), 2(-1)]} & 满窗，队头 \textcolor{ink}{\textbf{5}} \\
+      3 & 2 & \texttt{[1(3), 3(2)]} & 踢 \texttt{2(-1)}；\textbf{队头 0 过期弹出}；记 \textcolor{ink}{\textbf{3}} \\
+      4 & 1 & \texttt{[1(3), 3(2), 4(1)]} & $1<2$ 入队；队头未过期，记 \textcolor{ink}{\textbf{3}} \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch03}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 4：LeetCode 239（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{239\quad 滑动窗口最大值（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}
+from collections import deque
+
+def maxSlidingWindow(nums: list[int], k: int):
+    q = deque()
+    res = []
+
+    for i, x in enumerate(nums):
+        while q and nums[q[-1]] <= x:
+            q.pop()
+        q.append(i)
+        if q[0] <= i - k:
+            q.popleft()
+        if i >= k - 1:
+            res.append(nums[q[0]])
+
+    return res
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每个下标最多入队、出队各一次）；\textbf{空间 $O(k)$}（队列最多存 $k$ 个下标）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L5}：双端队列 \texttt{q} 存候选元素下标，保持对应值单调递减。
+        \item \textbf{L8--L10}：弹出队尾所有 $\le x$ 的旧下标，再将当前下标 \texttt{i} 入队。
+        \item \textbf{L11--L12}：若队头下标已掉出当前窗口 $[i-k+1, i]$，从队头弹出。
+        \item \textbf{L13--L14}：形成首个完整窗口后，每次收集队头最大值 \texttt{nums[q[0]]}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{队列里存值而非下标}：存值无法判断队头是否过期（尤其有重复最大值时）。
+        \item \textbf{过期边界写错}：窗口左界是 \texttt{i - k + 1}，所以过期条件是 \texttt{q[0] <= i - k}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch03}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

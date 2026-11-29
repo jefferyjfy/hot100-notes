@@ -1,0 +1,1499 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 7 章\quad 二叉树核心遍历与构造}
+
+% ============================================================
+% 第 7 章 第 1 页：全景与目录
+% ============================================================
+\begin{frame}[label=ch07]{第 7 章\quad 二叉树核心遍历与构造：自顶向下与自底向上}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.39\textwidth}
+    \begin{block}{大白话理解}
+      \footnotesize
+      二叉树天生就是\textbf{递归结构}：每个节点都是一棵小树的根。解树题只有两条主线：
+      \begin{itemize}
+        \item \textbf{DFS 递归}：要么把信息\textbf{自顶向下}传给孩子（如上下界、路径），要么让孩子\textbf{自底向上}汇报结果（如高度、贡献、祖先）。
+        \item \textbf{BFS 层序}：用队列按层推进，锁定每层长度即可处理视图与分层统计。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号}
+      \scriptsize
+      \begin{itemize}
+        \item 看到\textbf{最大深度 / 直径 / 路径和 / LCA} $\to$ 后序自底向上汇总。
+        \item 看到\textbf{BST 有序性 / 第 $K$ 小} $\to$ 中序遍历或区间上下界。
+        \item 看到\textbf{按层输出 / 右视图} $\to$ 队列层序遍历。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.59\textwidth}
+    \begin{exampleblock}{本章 14 道例题（点击题号直达）}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.18}
+      \begin{tabularx}{\linewidth}{@{}lX@{\hspace{6pt}}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{核心考点} & \textbf{题目} & \textbf{核心考点} \\
+        \midrule
+        \hyperlink{q94}{\textbf{94. 中序遍历}} & 显式栈模拟 & \hyperlink{q98}{\textbf{98. 验证 BST}} & 上下界传递 \\
+        \hyperlink{q104}{\textbf{104. 最大深度}} & 后序汇总 & \hyperlink{q230}{\textbf{230. 第 K 小}} & 中序早停 \\
+        \hyperlink{q226}{\textbf{226. 翻转树}} & 左右互换 & \hyperlink{q199}{\textbf{199. 右视图}} & 层序末元素 \\
+        \hyperlink{q101}{\textbf{101. 对称树}} & 双指针镜像 & \hyperlink{q114}{\textbf{114. 展开链表}} & 前驱重连 \\
+        \hyperlink{q543}{\textbf{543. 树直径}} & 贡献分离 & \hyperlink{q105}{\textbf{105. 构造树}} & 哈希切分 \\
+        \hyperlink{q102}{\textbf{102. 层序遍历}} & 队列分层 & \hyperlink{q236}{\textbf{236. 最近祖先}} & 后序汇报 \\
+        \hyperlink{q108}{\textbf{108. 转 BST}} & 中点分治 & \hyperlink{q124}{\textbf{124. 最大路径}} & 负值剪枝 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+    \vspace{2pt}
+    \begin{alertblock}{本章核心心法}
+      \scriptsize
+      写递归时\textbf{不要人肉展开整棵树}：先定死“函数返回给父节点的值是什么”，假设左右子树已经算对，只写当前节点怎么合并即可。
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 7 章 第 2 页：通用思维框架
+% ============================================================
+\begin{frame}[fragile]{二叉树通用思维框架：递归三要素与层序骨架}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \textbf{\small\textcolor{ink}{后序自底向上通用骨架}}
+\begin{lstlisting}
+def solve(root):
+    ans = 0
+
+    def dfs(node):
+        nonlocal ans
+        if not node:
+            return 0
+        left = dfs(node.left)
+        right = dfs(node.right)
+        ans = max(ans, left + right)
+        return 1 + max(left, right)
+
+    dfs(root)
+    return ans
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L6--L7}：\textbf{终止条件}——空节点返回基准值（0、\texttt{None} 或 \texttt{True}）。
+        \item \textbf{L8--L9}：\textbf{信任子问题}——分别获取左右子树的汇报结果。
+        \item \textbf{L10--L11}：\textbf{后序汇总}——先更新全局答案，再向父节点返回单边值。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \begin{block}{递归三要素（每题先问自己三句话）}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{返回值含义}：子函数向父节点汇报什么？（单边高度？单边最大贡献？是否找到目标？）
+        \item \textbf{终止条件}：遇到 \texttt{None} 或叶子节点时返回什么？
+        \item \textbf{当前层逻辑}：拿到 \texttt{left} 和 \texttt{right} 后，如何更新答案并向上返回？
+      \end{enumerate}
+    \end{block}
+    \begin{alertblock}{区分“返回给父节点”与“更新全局答案”}
+      \footnotesize
+      在 \textbf{543（直径）}和 \textbf{124（最大路径和）}中，经过当前节点的完整路径可以同时走左右两边（用来更新全局 \texttt{ans}），但\textbf{返回给父节点时只能选一条单边}，否则路径会分叉！
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 94（1/2）
+% ============================================================
+\begin{frame}[label=q94]{94\quad 二叉树的中序遍历（1/2：左链入栈与迭代模拟）}
+\textbf{\small 题意：}给定二叉树的根节点 \texttt{root}，返回它的\textbf{中序遍历}（左 $\to$ 根 $\to$ 右）节点值列表。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{递归直觉 vs 显式栈迭代}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{递归}：三行即可写出，但面试常追问“不用递归怎么写？”。
+        \item \textbf{迭代核心（左链入栈）}：中序必须先访问最左边的节点。因此指针 \texttt{cur} 一路向左把沿途节点压栈；无路可走时弹出栈顶访问，再转向它的右子树重复上述过程。
+      \end{itemize}
+    \end{block}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.78, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.58cm,font=\scriptsize\bfseries},
+        level distance=0.88cm, sibling distance=1.5cm
+      ]
+        \node[tnode] {1}
+          child[missing]
+          child { node[tnode,fill=inkhead] {2}
+            child { node[tnode] {3} }
+            child[missing]
+          };
+      \end{tikzpicture}
+    \end{center}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{样例 \texttt{[1, null, 2, 3]} 显式栈推演}}\par
+    \vspace{3pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabularx}{\linewidth}{@{}cclX@{}}
+      \toprule
+      步 & 动作 & 栈（底$\to$顶） & 输出 \texttt{res} \\
+      \midrule
+      1 & \texttt{cur=1} 入栈，向左为空 & \texttt{[1]} & \texttt{[]} \\
+      2 & 弹 \texttt{1}，访问，转右 \texttt{2} & \texttt{[]} & \texttt{[1]} \\
+      3 & \texttt{2, 3} 沿左链依次入栈 & \texttt{[2, 3]} & \texttt{[1]} \\
+      4 & 弹 \texttt{3}，访问，右为空 & \texttt{[2]} & \texttt{[1, 3]} \\
+      5 & 弹 \texttt{2}，访问，右为空 & \texttt{[]} & \texttt{[1, 3, 2]} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{muted}{\scriptsize 循环条件为 \texttt{cur or stack}：栈空但 \texttt{cur} 指向右子树时仍需继续。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 94（2/2）
+% ============================================================
+\begin{frame}[fragile]{94\quad 二叉树的中序遍历（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def inorderTraversal(root) -> list[int]:
+    res = []
+    stack = []
+    cur = root
+
+    while cur or stack:
+        while cur:
+            stack.append(cur)
+            cur = cur.left
+        cur = stack.pop()
+        res.append(cur.val)
+        cur = cur.right
+
+    return res
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每个节点恰好入栈、出栈各一次）；\textbf{空间 $O(h)$}（$h$ 为树高，最坏链状树为 $O(n)$）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L4}：初始化结果列表、显式栈和当前探测指针 \texttt{cur}。
+        \item \textbf{L6}：只要还有未探索节点或栈内待访问祖先，循环继续。
+        \item \textbf{L7--L9}：将当前子树的最左链全部压栈，模拟递归向左深入。
+        \item \textbf{L10--L12}：弹出最左未访问节点记录其值，并切换至其右子树。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{漏写 \texttt{cur or stack}}：只写 \texttt{while stack} 会导致根节点尚未入栈就退出，或刚弹完根转向右子树时提前结束。
+        \item \textbf{误把右孩子直接压栈}：应只赋值 \texttt{cur = cur.right}，交给外层循环统一走左链入栈。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 104（1/2）
+% ============================================================
+\begin{frame}[label=q104]{104\quad 二叉树的最大深度（1/2：后序自底向上汇报）}
+\textbf{\small 题意：}给定二叉树根节点 \texttt{root}，返回其\textbf{最大深度}（从根节点到最远叶子节点的最长路径上的节点数）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{递归三要素拆解}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{返回值含义}：\texttt{maxDepth(node)} 返回以 \texttt{node} 为根的子树的最大深度。
+        \item \textbf{终止条件}：空节点没有节点，深度为 \texttt{0}。
+        \item \textbf{后序汇总}：整棵树的深度等于左右子树深度的较大值，再加上当前节点自己这一层：\textcolor{ink}{\textbf{\texttt{1 + max(left, right)}}}。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{为什么它是本章基石？}
+      \scriptsize
+      几乎所有后序汇总题（543 直径、110 平衡树、124 最大路径和）都是在这个 4 行模板上做加法。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{图解：每个节点向父节点汇报子树深度}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.82, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.60cm,font=\scriptsize\bfseries},
+        level distance=1.0cm, sibling distance=1.8cm
+      ]
+        \node[tnode,fill=inkhead] (r) {3}
+          child { node[tnode] (l) {9} }
+          child { node[tnode] (rr) {20}
+            child { node[tnode] (rl) {15} }
+            child { node[tnode] (rrr) {7} }
+          };
+        \node[right=3pt of r,font=\scriptsize,ink] {返 $1+\max(1,2)=3$};
+        \node[left=3pt of l,font=\scriptsize,muted] {返 $1$};
+        \node[right=3pt of rr,font=\scriptsize,inkmid] {返 $1+\max(1,1)=2$};
+        \node[below=2pt of rl,font=\scriptsize,muted] {返 $1$};
+        \node[below=2pt of rrr,font=\scriptsize,muted] {返 $1$};
+      \end{tikzpicture}
+    \end{center}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 104（2/2）
+% ============================================================
+\begin{frame}[fragile]{104\quad 二叉树的最大深度（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def maxDepth(root) -> int:
+    if not root:
+        return 0
+
+    left_h = maxDepth(root.left)
+    right_h = maxDepth(root.right)
+    return 1 + max(left_h, right_h)
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每个节点访问一次）；\textbf{空间 $O(h)$}（递归调用栈深度，最坏 $O(n)$，平衡树为 $O(\log n)$）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：递归出口，空子树深度记为 0。
+        \item \textbf{L5--L6}：递归求出左、右子树各自的最大深度。
+        \item \textbf{L7}：取较大者并加上当前节点本身的 1 层高度返回。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{节点数 vs 边数}：本题定义深度为\textbf{节点数}（单节点树深度为 1），因此空节点返回 0；而 543 题直径按边数算，切勿混淆。
+        \item \textbf{也可 BFS 层序}：记录队列扩展的总层数即可，空间最坏 $O(n)$。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 226（1/2）
+% ============================================================
+\begin{frame}[label=q226]{226\quad 翻转二叉树（1/2：左右子树互换与递归视角）}
+\textbf{\small 题意：}给定一棵二叉树的根节点 \texttt{root}，将整棵树左右镜像翻转，并返回翻转后的根节点。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{核心直觉}
+      \footnotesize
+      \begin{itemize}
+        \item 要翻转整棵树，只需做两件事：\textbf{把左右子树各自翻转好}，再把当前节点的左右孩子指针\textbf{互换}。
+        \item 前序（先换再递归）或后序（先递归再换）都完全等价；\textbf{唯独不能用中序}，因为换完一次指针后，再递归“右子树”实际会重复翻转原来的左子树！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{图解：每个节点内部左右指针互换}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.76, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.56cm,font=\scriptsize\bfseries},
+        level distance=0.92cm, sibling distance=1.4cm
+      ]
+        \node[tnode,fill=inkhead] (a) at (0,0) {4}
+          child { node[tnode] {2}
+            child { node[tnode] {1} }
+            child { node[tnode] {3} }
+          }
+          child { node[tnode] {7}
+            child { node[tnode] {6} }
+            child { node[tnode] {9} }
+          };
+        \draw[-{Stealth},thick,ink] (1.6,-0.9) -- (2.5,-0.9) node[midway,above,font=\scriptsize] {翻转};
+        \node[tnode,fill=inkhead] (b) at (4.1,0) {4}
+          child { node[tnode] {7}
+            child { node[tnode] {9} }
+            child { node[tnode] {6} }
+          }
+          child { node[tnode] {2}
+            child { node[tnode] {3} }
+            child { node[tnode] {1} }
+          };
+      \end{tikzpicture}
+    \end{center}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 226（2/2）
+% ============================================================
+\begin{frame}[fragile]{226\quad 翻转二叉树（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def invertTree(root):
+    if not root:
+        return None
+
+    left = invertTree(root.left)
+    right = invertTree(root.right)
+    root.left = right
+    root.right = left
+    return root
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每个节点交换一次指针）；\textbf{空间 $O(h)$}（递归栈深度）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：空节点无需翻转，直接返回 \texttt{None}。
+        \item \textbf{L5--L6}：先递归翻转原左、右子树，并用临时变量接住结果。
+        \item \textbf{L7--L9}：将翻转后的右子树挂到左边、左子树挂到右边，返回当前根。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{直接覆盖未暂存}：若写成 \texttt{root.left = invertTree(root.right)} 后再写 \texttt{root.right = invertTree(root.left)}，原左子树已丢失！
+        \item \textbf{误用中序翻转}：交换后左右身份互换，中序会漏翻一侧、重翻另一侧。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 101（1/2）
+% ============================================================
+\begin{frame}[label=q101]{101\quad 对称二叉树（1/2：双指针镜像配对）}
+\textbf{\small 题意：}给定二叉树根节点 \texttt{root}，检查它是否\textbf{轴对称}（左子树与右子树互为镜像）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{为什么不能只判断单节点左右相等？}
+      \footnotesize
+      \begin{itemize}
+        \item 对称是\textbf{两棵子树之间}的全局镜像关系，必须同时派出两个指针 \texttt{a, b} 同步向下比对。
+        \item 两棵子树互为镜像，当且仅当：
+          \begin{enumerate}
+            \item 根节点值相等：\texttt{a.val == b.val}；
+            \item \textbf{外侧配外侧}：\texttt{a.left} 与 \texttt{b.right} 互为镜像；
+            \item \textbf{内侧配内侧}：\texttt{a.right} 与 \texttt{b.left} 互为镜像。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{图解：外侧对表外侧，内侧对表内侧}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.80, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.58cm,font=\scriptsize\bfseries},
+        level distance=1.0cm,
+        level 1/.style={sibling distance=2.4cm},
+        level 2/.style={sibling distance=1.15cm}
+      ]
+        \node[tnode,fill=inkhead] (r) {1}
+          child { node[tnode] (l) {2}
+            child { node[tnode] (ll) {3} }
+            child { node[tnode] (lr) {4} }
+          }
+          child { node[tnode] (rr) {2}
+            child { node[tnode] (rl) {4} }
+            child { node[tnode] (rrr) {3} }
+          };
+        \draw[dashed,ink,thick,{Stealth}-{Stealth}] (ll) to[bend right=34] node[below,font=\tiny] {外侧配对} (rrr);
+        \draw[dashed,inkmid,thick,{Stealth}-{Stealth}] (lr) to[bend right=25] node[below,font=\tiny] {内侧配对} (rl);
+      \end{tikzpicture}
+    \end{center}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 101（2/2）
+% ============================================================
+\begin{frame}[fragile]{101\quad 对称二叉树（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def isSymmetric(root) -> bool:
+    def isMirror(a, b) -> bool:
+        if not a and not b:
+            return True
+        if not a or not b:
+            return False
+        if a.val != b.val:
+            return False
+        return (isMirror(a.left, b.right)
+                and isMirror(a.right, b.left))
+
+    if not root:
+        return True
+    return isMirror(root.left, root.right)
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每对对称节点最多访问一次）；\textbf{空间 $O(h)$}（递归栈深度）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L4}：两指针同时为空，说明此分支镜像匹配成功。
+        \item \textbf{L5--L8}：仅一侧为空或节点值不等，立即剪枝返回 \texttt{False}。
+        \item \textbf{L9--L10}：同时验证外侧配对与内侧配对。
+        \item \textbf{L12--L14}：空树视为对称，否则从根的左右孩子启动双指针。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{L3 与 L5 顺序不能反}：必须先判“都为空”，再判“仅一个为空”。
+        \item \textbf{误用中序回文判断}：结构不同但值相同的树（如 \texttt{[1,2,2,2,null,2]}）中序也是回文，必须用结构配对。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 543（1/2）
+% ============================================================
+\begin{frame}[label=q543]{543\quad 二叉树的直径（1/2：返回值与全局答案分离）}
+\textbf{\small 题意：}给定二叉树根节点 \texttt{root}，求任意两节点之间最长路径的\textbf{边数}（这条路径\textbf{不一定}经过根节点）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+    \begin{block}{暴力痛点与后序拆分}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{痛点}：若对每个节点分别求左右深度，时间会退化到 $O(n^2)$。
+        \item \textbf{核心观察}：任何路径都有一个最高拐点 \texttt{node}。经过该拐点的最长边数，就是\textbf{左子树最大深度 + 右子树最大深度}。
+        \item \textbf{一次 DFS 搞定}：
+          \begin{itemize}
+            \item \textbf{更新全局}：\texttt{ans = max(ans, left + right)}；
+            \item \textbf{向上返回}：\texttt{1 + max(left, right)}（给父节点用的单边深度）。
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \textbf{\small\textcolor{ink}{图解：直径不一定经过根节点}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.78, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.56cm,font=\scriptsize\bfseries},
+        level distance=0.88cm, sibling distance=1.4cm
+      ]
+        \node[tnode] (r) {1}
+          child { node[tnode,fill=inkhead] (l) {2}
+            child { node[tnode,fill=inkhead] (ll) {4}
+              child { node[tnode,fill=inkhead] (lll) {6} }
+              child[missing]
+            }
+            child { node[tnode,fill=inkhead] (lr) {5}
+              child[missing]
+              child { node[tnode,fill=inkhead] (lrr) {7} }
+            }
+          }
+          child { node[tnode] (rr) {3} };
+        \node[left=4pt of l,font=\scriptsize,ink] {拐点: $2+2=4$};
+        \node[right=4pt of r,font=\scriptsize,muted] {根处: $3+1=4$};
+      \end{tikzpicture}
+    \end{center}
+    \scriptsize\textcolor{muted}{在节点 2 处，左深 2 + 右深 2 = 4 条边，无需经过根也能刷新全局最大值。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 543（2/2）
+% ============================================================
+\begin{frame}[fragile]{543\quad 二叉树的直径（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def diameterOfBinaryTree(root) -> int:
+    ans = 0
+
+    def depth(node) -> int:
+        nonlocal ans
+        if not node:
+            return 0
+        left = depth(node.left)
+        right = depth(node.right)
+        ans = max(ans, left + right)
+        return 1 + max(left, right)
+
+    depth(root)
+    return ans
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每个节点仅遍历一次）；\textbf{空间 $O(h)$}（递归栈深度）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：用外层变量 \texttt{ans} 记录全局最大边数。
+        \item \textbf{L6--L9}：空节点深度为 0；后序获取左右子树各自的最大深度。
+        \item \textbf{L10}：以当前节点为拐点，用 \texttt{left + right} 更新直径。
+        \item \textbf{L11}：向上返回包含当前节点的单边最大深度。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{混淆节点数与边数}：左子树深 \texttt{left} 个节点、右子树深 \texttt{right} 个节点，加上当前节点共 \texttt{left+right+1} 个节点，\textbf{边数恰好是 \texttt{left + right}}，不要多加 1。
+        \item \textbf{忘记 \texttt{nonlocal ans}}：在 Python 嵌套函数中修改外层整型变量必须声明。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 102（1/2）
+% ============================================================
+\begin{frame}[label=q102]{102\quad 二叉树的层序遍历（1/2：队列快照分层）}
+\textbf{\small 题意：}给定二叉树根节点 \texttt{root}，按\textbf{从上到下、从左到右}的层序返回二维列表，每层单独一个子列表。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{怎么把同一层的节点打包在一起？}
+      \footnotesize
+      \begin{itemize}
+        \item 队列（FIFO）天然按离根的距离先后出队。
+        \item \textbf{分层关键}：在每轮 \texttt{while q} 开始时，先记下 \textcolor{ink}{\textbf{\texttt{size = len(q)}}}。此时队列里恰好全是当前层的节点。
+        \item 内层 \texttt{for \_ in range(size)} 只弹出这 \texttt{size} 个节点并把它们的孩子塞入队尾，这样新进来的下一层节点不会混入本层！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{样例 \texttt{[3,9,20,null,null,15,7]} 队列推演}}\par
+    \vspace{3pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{@{}cclX@{}}
+      \toprule
+      层 & \texttt{size} & 本层出队 & 出队后队列（下一层） \\
+      \midrule
+      0 & 1 & \texttt{[3]} & \texttt{[9, 20]} \\
+      1 & 2 & \texttt{[9, 20]} & \texttt{[15, 7]} \\
+      2 & 2 & \texttt{[15, 7]} & \texttt{[]}（结束） \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \begin{exampleblock}{一招通吃层序变体}
+      \scriptsize
+      只要掌握“锁定 \texttt{size = len(q)}”，\textbf{199 右视图}（取每层末元素）、锯齿层序、层平均值全都是改一行代码的事。
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 102（2/2）
+% ============================================================
+\begin{frame}[fragile]{102\quad 二叉树的层序遍历（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.2}{7.3}\selectfont\color{black}]
+from collections import deque
+
+def levelOrder(root) -> list[list[int]]:
+    if not root:
+        return []
+    res = []
+    q = deque([root])
+
+    while q:
+        size = len(q)
+        level = []
+        for _ in range(size):
+            node = q.popleft()
+            level.append(node.val)
+            if node.left:
+                q.append(node.left)
+            if node.right:
+                q.append(node.right)
+        res.append(level)
+    return res
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每节点入队出队各一次）；\textbf{空间 $O(n)$}（队列最多存底层 $\le n/2$ 个节点）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L7}：空树特判；将根节点放入双端队列 \texttt{deque}。
+        \item \textbf{L10--L11}：锁定本层节点数 \texttt{size}，准备本层结果列表。
+        \item \textbf{L12--L18}：弹出本层所有节点，记录值并将非空左右孩子入队。
+        \item \textbf{L19}：本层收集完毕，整体加入最终答案。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{忘判 \texttt{if not root}}：若把 \texttt{None} 塞进队列，执行 \texttt{node.val} 会直接报 \texttt{AttributeError}。
+        \item \textbf{用 \texttt{list.pop(0)} 代替 \texttt{deque}}：列表头部弹出是 $O(n)$，务必用 \texttt{deque.popleft()} 保证 $O(1)$。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 108（1/2）
+% ============================================================
+\begin{frame}[label=q108]{108\quad 将有序数组转换为二叉搜索树（1/2：中点分治）}
+\textbf{\small 题意：}给定严格递增整数数组 \texttt{nums}，将其转换为一棵\textbf{高度平衡}（任意节点左右子树高度差 $\le 1$）的二叉搜索树。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{为什么必须选“区间中点”当根？}
+      \footnotesize
+      \begin{itemize}
+        \item BST 的中序遍历就是有序数组，任意元素都可当根，但要\textbf{高度平衡}，就必须让左右子树的节点数量尽可能均分（最多差 1）。
+        \item 因此每层直接取 \textcolor{ink}{\textbf{\texttt{mid = (l + r) // 2}}} 作为当前根：
+          \begin{itemize}
+            \item 左半区间 \texttt{[l, mid - 1]} 递归建左子树；
+            \item 右半区间 \texttt{[mid + 1, r]} 递归建右子树。
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{样例 \texttt{[-10, -3, 0, 5, 9]} 分治建树}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.80, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.62cm,font=\scriptsize\bfseries},
+        level distance=0.95cm, sibling distance=2.0cm
+      ]
+        \node[tnode,fill=inkhead] (r) {0}
+          child { node[tnode] (l) {-10}
+            child[missing]
+            child { node[tnode] (lr) {-3} }
+          }
+          child { node[tnode] (rr) {5}
+            child[missing]
+            child { node[tnode] (rrr) {9} }
+          };
+        \node[above=2pt of r,font=\tiny,ink] {\texttt{[0..4] mid=2}};
+        \node[left=3pt of l,font=\tiny,muted] {\texttt{[0..1] mid=0}};
+        \node[right=3pt of rr,font=\tiny,muted] {\texttt{[3..4] mid=3}};
+      \end{tikzpicture}
+    \end{center}
+    \scriptsize\textcolor{muted}{传下标 \texttt{(l, r)} 而非数组切片，避免每层复制子数组。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 108（2/2）
+% ============================================================
+\begin{frame}[fragile]{108\quad 将有序数组转换为二叉搜索树（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def sortedArrayToBST(nums: list[int]):
+    def build(l: int, r: int):
+        if l > r:
+            return None
+        mid = (l + r) // 2
+        node = TreeNode(nums[mid])
+        node.left = build(l, mid - 1)
+        node.right = build(mid + 1, r)
+        return node
+
+    return build(0, len(nums) - 1)
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每个元素恰好创建 1 个节点）；\textbf{空间 $O(\log n)$}（平衡树递归栈高度，不含输出树本身）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L4}：闭区间 \texttt{[l, r]} 为空时返回 \texttt{None}。
+        \item \textbf{L5--L6}：取区间中点作为当前子树根节点。
+        \item \textbf{L7--L8}：分别用左右半闭区间递归构造左右子树。
+        \item \textbf{L11}：从全数组范围 \texttt{[0, n-1]} 启动构造。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{切勿传数组切片}：若写 \texttt{nums[:mid]}，每层切片耗时 $O(n)$，总时间退化为 $O(n\log n)$ 且浪费内存。
+        \item \textbf{区间开闭要统一}：闭区间对应 \texttt{l > r} 终止，若改为左闭右开则对应 \texttt{l >= r}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 98（1/2）
+% ============================================================
+\begin{frame}[label=q98]{98\quad 验证二叉搜索树（1/2：经典反例与上下界传递）}
+\textbf{\small 题意：}给定二叉树根节点 \texttt{root}，判断其是否为有效的二叉搜索树（左子树\textbf{所有}节点 $< \text{根} <$ 右子树\textbf{所有}节点）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+    \begin{block}{最经典的坑：只比较父子关系}
+      \footnotesize
+      \begin{itemize}
+        \item 很多人只检查 \texttt{left.val < root.val < right.val}，这在右图会直接翻车：节点 \texttt{3} 小于父节点 \texttt{6}，却跑到了根 \texttt{5} 的右子树里！
+        \item \textbf{正确做法（自顶向下传上下界）}：每个节点必须严格落在区间 \texttt{(low, high)} 内：
+          \begin{itemize}
+            \item 往左走：上界收紧为 \texttt{(low, node.val)}；
+            \item 往右走：下界收紧为 \texttt{(node.val, high)}。
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \textbf{\small\textcolor{ink}{反例图解：节点 3 违背了祖先 5 的下界}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.80, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.58cm,font=\scriptsize\bfseries},
+        level distance=0.98cm, sibling distance=1.7cm
+      ]
+        \node[tnode,fill=inkhead] (r) {5}
+          child { node[tnode] (l) {1} }
+          child { node[tnode] (rr) {6}
+            child { node[tnode,draw=ink,thick,fill=inkhead] (rl) {3} }
+            child { node[tnode] (rrr) {7} }
+          };
+        \node[right=3pt of r,font=\tiny,ink] {$(-\infty, +\infty)$};
+        \node[right=3pt of rr,font=\tiny,inkmid] {$(5, +\infty)$};
+        \node[left=3pt of rl,font=\tiny,ink] {需在 $(5, 6)$，越界!};
+      \end{tikzpicture}
+    \end{center}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 98（2/2）
+% ============================================================
+\begin{frame}[fragile]{98\quad 验证二叉搜索树（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def isValidBST(root) -> bool:
+    def check(node, lo, hi) -> bool:
+        if not node:
+            return True
+        if node.val <= lo or node.val >= hi:
+            return False
+        ok_l = check(node.left, lo, node.val)
+        ok_r = check(node.right, node.val, hi)
+        return ok_l and ok_r
+
+    inf = float('inf')
+    return check(root, -inf, inf)
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每个节点校验一次）；\textbf{空间 $O(h)$}（递归栈深度）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L4}：空节点天然满足 BST 条件，返回 \texttt{True}。
+        \item \textbf{L5--L6}：当前节点值不在开区间 \texttt{(lo, hi)} 内，立刻返回 \texttt{False}。
+        \item \textbf{L7--L9}：左子树收紧上界、右子树收紧下界，两者均合法才返回 \texttt{True}。
+        \item \textbf{L11--L12}：根节点初始无约束，区间为 $(-\infty, +\infty)$。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{必须用严格不等号}：BST 不允许相等值，\texttt{<=} 和 \texttt{>=} 都算非法。
+        \item \textbf{另解：中序递增}：中序遍历记录前驱 \texttt{prev}，若 \texttt{node.val <= prev} 即判假，同样是 $O(n)$。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 230（1/2）
+% ============================================================
+\begin{frame}[label=q230]{230\quad 二叉搜索树中第 K 小的元素（1/2：中序早停）}
+\textbf{\small 题意：}给定一棵二叉搜索树的根节点 \texttt{root} 和正整数 \texttt{k}，找出其中第 \texttt{k} 小的元素（1-indexed）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么优先写“迭代中序早停”？}
+      \footnotesize
+      \begin{itemize}
+        \item BST 的\textbf{中序遍历序列就是严格升序}，因此第 \texttt{k} 个被访问到的节点就是答案。
+        \item 如果用普通递归把整棵树全存进列表再取 \texttt{res[k-1]}，即使 \texttt{k=1} 也要遍历 $O(n)$。
+        \item 复用 \textbf{94 题迭代中序栈}，每弹出一个节点就执行 \texttt{k -= 1}，一旦 \texttt{k == 0} \textbf{立刻返回}，时间降至 $O(h + k)$！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{样例 \texttt{[5,3,6,2,4,null,null,1]}, \texttt{k = 3} 推演}}\par
+    \vspace{3pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cclX@{}}
+      \toprule
+      步 & 弹出节点 & 剩余 \texttt{k} & 状态说明 \\
+      \midrule
+      1 & \texttt{1} & $3 \to 2$ & 左链 \texttt{[5,3,2,1]} 入栈后首弹 \\
+      2 & \texttt{2} & $2 \to 1$ & 节点 1 无右子树，继续弹栈 \\
+      3 & \texttt{3} & $1 \to \mathbf{0}$ & \textcolor{ink}{\textbf{命中！直接返回 3，4/5/6 无需访问}} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{muted}{\scriptsize 进阶追问：若树频繁增删且多次查询第 $k$ 小，可在每个节点额外维护子树大小 \texttt{size}，把查询降到 $O(h)$。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 230（2/2）
+% ============================================================
+\begin{frame}[fragile]{230\quad 二叉搜索树中第 K 小的元素（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def kthSmallest(root, k: int) -> int:
+    stack = []
+    cur = root
+
+    while cur or stack:
+        while cur:
+            stack.append(cur)
+            cur = cur.left
+        cur = stack.pop()
+        k -= 1
+        if k == 0:
+            return cur.val
+        cur = cur.right
+
+    return -1
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(h + k)$}（先下潜到最左叶 $O(h)$，再弹出 $k$ 次）；\textbf{空间 $O(h)$}（栈中最多存一条根到叶路径）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L6--L8}：与 94 题完全一致，沿左链一路压栈找到当前最小值。
+        \item \textbf{L9--L10}：弹出当前第小元素，计数器 \texttt{k} 减 1。
+        \item \textbf{L11--L12}：一旦减到 0 立即返回，彻底跳过后续节点。
+        \item \textbf{L13}：尚未到第 \texttt{k} 个，则转向右子树继续中序。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{1-indexed 计数}：先执行 \texttt{k -= 1} 再判 \texttt{k == 0}，避免差一位错位。
+        \item \textbf{递归写法不易早停}：若面试官考察 $O(h+k)$ 剪枝，迭代栈写法最干净利落。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 199（1/2）
+% ============================================================
+\begin{frame}[label=q199]{199\quad 二叉树的右视图（1/2：层序末元素视角）}
+\textbf{\small 题意：}假设你站在二叉树的右侧往左看，返回从顶部到底部所能看到的节点值列表。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{常见误区与正解}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{误区}：一直沿着 \texttt{root.right} 往下走。一旦左子树比右子树更深，底层露出来的左侧节点就会漏掉！
+        \item \textbf{正解（层序 BFS）}：每一层站在右边看到的，恰好就是\textbf{该层最右边的那个节点}。
+        \item 直接复用 \textbf{102 题层序模板}：当内层循环走到 \texttt{i == size - 1} 时，把 \texttt{node.val} 加入答案即可。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{图解：右子树较短时，左子树底层会被看到}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.80, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.58cm,font=\scriptsize\bfseries},
+        level distance=0.95cm, sibling distance=1.8cm
+      ]
+        \node[tnode,fill=inkhead] (r) {1}
+          child { node[tnode] (l) {2}
+            child { node[tnode,fill=inkhead] (ll) {4} }
+            child[missing]
+          }
+          child { node[tnode,fill=inkhead] (rr) {3} };
+        \draw[{Stealth}-,ink,thick] (2.2,0) -- (3.0,0) node[right,font=\scriptsize] {层 0: 1};
+        \draw[{Stealth}-,ink,thick] (2.2,-0.95) -- (3.0,-0.95) node[right,font=\scriptsize] {层 1: 3};
+        \draw[{Stealth}-,ink,thick] (2.2,-1.90) -- (3.0,-1.90) node[right,font=\scriptsize] {层 2: 4};
+      \end{tikzpicture}
+    \end{center}
+    \scriptsize\textcolor{muted}{输出 \texttt{[1, 3, 4]}；也可用“根$\to$右$\to$左”DFS，每层首次到达深度即记录。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 199（2/2）
+% ============================================================
+\begin{frame}[fragile]{199\quad 二叉树的右视图（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.3}{7.5}\selectfont\color{black}]
+from collections import deque
+
+def rightSideView(root) -> list[int]:
+    if not root:
+        return []
+    res = []
+    q = deque([root])
+
+    while q:
+        size = len(q)
+        for i in range(size):
+            node = q.popleft()
+            if i == size - 1:
+                res.append(node.val)
+            if node.left:
+                q.append(node.left)
+            if node.right:
+                q.append(node.right)
+    return res
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}；\textbf{空间 $O(n)$}（队列最大宽度；若用根-右-左 DFS 则空间为 $O(h)$）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L7}：空树返回空列表，根节点入队。
+        \item \textbf{L10--L12}：锁定本层长度 \texttt{size}，依次弹出本层节点。
+        \item \textbf{L13--L14}：本层最后一个出队的节点即为最右可见节点。
+        \item \textbf{L15--L18}：按先左后右把下一层节点入队，保持从左到右顺序。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{入队顺序写反}：若先右后左入队，则最右节点变成 \texttt{i == 0}，两者必须配套一致。
+        \item \textbf{漏判空树}：输入 \texttt{root = None} 时直接返回 \texttt{[]}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 114（1/2）
+% ============================================================
+\begin{frame}[label=q114]{114\quad 二叉树展开为链表（1/2：原地前驱重连）}
+\textbf{\small 题意：}给定二叉树根节点 \texttt{root}，按\textbf{前序遍历}顺序原地展开为单链表（全部用 \texttt{right} 指针串起，\texttt{left} 全置 \texttt{None}）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{如何做到 $O(1)$ 额外空间？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{普通做法}：先序收集全部节点再重连，空间 $O(n)$。
+        \item \textbf{原地观察}：对当前节点 \texttt{cur}，若存在左子树，前序遍历完整个左子树后，紧接着访问的就是 \texttt{cur.right}。
+        \item 左子树中\textbf{最后一个被访问的节点}，正是左子树的\textbf{最右节点 \texttt{prev}}！
+        \item 三步搬家：\texttt{prev.right = cur.right} $\to$ \texttt{cur.right = cur.left} $\to$ \texttt{cur.left = None}。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{图解：把右子树接到左子树的最右节点}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.76, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.56cm,font=\scriptsize\bfseries},
+        level distance=0.88cm, sibling distance=1.35cm
+      ]
+        \node[tnode,fill=inkhead] (r) at (0,0) {1}
+          child { node[tnode] (l) {2}
+            child { node[tnode] {3} }
+            child { node[tnode,fill=inkhead] (lr) {4} }
+          }
+          child { node[tnode] (rr) {5}
+            child[missing]
+            child { node[tnode] {6} }
+          };
+        \draw[dashed,ink,thick,-{Stealth}] (lr) to[bend right=25] node[below,font=\tiny] {1. 接原右子树} (rr);
+        \node[above=2pt of r,font=\tiny,ink] {\texttt{cur}};
+        \node[below left=1pt of lr,font=\tiny,ink] {\texttt{prev}};
+      \end{tikzpicture}
+    \end{center}
+    \scriptsize\textcolor{muted}{接好后将 \texttt{1.right = 2}、\texttt{1.left = None}，再令 \texttt{cur = cur.right} 处理下一个节点。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 114（2/2）
+% ============================================================
+\begin{frame}[fragile]{114\quad 二叉树展开为链表（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def flatten(root) -> None:
+    cur = root
+    while cur:
+        if cur.left:
+            prev = cur.left
+            while prev.right:
+                prev = prev.right
+            prev.right = cur.right
+            cur.right = cur.left
+            cur.left = None
+        cur = cur.right
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每个节点最多作为 \texttt{cur} 和 \texttt{prev} 各访问一次）；\textbf{空间 $O(1)$}（完全原地修改）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L4}：沿右链推进，只有当前节点有左子树时才需搬家。
+        \item \textbf{L5--L7}：一路向右找到左子树的最右节点 \texttt{prev}（前驱）。
+        \item \textbf{L8--L10}：把原右子树挂到 \texttt{prev} 右侧，左子树整体挪到右侧，左指针清零。
+        \item \textbf{L11}：移向下一个节点继续展开。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{忘记置空 \texttt{cur.left = None}}：题目明确要求所有左指针为 \texttt{None}，否则判错。
+        \item \textbf{L8 与 L9 顺序不能反}：必须先用 \texttt{prev.right} 保住原 \texttt{cur.right}，再覆盖 \texttt{cur.right}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 105（1/2）
+% ============================================================
+\begin{frame}[label=q105]{105\quad 从前序与中序遍历序列构造二叉树（1/2：哈希定位切分）}
+\textbf{\small 题意：}给定无重复元素二叉树的前序遍历 \texttt{preorder} 和中序遍历 \texttt{inorder}，还原并构造这棵二叉树。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{三步精准切分公式}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{定根}：前序区间的第一个元素 \texttt{preorder[pl]} 就是当前根 \texttt{root\_val}。
+        \item \textbf{查位}：用预处理哈希表 \texttt{pos[root\_val]} 在 $O(1)$ 找到根在中序中的下标 \texttt{idx}。
+        \item \textbf{算长度}：左子树节点数 \textcolor{ink}{\textbf{\texttt{left\_sz = idx - il}}}，据此同步切分前序和中序的左右区间！
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{区间同步切分示意（\texttt{left\_sz = idx - il}）}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.80, transform shape]
+        \node[anchor=east,font=\scriptsize\bfseries,ink] at (-0.1,1.3) {前序:};
+        \draw[draw=ink,fill=inkhead] (0,1.0) rectangle (0.85,1.6) node[midway,font=\scriptsize\bfseries] {根};
+        \draw[draw=ink,fill=inklight] (0.85,1.0) rectangle (2.95,1.6) node[midway,font=\scriptsize] {左 (\texttt{left\_sz})};
+        \draw[draw=inkmid,fill=white] (2.95,1.0) rectangle (5.1,1.6) node[midway,font=\scriptsize] {右子树};
+        \node[above,font=\tiny,muted] at (0.42,1.6) {\texttt{pl}};
+        \node[above,font=\tiny,muted] at (2.95,1.6) {\texttt{pl+left\_sz}};
+
+        \node[anchor=east,font=\scriptsize\bfseries,ink] at (-0.1,0.0) {中序:};
+        \draw[draw=ink,fill=inklight] (0,-0.3) rectangle (2.1,0.3) node[midway,font=\scriptsize] {左 (\texttt{left\_sz})};
+        \draw[draw=ink,fill=inkhead] (2.1,-0.3) rectangle (2.95,0.3) node[midway,font=\scriptsize\bfseries] {根};
+        \draw[draw=inkmid,fill=white] (2.95,-0.3) rectangle (5.1,0.3) node[midway,font=\scriptsize] {右子树};
+        \node[below,font=\tiny,muted] at (0.2,-0.3) {\texttt{il}};
+        \node[below,font=\tiny,muted] at (2.52,-0.3) {\texttt{idx}};
+        \node[below,font=\tiny,muted] at (4.9,-0.3) {\texttt{ir}};
+      \end{tikzpicture}
+    \end{center}
+    \scriptsize\textcolor{muted}{左子树：\texttt{pre[pl+1 .. pl+left\_sz]} 对应 \texttt{in[il .. idx-1]}；右子树占剩余部分。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 105（2/2）
+% ============================================================
+\begin{frame}[fragile]{105\quad 从前序与中序遍历序列构造二叉树（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{8.0}\selectfont\color{black}]
+def buildTree(preorder: list[int],
+              inorder: list[int]):
+    pos = {v: i for i, v in enumerate(inorder)}
+
+    def build(pl, pr, il, ir):
+        if pl > pr:
+            return None
+        val = preorder[pl]
+        idx = pos[val]
+        left_sz = idx - il
+        root = TreeNode(val)
+        root.left = build(pl + 1, pl + left_sz,
+                          il, idx - 1)
+        root.right = build(pl + left_sz + 1, pr,
+                           idx + 1, ir)
+        return root
+
+    n = len(preorder)
+    return build(0, n - 1, 0, n - 1)
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（哈希查位 + 每节点建一次）；\textbf{空间 $O(n)$}（哈希表与递归栈）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3}：建立中序值到下标的哈希表，省去线性查找。
+        \item \textbf{L6--L7}：前序区间为空即返回 \texttt{None}。
+        \item \textbf{L8--L11}：取前序首元素为根，查中序位置并算出左子树长度 \texttt{left\_sz}。
+        \item \textbf{L12--L16}：用闭区间下标递归构造左右子树，零切片拷贝。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{切勿写 \texttt{inorder.index(val)} 与切片}：每层线性找位置加切片复制，退化到 $O(n^2)$。
+        \item \textbf{前序右边界易写错}：左子树结束于 \texttt{pl + left\_sz}，右子树紧接着从 \texttt{pl + left\_sz + 1} 开始。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 236（1/2）
+% ============================================================
+\begin{frame}[label=q236]{236\quad 二叉树的最近公共祖先（1/2：后序向上汇报）}
+\textbf{\small 题意：}给定二叉树和树中两个不同节点 \texttt{p, q}，找到它们的\textbf{最近公共祖先}（LCA，一个节点可以是它自己的祖先）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+    \begin{block}{递归返回值含义（最精妙之处）}
+      \footnotesize
+      定义 \texttt{dfs(node)} 向上汇报：“在以 \texttt{node} 为根的子树中，有没有找到 \texttt{p} 或 \texttt{q}？若已汇合，直接返回 LCA。”
+      \begin{itemize}
+        \item \textbf{命中即停}：遇到 \texttt{None}、\texttt{p} 或 \texttt{q}，直接返回 \texttt{node}。
+        \item \textbf{情况 1（两侧均有回报）}：\texttt{left} 和 \texttt{right} 都非空，说明 \texttt{p, q} 分居两侧，\textbf{当前节点就是 LCA}！
+        \item \textbf{情况 2（仅一侧有回报）}：哪侧非空就把哪侧的结果原样往上传。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \textbf{\small\textcolor{ink}{图解：分居两侧在根汇合 vs 祖先直接上传}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.76, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.56cm,font=\scriptsize\bfseries},
+        level distance=0.92cm, sibling distance=1.45cm
+      ]
+        \node[tnode,fill=inkhead] (r) {3}
+          child { node[tnode,fill=inkhead] (l) {5}
+            child { node[tnode] {6} }
+            child { node[tnode] (lr) {2} }
+          }
+          child { node[tnode,fill=inkhead] (rr) {1}
+            child { node[tnode] {0} }
+            child { node[tnode] {8} }
+          };
+        \node[left=2pt of l,font=\tiny,ink] {\texttt{p} 返 5};
+        \node[right=2pt of rr,font=\tiny,ink] {\texttt{q} 返 1};
+        \node[above=2pt of r,font=\tiny,ink] {左右均非空 $\to$ LCA=3};
+      \end{tikzpicture}
+    \end{center}
+    \scriptsize\textcolor{muted}{若 \texttt{p=5, q=2}（\texttt{p} 是 \texttt{q} 的祖先）：在 5 处直接返回 5，右侧返回 \texttt{None}，3 收到后原样上传 5，依然完全正确！}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 236（2/2）
+% ============================================================
+\begin{frame}[fragile]{236\quad 二叉树的最近公共祖先（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def lowestCommonAncestor(root, p, q):
+    def dfs(node):
+        if not node or node is p or node is q:
+            return node
+        left = dfs(node.left)
+        right = dfs(node.right)
+        if left and right:
+            return node
+        return left if left else right
+
+    return dfs(root)
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（最坏遍历所有节点）；\textbf{空间 $O(h)$}（递归调用栈深度）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L4}：空节点返回 \texttt{None}；遇到 \texttt{p} 或 \texttt{q} 立即向上汇报自己。
+        \item \textbf{L5--L6}：后序分别在左右子树中搜寻 \texttt{p} 和 \texttt{q}。
+        \item \textbf{L7--L8}：左右均有收获，说明当前节点是分叉汇合点（LCA）。
+        \item \textbf{L9}：只有一侧找到或都未找到，返回非空那侧（或 \texttt{None}）。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{误以为提前返回 \texttt{p} 会漏查 \texttt{q}}：题目保证 \texttt{p, q} 都在树中，若 \texttt{q} 在 \texttt{p} 下方，LCA 本来就是 \texttt{p}，无需再往下搜。
+        \item \textbf{节点比较用对象身份}：\texttt{root is p} 比值比较更安全。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 124（1/2）
+% ============================================================
+\begin{frame}[label=q124]{124\quad 二叉树中的最大路径和（1/2：543 题终极升级版）}
+\textbf{\small 题意：}给定节点值\textbf{可为负数}的二叉树，求任意节点到任意节点的非空路径中，\textbf{节点值之和的最大值}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+    \begin{block}{对比 543 题，只多了“负贡献剪枝”}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{子树负贡献直接舍弃}：如果左子树算出的单边最大贡献 $< 0$，宁可不走左边，取 \textcolor{ink}{\textbf{\texttt{left = max(0, dfs(node.left))}}}。
+        \item \textbf{更新全局拐弯路径}：经过当前节点的最大路径和为 \texttt{node.val + left + right}。
+        \item \textbf{向上返回单边贡献}：给父节点用的只能走一侧，返回 \texttt{node.val + max(left, right)}。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \textbf{\small\textcolor{ink}{图解：\texttt{[-10, 9, 20, null, null, 15, 7]}}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.80, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.60cm,font=\scriptsize\bfseries},
+        level distance=0.98cm, sibling distance=1.8cm
+      ]
+        \node[tnode] (r) {-10}
+          child { node[tnode] (l) {9} }
+          child { node[tnode,fill=inkhead] (rr) {20}
+            child { node[tnode,fill=inkhead] (rl) {15} }
+            child { node[tnode,fill=inkhead] (rrr) {7} }
+          };
+        \node[right=3pt of rr,font=\scriptsize,ink] {拐弯 $15+20+7=42$};
+        \node[right=3pt of r,font=\scriptsize,muted] {拐弯 $9-10+35=34$};
+      \end{tikzpicture}
+    \end{center}
+    \scriptsize\textcolor{muted}{节点 20 向上给 -10 返回的单边贡献是 $20 + \max(15, 7) = 35$，而非 42！}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 124（2/2）
+% ============================================================
+\begin{frame}[fragile]{124\quad 二叉树中的最大路径和（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def maxPathSum(root) -> int:
+    ans = float('-inf')
+
+    def gain(node) -> int:
+        nonlocal ans
+        if not node:
+            return 0
+        left = max(0, gain(node.left))
+        right = max(0, gain(node.right))
+        ans = max(ans, node.val + left + right)
+        return node.val + max(left, right)
+
+    gain(root)
+    return ans
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每节点后序访问一次）；\textbf{空间 $O(h)$}（递归栈深度）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：\texttt{ans} 必须初始化为负无穷，兼容全负数树。
+        \item \textbf{L8--L9}：递归求左右单边最大贡献，负数直接截断为 0。
+        \item \textbf{L10}：以当前节点为最高拐点，尝试刷新全局最大路径和。
+        \item \textbf{L11}：向上返回当前节点加较优单边的贡献值。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{\texttt{ans = 0} 是头号杀手}：若整棵树只有 \texttt{[-3]}，初始化为 0 会错误返回 0（路径至少含一个节点）。
+        \item \textbf{L11 错返回 \texttt{left + right}}：向上汇报若同时带左右两支，父节点连上来就会变成三叉路径！
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch07}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

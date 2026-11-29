@@ -1,0 +1,290 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二维与多维动态规划 · HOT 100 算法精讲</title><style>*{box-sizing:border-box}html{scroll-padding:20px}body{margin:0;color:#263c43;font:17px/1.8 'Microsoft YaHei',sans-serif}a{color:#18604c;text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:285px;padding:24px 18px;background:#f4f7f5;border-right:1px solid #dbe3df;overflow:auto}aside a{display:block;text-decoration:none;padding:4px 8px}aside a:hover,aside a:focus{background:#dcebe4}summary{cursor:pointer;font-weight:bold}aside>details>summary{font-size:21px;margin-bottom:12px}aside details details{margin:8px 0}aside details details summary{font-size:15px}aside details details a{font-size:14px;margin-left:10px}main{max-width:1260px;margin-left:285px;padding:44px clamp(20px,5vw,85px) 15vh}h1,h2,h3,h4{line-height:1.45}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:28px;border-top:1px solid #ccdcd6;padding-top:22px}h3{font-size:22px;margin-top:32px}h4{font-size:18px;color:#26574b;margin:20px 0 6px}p{margin:8px 0}li{margin:4px 0}pre{background:#162c30;color:#edf6f4;padding:18px;overflow:auto;border-radius:8px;font:15px/1.7 Consolas,monospace}p code,li code,td code{font-size:.93em;background:#eff4f2;padding:1px 3px}.table{overflow:auto}table{border-collapse:collapse;font-size:15px;margin:12px 0}td{border:1px solid #d5e1dd;padding:6px 10px}tr:first-child{background:#edf5f1}footer{margin-top:40px}.contents{padding-left:0;list-style:none}.contents li{border-bottom:1px solid #dce4e1;padding:7px 0}.contents small{color:#60736d;margin-left:12px}@media(max-width:760px){aside{position:static;width:auto;border-bottom:1px solid #dbe3df;padding:10px 16px}main{margin:0;padding:18px 16px 12vh}pre{font-size:13px}}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><aside><details open id="menu"><summary>HOT 100 算法精讲</summary><nav><a href="index.html">全书目录</a><details ><summary>01 · 哈希表</summary><a href="ch01.html">本章提要与通用框架</a><a href="ch01.html#p1">1 · 两数之和</a><a href="ch01.html#p49">49 · 字母异位词分组</a><a href="ch01.html#p128">128 · 最长连续序列</a></details><details ><summary>02 · 双指针</summary><a href="ch02.html">本章提要与通用框架</a><a href="ch02.html#p283">283 · 移动零</a><a href="ch02.html#p11">11 · 盛最多水的容器</a><a href="ch02.html#p15">15 · 三数之和</a><a href="ch02.html#p42">42 · 接雨水</a><a href="ch02.html#p75">75 · 颜色分类</a></details><details ><summary>03 · 滑动窗口与单调队列</summary><a href="ch03.html">本章提要与通用框架</a><a href="ch03.html#p3">3 · 无重复字符的最长子串</a><a href="ch03.html#p438">438 · 找到字符串中所有字母异位词</a><a href="ch03.html#p76">76 · 最小覆盖子串</a><a href="ch03.html#p239">239 · 滑动窗口最大值</a></details><details ><summary>04 · 前缀和与数组技巧</summary><a href="ch04.html">本章提要与通用框架</a><a href="ch04.html#p560">560 · 和为 K 的子数组</a><a href="ch04.html#p437">437 · 路径总和 III</a><a href="ch04.html#p56">56 · 合并区间</a><a href="ch04.html#p189">189 · 轮转数组</a><a href="ch04.html#p238">238 · 除了自身以外数组的乘积</a><a href="ch04.html#p41">41 · 缺失的第一个正数</a></details><details ><summary>05 · 矩阵与网格技巧</summary><a href="ch05.html">本章提要与通用框架</a><a href="ch05.html#p73">73 · 矩阵置零</a><a href="ch05.html#p54">54 · 螺旋矩阵</a><a href="ch05.html#p48">48 · 旋转图像</a><a href="ch05.html#p240">240 · 搜索二维矩阵 II</a></details><details ><summary>06 · 链表高频套路</summary><a href="ch06.html">本章提要与通用框架</a><a href="ch06.html#p160">160 · 相交链表</a><a href="ch06.html#p206">206 · 反转链表</a><a href="ch06.html#p234">234 · 回文链表</a><a href="ch06.html#p141">141 · 环形链表</a><a href="ch06.html#p142">142 · 环形链表 II</a><a href="ch06.html#p21">21 · 合并两个有序链表</a><a href="ch06.html#p2">2 · 两数相加</a><a href="ch06.html#p19">19 · 删除链表的倒数第 N 个结点</a><a href="ch06.html#p24">24 · 两两交换链表中的节点</a><a href="ch06.html#p25">25 · K 个一组翻转链表</a><a href="ch06.html#p138">138 · 随机链表的复制</a><a href="ch06.html#p148">148 · 排序链表</a><a href="ch06.html#p23">23 · 合并 K 个升序链表</a><a href="ch06.html#p146">146 · LRU 缓存</a></details><details ><summary>07 · 二叉树核心遍历与构造</summary><a href="ch07.html">本章提要与通用框架</a><a href="ch07.html#p94">94 · 二叉树的中序遍历</a><a href="ch07.html#p104">104 · 二叉树的最大深度</a><a href="ch07.html#p226">226 · 翻转二叉树</a><a href="ch07.html#p101">101 · 对称二叉树</a><a href="ch07.html#p543">543 · 二叉树的直径</a><a href="ch07.html#p102">102 · 二叉树的层序遍历</a><a href="ch07.html#p108">108 · 将有序数组转换为二叉搜索树</a><a href="ch07.html#p98">98 · 验证二叉搜索树</a><a href="ch07.html#p230">230 · 二叉搜索树中第 K 小的元素</a><a href="ch07.html#p199">199 · 二叉树的右视图</a><a href="ch07.html#p114">114 · 二叉树展开为链表</a><a href="ch07.html#p105">105 · 从前序与中序遍历序列构造二叉树</a><a href="ch07.html#p236">236 · 二叉树的最近公共祖先</a><a href="ch07.html#p124">124 · 二叉树中的最大路径和</a></details><details ><summary>08 · 图论搜索与前缀树</summary><a href="ch08.html">本章提要与通用框架</a><a href="ch08.html#p200">200 · 岛屿数量</a><a href="ch08.html#p994">994 · 腐烂的橘子</a><a href="ch08.html#p207">207 · 课程表</a><a href="ch08.html#p208">208 · 实现 Trie (前缀树)</a></details><details ><summary>09 · 回溯与剪枝</summary><a href="ch09.html">本章提要与通用框架</a><a href="ch09.html#p46">46 · 全排列</a><a href="ch09.html#p78">78 · 子集</a><a href="ch09.html#p17">17 · 电话号码的字母组合</a><a href="ch09.html#p39">39 · 组合总和</a><a href="ch09.html#p22">22 · 括号生成</a><a href="ch09.html#p79">79 · 单词搜索</a><a href="ch09.html#p131">131 · 分割回文串</a><a href="ch09.html#p51">51 · N 皇后</a></details><details ><summary>10 · 二分查找</summary><a href="ch10.html">本章提要与通用框架</a><a href="ch10.html#p35">35 · 搜索插入位置</a><a href="ch10.html#p74">74 · 搜索二维矩阵</a><a href="ch10.html#p34">34 · 查找元素的第一个和最后一个位置</a><a href="ch10.html#p33">33 · 搜索旋转排序数组</a><a href="ch10.html#p153">153 · 寻找旋转排序数组中的最小值</a><a href="ch10.html#p4">4 · 寻找两个正序数组的中位数</a></details><details ><summary>11 · 栈与单调栈</summary><a href="ch11.html">本章提要与通用框架</a><a href="ch11.html#p20">20 · 有效的括号</a><a href="ch11.html#p155">155 · 最小栈</a><a href="ch11.html#p394">394 · 字符串解码</a><a href="ch11.html#p739">739 · 每日温度</a><a href="ch11.html#p84">84 · 柱状图中最大的矩形</a></details><details ><summary>12 · 堆与TopK</summary><a href="ch12.html">本章提要与通用框架</a><a href="ch12.html#p215">215 · 数组中的第 K 个最大元素</a><a href="ch12.html#p347">347 · 前 K 个高频元素</a><a href="ch12.html#p295">295 · 数据流的中位数</a></details><details ><summary>13 · 贪心与位运算数学技巧</summary><a href="ch13.html">本章提要与通用框架</a><a href="ch13.html#p121">121 · 买卖股票的最佳时机</a><a href="ch13.html#p55">55 · 跳跃游戏</a><a href="ch13.html#p45">45 · 跳跃游戏 II</a><a href="ch13.html#p763">763 · 划分字母区间</a><a href="ch13.html#p136">136 · 只出现一次的数字</a><a href="ch13.html#p169">169 · 多数元素</a><a href="ch13.html#p31">31 · 下一个排列</a><a href="ch13.html#p287">287 · 寻找重复数</a></details><details ><summary>14 · 一维动态规划与背包</summary><a href="ch14.html">本章提要与通用框架</a><a href="ch14.html#p70">70 · 爬楼梯</a><a href="ch14.html#p118">118 · 杨辉三角</a><a href="ch14.html#p198">198 · 打家劫舍</a><a href="ch14.html#p279">279 · 完全平方数</a><a href="ch14.html#p322">322 · 零钱兑换</a><a href="ch14.html#p139">139 · 单词拆分</a><a href="ch14.html#p300">300 · 最长递增子序列</a><a href="ch14.html#p53">53 · 最大子数组和</a><a href="ch14.html#p152">152 · 乘积最大子数组</a><a href="ch14.html#p416">416 · 分割等和子集</a><a href="ch14.html#p32">32 · 最长有效括号</a></details><details open><summary>15 · 二维与多维动态规划</summary><a href="ch15.html">本章提要与通用框架</a><a href="ch15.html#p62">62 · 不同路径</a><a href="ch15.html#p64">64 · 最小路径和</a><a href="ch15.html#p5">5 · 最长回文子串</a><a href="ch15.html#p1143">1143 · 最长公共子序列</a><a href="ch15.html#p72">72 · 编辑距离</a></details></nav></details></aside><main><h1>15 · 二维与多维动态规划</h1><p><a href="ch15.pdf">阅读本章 PDF</a>　<a href="ch15.tex" download>下载 TeX 源码</a></p><h3>第 15 章  二维与多维动态规划：网格、区间与双串的填表艺术</h3><h4>大白话理解</h4>
+<p>当一个维度装不下状态时（比如<strong>二维地图坐标 \((i,j)\)</strong>、<strong>子串左右端点 \([i,j]\)</strong>、或<strong>两个字符串各自的前缀长度 \((i,j)\)</strong>），就把一维数组升级为<strong>二维表格 <code>dp[i][j]</code></strong>：</p>
+<ul>
+<li>每个格子只看它的<strong>上方、左方、左上方</strong>（或左下方）已经算好的邻居；
+</li>
+<li>只要<strong>填表顺序</strong>与依赖方向一致，就能按部就班推到终点！
+</li></ul>
+<h4>做题识别信号</h4>
+<ul>
+<li>矩阵/网格只能<strong>向右或向下</strong>走，求路径数或最小代价 \(\to\) 网格 DP；
+</li>
+<li>问单个字符串的<strong>最长回文子串</strong> \(\to\) 区间 DP（依赖左下角）；
+</li>
+<li>问<strong>两个字符串</strong>的公共子序列或编辑距离 \(\to\) 双串 DP（开 \((m+1)\times(n+1)\) 带空串哨兵）。
+</li></ul>
+<h4>本章 5 道例题（三大经典模型）</h4>
+<div class="table"><table><tr><td><strong>题目</strong></td><td><strong>模型与核心依赖方向</strong></td></tr><tr><td><a href="#p62"><strong>62. 不同路径</strong></a></td><td>网格 DP：上 + 左，可压成一维</td></tr><tr><td><a href="#p64"><strong>64. 最小路径和</strong></a></td><td>带权网格 DP：\(\min(\text{上},\text{左})+\text{当前}\)</td></tr><tr><td><a href="#p5"><strong>5. 最长回文子串</strong></a></td><td>区间 DP：依赖左下角 \((i+1,j-1)\)</td></tr><tr><td><a href="#p1143"><strong>1143. 最长公共子序列</strong></a></td><td>双串 DP：相等看左上，不等看上/左</td></tr><tr><td><a href="#p72"><strong>72. 编辑距离</strong></a></td><td>双串 DP：插入/删除/替换三向取最小</td></tr></table></div><h3>二维 DP 通用框架：看清依赖方向，一次写对遍历顺序</h3><h4>二维 DP 四步法与遍历顺序铁律</h4>
+<ol>
+<li><strong>状态定义</strong>：明确 <code>dp[i][j]</code> 含义；双串题强烈建议定义为<strong>前 \(i\) 个与前 \(j\) 个字符</strong>（下标 1 对应第 0 字符），第 0 行/列专存空串。
+</li>
+<li><strong>转移方程</strong>：写出当前格如何由邻居格推得。
+</li>
+<li><strong>初始化</strong>：网格题填首行首列；双串题填第 0 行/列（空串边界）。
+</li>
+<li><strong>遍历顺序看依赖方向</strong>：
+<ul>
+<li>依赖<strong>上 / 左 / 左上</strong>（网格、双串）\(\to\) \(i, j\) 均<strong>正序</strong>；
+</li>
+<li>依赖<strong>左下</strong> \((i+1, j-1)\)（区间/回文）\(\to\) \(i\) <strong>倒序</strong>、\(j\) <strong>正序</strong>。
+</li></ul>
+</li></ol>
+<p><strong>双串二维 DP 通用骨架（带空串哨兵）</strong></p>
+<pre><code>m, n = len(s1), len(s2)
+dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+for i in range(1, m + 1):
+    for j in range(1, n + 1):
+        if s1[i - 1] == s2[j - 1]:
+            dp[i][j] = dp[i - 1][j - 1] + 1
+        else:
+            dp[i][j] = max(dp[i - 1][j],
+                           dp[i][j - 1])
+return dp[m][n]</code></pre>
+<h4>行号对照说明</h4>
+<ul>
+<li><strong>L2</strong>：开 \((m+1)\times(n+1)\) 表，切忌写成 <code>[[0]*(n+1)]*(m+1)</code>（会导致浅拷贝串行）。
+</li>
+<li><strong>L4--L6</strong>：循环从 1 到 \(m, n\)，对应原串字符 <code>s1[i-1], s2[j-1]</code>，免去一切越界判断。
+</li></ul><h2 id="p62">62 · 不同路径</h2><h3>网格填表与空间压缩</h3><p><strong> 题意：</strong>机器人在 \(m \times n\) 网格左上角，每次只能<strong>向下或向右</strong>走一步，求到达右下角共有多少条不同路径。</p>
+<h4>DP 四步法拆解</h4>
+<ul>
+<li><strong>状态定义</strong>：<code>dp[i][j]</code> = 到达 \((i, j)\) 的路径总数。
+</li>
+<li><strong>转移方程</strong>：只能从上方或左方走过来：
+[
+dp[i][j] = dp[i-1][j] + dp[i][j-1]
+]
+</li>
+<li><strong>初始化</strong>：第 0 行和第 0 列都只有 1 条直线路径，全为 <code>1</code>。
+</li>
+<li><strong>空间压缩</strong>：逐行更新时，一维数组 <code>dp[j]</code> 在更新前存着“正上方”，<code>dp[j-1]</code> 存着“左方”，直接写 <code>dp[j] += dp[j-1]</code>！
+</li></ul>
+<p><strong>DP 填表推演（\(m = 3,\; n = 4\)）</strong><br></p>
+<div class="table"><table><tr><td>行\ 列</td><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><td>2</td><td>1</td><td>3</td><td>6</td><td><strong>10</strong></td></tr></table></div>
+<p>观察：右下角 \(dp[2][3] = 4 + 6 = 10\)；每行只需依赖上一行同列和本行左侧，故可压成长度 \(n\) 的一维数组。</p><h3>完整代码与逐行说明</h3><pre><code>def uniquePaths(m: int, n: int) -&gt; int:
+    dp = [1] * n
+
+    for _ in range(1, m):
+        for j in range(1, n):
+            dp[j] += dp[j - 1]
+
+    return dp[-1]</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(mn)\)</strong>；<strong>空间 \(O(n)\)</strong>（滚动数组把 \(O(mn)\) 压缩到单行）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2</strong>：初始化第 0 行全为 <code>1</code>。
+</li>
+<li><strong>L4</strong>：从第 1 行遍历到第 \(m-1\) 行。
+</li>
+<li><strong>L5--L6</strong>：第 0 列永远保持 1 不变；其余列 <code>dp[j]</code> 加上左侧 <code>dp[j-1]</code>，等价于“上 + 左”。
+</li>
+<li><strong>L8</strong>：返回最右下角的值 <code>dp[-1]</code>。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>内层必须正序遍历 \(j\)</strong>：因为 <code>dp[j-1]</code> 需要使用<strong>本行刚算好</strong>的左侧值。
+</li>
+<li><strong>组合数等价</strong>：总共走 \(m+n-2\) 步，选 \(m-1\) 步向下，答案即 \(\binom{m+n-2}{m-1}\)。
+</li></ol><h2 id="p64">64 · 最小路径和</h2><h3>带权网格填表</h3><p><strong> 题意：</strong>给定非负整数网格 <code>grid</code>，找出从左上角到右下角（每次只能<strong>向右或向下</strong>）使路径上数字总和最小的路径和。</p>
+<h4>DP 四步法拆解</h4>
+<ul>
+<li><strong>状态定义</strong>：<code>dp[i][j]</code> = 从 \((0,0)\) 走到 \((i,j)\) 的最小路径和。
+</li>
+<li><strong>转移方程</strong>：从上方或左方挑更便宜的一条路，加上本格代价：
+[
+dp[i][j] = min(dp[i-1][j],; dp[i][j-1]) + textgrid[i][j]
+]
+</li>
+<li><strong>边界初始化</strong>：首行只能一直向右累加；首列只能一直向下累加。
+</li>
+<li><strong>一维压缩</strong>：每行先更新 <code>dp[0] += grid[i][0]</code>，其余列 <code>dp[j] = min(dp[j], dp[j-1]) + grid[i][j]</code>。
+</li></ul>
+<p><strong>原网格 <code>grid</code> \(\to\) 最小路径和表 <code>dp</code></strong><br></p>
+<p><code>grid</code></p>
+<div class="table"><table><tr><td>1</td><td>3</td><td>1</td></tr><tr><td>1</td><td>5</td><td>1</td></tr><tr><td>4</td><td>2</td><td>1</td></tr></table></div>
+<p><code>dp</code></p>
+<div class="table"><table><tr><td><strong>1</strong></td><td><strong>4</strong></td><td><strong>5</strong></td></tr><tr><td>2</td><td>7</td><td><strong>6</strong></td></tr><tr><td>6</td><td>8</td><td><strong>7</strong></td></tr></table></div>
+<p>最优路径：\(1 \to 3 \to 1 \to 1 \to 1\)，总和为 <strong>7</strong>。</p><h3>完整代码与逐行说明</h3><pre><code>def minPathSum(grid: list[list[int]]) -&gt; int:
+    m, n = len(grid), len(grid[0])
+    dp = [0] * n
+    dp[0] = grid[0][0]
+    for j in range(1, n):
+        dp[j] = dp[j - 1] + grid[0][j]
+
+    for i in range(1, m):
+        dp[0] += grid[i][0]
+        for j in range(1, n):
+            dp[j] = min(dp[j], dp[j - 1]) \
+                + grid[i][j]
+
+    return dp[-1]</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(mn)\)</strong>；<strong>空间 \(O(n)\)</strong>（不破坏原输入矩阵 <code>grid</code>）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L3--L6</strong>：先用前缀和填好第 0 行的最小路径和。
+</li>
+<li><strong>L8--L9</strong>：每进入新的一行，先更新第 0 列（只能从正上方走下来）。
+</li>
+<li><strong>L10--L12</strong>：比较“正上方旧 <code>dp[j]</code>”与“左侧新 <code>dp[j-1]</code>”，取小者加上当前格权值。
+</li>
+<li><strong>L14</strong>：返回右下角最小路径和。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>别忘单独更新 <code>dp[0]</code></strong>：每行首列不能和左侧比较，必须在内层循环前先 <code>dp[0] += grid[i][0]</code>。
+</li>
+<li><strong>避免原地改 <code>grid</code></strong>：面试中通常不建议修改入参，开长度为 \(n\) 的 <code>dp</code> 最稳妥。
+</li></ol><h2 id="p5">5 · 最长回文子串</h2><h3>区间 DP 状态与依赖方向</h3><p><strong> 题意：</strong>给定字符串 <code>s</code>，找到 <code>s</code> 中最长的<strong>回文连续子串</strong>。例：<code>s = &quot;babad&quot;</code> \(\to\) <code>&quot;bab&quot;</code> 或 <code>&quot;aba&quot;</code>。</p>
+<h4>区间 DP 四步法</h4>
+<ul>
+<li><strong>状态定义</strong>：<code>dp[i][j]</code> = 子串 <code>s[i..j]</code>（闭区间）是否为回文串。
+</li>
+<li><strong>转移方程</strong>：首尾相等（<code>s[i] == s[j]</code>）时：
+<ul>
+<li>若长度 \(\le 3\)（<code>j - i &lt;= 2</code>），必为回文（<code>&quot;a&quot;</code>, <code>&quot;aa&quot;</code>, <code>&quot;aba&quot;</code>）；
+</li>
+<li>否则看剥掉首尾后的内部：<code>dp[i+1][j-1]</code>。
+</li></ul>
+</li>
+<li><strong>遍历顺序（关键！）</strong>：依赖<strong>左下角</strong> <code>(i+1, j-1)</code>，因此外层 <code>i</code> <strong>从下往上倒序</strong>，内层 <code>j</code> <strong>从左往右正序</strong>！
+</li></ul>
+<p><strong>区间 DP 填表：<code>s = &quot;babad&quot;</code>（只填上三角 \(i \le j\)）</strong><br></p>
+<div class="table"><table><tr><td>\(i \setminus j\)</td><td>0(<code>b</code>)</td><td>1(<code>a</code>)</td><td>2(<code>b</code>)</td><td>3(<code>a</code>)</td><td>4(<code>d</code>)</td></tr><tr><td>0(<code>b</code>)</td><td>T</td><td>F</td><td><strong>T</strong></td><td>F</td><td>F</td></tr><tr><td>1(<code>a</code>)</td><td>—</td><td>T</td><td>F</td><td><strong>T</strong></td><td>F</td></tr><tr><td>2(<code>b</code>)</td><td>—</td><td>—</td><td>T</td><td>F</td><td>F</td></tr><tr><td>3(<code>a</code>)</td><td>—</td><td>—</td><td>—</td><td>T</td><td>F</td></tr><tr><td>4(<code>d</code>)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T</td></tr></table></div>
+<p>例：<code>dp[0][2]</code>（<code>&quot;bab&quot;</code>）因 <code>s[0]==s[2]</code> 且 \(2-0 \le 2\) 直接为 T；更长串如 <code>dp[0][4]</code> 查左下角 <code>dp[1][3]</code>。</p><h3>完整代码与逐行说明</h3><pre><code>def longestPalindrome(s: str) -&gt; str:
+    n = len(s)
+    dp = [[False] * n for _ in range(n)]
+    start, max_len = 0, 1
+
+    for i in range(n - 1, -1, -1):
+        for j in range(i, n):
+            if s[i] != s[j]:
+                continue
+            if j - i &lt;= 2 or dp[i + 1][j - 1]:
+                dp[i][j] = True
+                if j - i + 1 &gt; max_len:
+                    start = i
+                    max_len = j - i + 1
+
+    return s[start:start + max_len]</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n^2)\)</strong>；<strong>空间 \(O(n^2)\)</strong>（若用中心扩展法可将空间降为 \(O(1)\)）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L3--L4</strong>：开 \(n\times n\) 布尔表；<code>start, max_len</code> 只记最优子串位置与长度，避免循环内切片。
+</li>
+<li><strong>L6--L7</strong>：<code>i</code> 倒序、<code>j</code> 从 <code>i</code> 正序，确保计算 <code>dp[i][j]</code> 时左下角 <code>dp[i+1][j-1]</code> 已就绪。
+</li>
+<li><strong>L8--L11</strong>：首尾不同跳过；相同且内部回文（或长度 \(\le 3\)）即标记 <code>True</code>。
+</li>
+<li><strong>L12--L14</strong>：刷新最长回文起点与长度，最后 L16 统一切片返回。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>外层 <code>i</code> 必须倒序</strong>：若正序遍历 <code>i</code>，查 <code>dp[i+1][j-1]</code> 时下面那行还没算，全是 <code>False</code>！
+</li>
+<li><strong>短路顺序</strong>：L10 必须先写 <code>j - i &lt;= 2</code> 再写 <code>dp[i+1][j-1]</code>，防止 \(i=n-1\) 或 \(j=0\) 越界。
+</li></ol><h2 id="p1143">1143 · 最长公共子序列</h2><h3>双串 DP 与填表</h3><p><strong> 题意：</strong>给定两个字符串 <code>text1</code> 和 <code>text2</code>，返回它们的<strong>最长公共子序列</strong>（可不连续，但顺序一致）的长度。</p>
+<h4>双串 DP 四步法</h4>
+<ul>
+<li><strong>状态定义</strong>：<code>dp[i][j]</code> = <code>text1[:i]</code> 与 <code>text2[:j]</code> 的最长公共子序列长度。
+</li>
+<li><strong>转移方程</strong>：对比末尾字符 <code>text1[i-1]</code> 与 <code>text2[j-1]</code>：
+<ul>
+<li><strong>相等</strong>：共同吃掉这两个字符，<code>dp[i-1][j-1] + 1</code>；
+</li>
+<li><strong>不等</strong>：至少丢弃其中一个，取 <code>max(dp[i-1][j], dp[i][j-1])</code>。
+</li></ul>
+</li>
+<li><strong>初始化</strong>：第 0 行与第 0 列（空串）全为 <code>0</code>。
+</li></ul>
+<p><strong>DP 填表：<code>text1 = &quot;abcde&quot;</code>，<code>text2 = &quot;ace&quot;</code></strong><br></p>
+<div class="table"><table><tr><td>\(i \setminus j\)</td><td>0(<code>&quot;&quot;</code>)</td><td>1(<code>a</code>)</td><td>2(<code>c</code>)</td><td>3(<code>e</code>)</td></tr><tr><td>0(<code>&quot;&quot;</code>)</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1(<code>a</code>)</td><td>0</td><td><strong>1</strong></td><td>1</td><td>1</td></tr><tr><td>2(<code>b</code>)</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>3(<code>c</code>)</td><td>0</td><td>1</td><td><strong>2</strong></td><td>2</td></tr><tr><td>4(<code>d</code>)</td><td>0</td><td>1</td><td>2</td><td>2</td></tr><tr><td>5(<code>e</code>)</td><td>0</td><td>1</td><td>2</td><td><strong>3</strong></td></tr></table></div>
+<p>标蓝处为字符匹配（<code>a, c, e</code>），从左上角 <code>+1</code> 转移而来。</p><h3>完整代码与逐行说明</h3><pre><code>def longestCommonSubsequence(text1: str,
+                             text2: str) -&gt; int:
+    m, n = len(text1), len(text2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if text1[i - 1] == text2[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j],
+                               dp[i][j - 1])
+
+    return dp[m][n]</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(mn)\)</strong>；<strong>空间 \(O(mn)\)</strong>（可用两行滚动数组压到 \(O(\min(m,n))\)）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L4</strong>：建立 \((m+1)\times(n+1)\) 二维表，第 0 行/列天然为 0。
+</li>
+<li><strong>L6--L7</strong>：双层正序遍历两串前缀长度 \(1..m\) 与 \(1..n\)。
+</li>
+<li><strong>L8--L9</strong>：当前末尾字符相同，直接由左上角 <code>+1</code>。
+</li>
+<li><strong>L10--L12</strong>：不同则比较“舍弃 <code>text1[i-1]</code>”和“舍弃 <code>text2[j-1]</code>”取大值。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>字符下标偏移</strong>：<code>dp[i][j]</code> 对应的字符是 <code>text1[i-1]</code> 和 <code>text2[j-1]</code>，别直接写成 <code>text1[i]</code>。
+</li>
+<li><strong>子序列 vs 子串</strong>：公共子串要求连续，不等时需清零；公共子序列不等时继承 <code>max(上, 左)</code>。
+</li></ol><h2 id="p72">72 · 编辑距离</h2><h3>三种操作对应三个邻居</h3><p><strong> 题意：</strong>给定 <code>word1</code> 和 <code>word2</code>，允许<strong>插入、删除、替换</strong>一个字符，求将 <code>word1</code> 转成 <code>word2</code> 的<strong>最少操作数</strong>。</p>
+<h4>DP 四步法：操作与表格方向一一对应</h4>
+<ul>
+<li><strong>状态定义</strong>：<code>dp[i][j]</code> = <code>word1[:i]</code> 变成 <code>word2[:j]</code> 的最少步数。
+</li>
+<li><strong>初始化</strong>：<code>dp[i][0] = i</code>（删 \(i\) 次变空串），<code>dp[0][j] = j</code>（插 \(j\) 次变目标串）。
+</li>
+<li><strong>转移方程</strong>：
+<ul>
+<li>若 <code>word1[i-1] == word2[j-1]</code>：无需操作，直接继承 <code>dp[i-1][j-1]</code>；
+</li>
+<li>否则三选一取最小再 <code>+ 1</code>：
+<strong>删除</strong> <code>dp[i-1][j]</code>（上）、<strong>插入</strong> <code>dp[i][j-1]</code>（左）、<strong>替换</strong> <code>dp[i-1][j-1]</code>（左上）。
+</li></ul>
+</li></ul>
+<p><strong>DP 填表：<code>word1 = &quot;horse&quot;</code> \(\to\) <code>word2 = &quot;ros&quot;</code></strong><br></p>
+<div class="table"><table><tr><td>\(i \setminus j\)</td><td>0(<code>&quot;&quot;</code>)</td><td>1(<code>r</code>)</td><td>2(<code>o</code>)</td><td>3(<code>s</code>)</td></tr><tr><td>0(<code>&quot;&quot;</code>)</td><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><td>1(<code>h</code>)</td><td>1</td><td>1</td><td>2</td><td>3</td></tr><tr><td>2(<code>o</code>)</td><td>2</td><td>2</td><td><strong>1</strong></td><td>2</td></tr><tr><td>3(<code>r</code>)</td><td>3</td><td>2</td><td>2</td><td>2</td></tr><tr><td>4(<code>s</code>)</td><td>4</td><td>3</td><td>3</td><td><strong>2</strong></td></tr><tr><td>5(<code>e</code>)</td><td>5</td><td>4</td><td>4</td><td><strong>3</strong></td></tr></table></div>
+<p>最优路径：替换 <code>h-&gt;r</code>、删除 <code>r</code>、删除 <code>e</code>，共 <strong>3</strong> 步。</p><h3>完整代码与逐行说明</h3><pre><code>def minDistance(word1: str, word2: str) -&gt; int:
+    m, n = len(word1), len(word2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(m + 1):
+        dp[i][0] = i
+    for j in range(n + 1):
+        dp[0][j] = j
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if word1[i - 1] == word2[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                dp[i][j] = 1 + min(
+                    dp[i - 1][j],
+                    dp[i][j - 1],
+                    dp[i - 1][j - 1]
+                )
+
+    return dp[m][n]</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(mn)\)</strong>；<strong>空间 \(O(mn)\)</strong>。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L4--L7</strong>：初始化空串边界，第 0 列为全删代价，第 0 行为全插代价。
+</li>
+<li><strong>L11--L12</strong>：末尾字符相同时 0 代价，直接继承左上角。
+</li>
+<li><strong>L14--L18</strong>：字符不同时在删除（上）、插入（左）、替换（左上）三者中选最小值加 1。
+</li>
+<li><strong>L20</strong>：返回整串转换最少操作数。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>漏写第 0 行/列初始化</strong>：与 LCS 不同，编辑距离中空串变长度 \(k\) 的串需要 \(k\) 步，不是 0！
+</li>
+<li><strong>字符相等不加 1</strong>：L12 直接赋值 <code>dp[i-1][j-1]</code>，别惯性写成 <code>+ 1</code>。
+</li></ol><footer><a href="index.html">返回全书目录</a></footer></main><script>if(innerWidth<=760)document.querySelector("#menu").open=false;</script></body></html>

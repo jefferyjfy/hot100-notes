@@ -1,0 +1,1197 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 14 章：一维动态规划与背包}
+
+% ============================================================
+% 第 1 页：本章全景与识别信号
+% ============================================================
+\begin{frame}[label=ch14]{第 14 章\quad 一维动态规划与背包：拆分子问题，用表格换时间}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{大白话理解}
+      \footnotesize
+      \textbf{动态规划（DP）}就是“记住算过的答案，别重复算”：
+      \begin{itemize}
+        \item 把规模为 $n$ 的大问题拆成规模更小的\textbf{重叠子问题}；
+        \item 用一维数组 \texttt{dp[i]} 存下每个阶段的最优解或方案数；
+        \item 若 \texttt{dp[i]} 只依赖前 1--2 项，还能用滚动变量把空间压到 $O(1)$。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号}
+      \footnotesize
+      \begin{itemize}
+        \item 求\textbf{方案总数 / 最值（最大、最小、最长） / 能否凑出}；
+        \item 存在\textbf{选或不选}（打家劫舍、0-1 背包）或\textbf{无限取用}（零钱、平方数）；
+        \item 子问题只与\textbf{前缀长度 $i$} 或\textbf{当前容量 $j$} 有关。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.52\textwidth}
+    \begin{exampleblock}{本章 11 道例题（循序渐进）}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.04}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{DP 类型与核心状态} \\
+        \midrule
+        \hyperlink{q70}{\textbf{70. 爬楼梯}} & 线性递推：$dp[i]=dp[i-1]+dp[i-2]$ \\
+        \hyperlink{q118}{\textbf{118. 杨辉三角}} & 逐行递推：上一行相邻两数相加 \\
+        \hyperlink{q198}{\textbf{198. 打家劫舍}} & 选或不选：不能偷相邻两间 \\
+        \hyperlink{q279}{\textbf{279. 完全平方数}} & 完全背包：凑出 $n$ 的最少平方数 \\
+        \hyperlink{q322}{\textbf{322. 零钱兑换}} & 完全背包：凑出 \texttt{amount} 最少硬币 \\
+        \hyperlink{q139}{\textbf{139. 单词拆分}} & 排列型完全背包：前缀能否拼出 \\
+        \hyperlink{q300}{\textbf{300. 最长递增子序列}} & 以 $i$ 结尾 LIS，枚举所有 $j<i$ \\
+        \hyperlink{q53}{\textbf{53. 最大子数组和}} & Kadane：以 $i$ 结尾最大连续和 \\
+        \hyperlink{q152}{\textbf{152. 乘积最大子数组}} & 双状态：同时维护最大与最小乘积 \\
+        \hyperlink{q416}{\textbf{416. 分割等和子集}} & 0-1 背包：容量\textbf{倒序}判可达 \\
+        \hyperlink{q32}{\textbf{32. 最长有效括号}} & 以 \texttt{')'} 结尾，跨过前段找匹配 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 2 页：通用思维框架与背包循环顺序区别
+% ============================================================
+\begin{frame}[fragile]{DP 四步法与 0-1 / 完全背包循环顺序核心区别}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{写任何 DP 必答的 4 个问题}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{状态定义}：\texttt{dp[i]} 代表什么？（“前 $i$ 个”还是“\textbf{必须以 $i$ 结尾}”？）
+        \item \textbf{转移方程}：\texttt{dp[i]} 如何由更小规模的子状态算出？
+        \item \textbf{初始化}：\texttt{dp[0]} 是 \texttt{0}、\texttt{1} 还是 \texttt{True}？求最小值其余设 \texttt{inf}。
+        \item \textbf{遍历顺序}：保证计算 \texttt{dp[i]} 时，它依赖的状态\textbf{已经算好}。
+      \end{enumerate}
+    \end{block}
+    \begin{alertblock}{0-1 背包 vs 完全背包（滚动数组必背！）}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{0-1 背包}（每件最多选 1 次，如 416 题）：外层物品、内层容量\textbf{倒序}（防同一物品被重复选）。
+        \item \textbf{完全背包}（每件可无限选，如 279/322 题）：内层容量\textbf{正序}（允许累加同一物品多次）。
+        \item \textbf{排列型完全背包}（如 139 单词拆分）：外层容量、内层物品/切分点。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{一维滚动背包对比骨架}}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.8}{8.1}\selectfont\color{black}]
+dp = [False] * (cap + 1)
+dp[0] = True
+for w in weights:
+    for j in range(cap, w - 1, -1):
+        dp[j] = dp[j] or dp[j - w]
+
+dp2 = [inf] * (cap + 1)
+dp2[0] = 0
+for w in coins:
+    for j in range(w, cap + 1):
+        dp2[j] = min(dp2[j], dp2[j - w] + 1)
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L1--L5}：0-1 背包模板；L4 \textbf{倒序}保证 \texttt{dp[j - w]} 是上一轮旧值。
+        \item \textbf{L7--L11}：完全背包模板；L10 \textbf{正序}让 \texttt{dp2[j - w]} 复用本轮新值。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 例题 1：70 爬楼梯（1/2）
+% ============================================================
+\begin{frame}[label=q70]{70\quad 爬楼梯（1/2：状态定义与填表）}
+\textbf{\small 题意：}共 $n$ 阶楼梯，每次可爬 \texttt{1} 阶或 \texttt{2} 阶，问有多少种不同的方法爬到楼顶。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{DP 四步法拆解}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{状态定义}：\texttt{dp[i]} = 到达第 $i$ 阶的方法总数。
+        \item \textbf{转移方程}：到达第 $i$ 阶的最后一步只能从 $i-1$ 迈 1 步，或从 $i-2$ 迈 2 步，故：
+          \[
+            dp[i] = dp[i-1] + dp[i-2]
+          \]
+        \item \textbf{初始化}：$dp[0]=1$（原地不动 1 种），$dp[1]=1$。
+        \item \textbf{空间优化}：只依赖前两项，用 \texttt{a, b} 滚动更新即可，空间 $O(1)$。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{DP 填表推演（$n = 5$）}}\par
+    \vspace{4pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabularx}{\linewidth}{@{}ccccccc@{}}
+      \toprule
+      台阶 $i$ & 0 & 1 & 2 & 3 & 4 & 5 \\
+      \midrule
+      $dp[i]$ & 1 & 1 & 2 & 3 & 5 & \textcolor{ink}{\textbf{8}} \\
+      \bottomrule
+    \end{tabularx}
+    \medskip
+    \begin{exampleblock}{直观验证}
+      \scriptsize
+      \begin{itemize}
+        \item $dp[2] = 1 + 1 = 2$（\texttt{1+1}, \texttt{2}）；
+        \item $dp[3] = 2 + 1 = 3$（\texttt{1+1+1}, \texttt{1+2}, \texttt{2+1}）；
+        \item $dp[5] = dp[4] + dp[3] = 5 + 3 = 8$。本质就是斐波那契数列！
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 1：70 爬楼梯（2/2）
+% ============================================================
+\begin{frame}[fragile]{70\quad 爬楼梯（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def climbStairs(n: int) -> int:
+    a, b = 1, 1
+    for _ in range(2, n + 1):
+        a, b = b, a + b
+    return b
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}；\textbf{空间 $O(1)$}（滚动变量，比开 $O(n)$ 数组更省）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：\texttt{a} 对应 $dp[0]=1$，\texttt{b} 对应 $dp[1]=1$。
+        \item \textbf{L3--L4}：从第 2 阶递推到第 $n$ 阶，Python 元组解包同步更新前两阶状态。
+        \item \textbf{L5}：返回最终的 \texttt{b}（即 $dp[n]$）。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{递归超时}：直接写 \texttt{f(n-1)+f(n-2)} 不加记忆化会退化为 $O(2^n)$ 指数超时。
+        \item \textbf{$n=1$ 边界}：\texttt{range(2, 2)} 为空，直接返回 \texttt{b = 1}，无需额外 \texttt{if}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2：118 杨辉三角（1/2）
+% ============================================================
+\begin{frame}[label=q118]{118\quad 杨辉三角（1/2：递推规律与图解）}
+\textbf{\small 题意：}给定非负整数 \texttt{numRows}，生成杨辉三角的前 \texttt{numRows} 行。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{状态定义与转移}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{状态定义}：\texttt{res[i][j]} 为第 $i$ 行（从 0 起）第 $j$ 列的数。
+        \item \textbf{边界初始化}：第 $i$ 行共有 $i+1$ 个元素，\textbf{首尾元素恒为 1}（\texttt{j == 0} 或 \texttt{j == i}）。
+        \item \textbf{转移方程}：中间任意位置等于\textbf{上一行正上方与左上方之和}：
+          \[
+            \text{row}[j] = \text{prev}[j-1] + \text{prev}[j]
+          \]
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{图解：前 5 行生成过程}}\par
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.82,
+        cell/.style={rectangle,draw=codeframe,fill=codebg,minimum width=0.58cm,minimum height=0.48cm,font=\scriptsize\bfseries},
+        hl/.style={rectangle,draw=ink,fill=inkhead,minimum width=0.58cm,minimum height=0.48cm,font=\scriptsize\bfseries,text=ink}
+      ]
+        \node[cell] at (0,2.4) {1};
+        \node[cell] at (-0.4,1.8) {1}; \node[cell] at (0.4,1.8) {1};
+        \node[cell] at (-0.8,1.2) {1}; \node[cell] (r21) at (0,1.2) {2}; \node[cell] at (0.8,1.2) {1};
+        \node[cell] at (-1.2,0.6) {1}; \node[hl] (r31) at (-0.4,0.6) {3}; \node[hl] (r32) at (0.4,0.6) {3}; \node[cell] at (1.2,0.6) {1};
+        \node[cell] at (-1.6,0) {1}; \node[cell] at (-0.8,0) {4}; \node[hl] (r42) at (0,0) {6}; \node[cell] at (0.8,0) {4}; \node[cell] at (1.6,0) {1};
+        \draw[-{Stealth},thick,ink] (r31.south) -- (r42.north);
+        \draw[-{Stealth},thick,ink] (r32.south) -- (r42.north);
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{第 4 行下标 2 的 \texttt{6} = 第 3 行下标 1 的 \texttt{3} + 下标 2 的 \texttt{3}。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2：118 杨辉三角（2/2）
+% ============================================================
+\begin{frame}[fragile]{118\quad 杨辉三角（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def generate(numRows: int) -> list[list[int]]:
+    res = []
+    for i in range(numRows):
+        row = [1] * (i + 1)
+        for j in range(1, i):
+            prev = res[i - 1]
+            row[j] = prev[j - 1] + prev[j]
+        res.append(row)
+    return res
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n^2)$}（共生成 $\frac{n(n+1)}{2}$ 个数）；\textbf{空间 $O(1)$}（不含返回值）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4}：先整行填满 \texttt{1}，天然满足首尾元素为 1 的边界条件。
+        \item \textbf{L5}：内层循环 \texttt{1..i-1}，仅填写中间位置（前两行 $i=0,1$ 自动跳过）。
+        \item \textbf{L6--L7}：取上一行 \texttt{res[i-1]}，按转移方程填充当前位置。
+        \item \textbf{L8}：将构造好的当前行加入结果集。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{内层循环范围}：右边界是 \texttt{i}（不含 \texttt{i}），保证不覆盖末尾的 \texttt{1} 且不越界访问 \texttt{prev[i]}。
+        \item \textbf{先填 1 再改中间}：比用 \texttt{if j == 0 or j == i} 判断更简洁。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 3：198 打家劫舍（1/2）
+% ============================================================
+\begin{frame}[label=q198]{198\quad 打家劫舍（1/2：选或不选与填表）}
+\textbf{\small 题意：}给定非负整数数组 \texttt{nums} 表示每间房的金额，\textbf{不能偷相邻两间}，求能偷到的最大总金额。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{DP 四步法：每间房只有“偷/不偷”}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{状态定义}：\texttt{dp[i]} = 考虑前 $i$ 间房（下标 $0..i-1$）能偷的最大金额。
+        \item \textbf{转移方程}：面对当前房屋金额 $x$：
+          \begin{itemize}
+            \item \textbf{不偷}：收益保持 \texttt{dp[i-1]}；
+            \item \textbf{偷}：上一间不能偷，收益为 \texttt{dp[i-2] + x}；
+          \end{itemize}
+          \[
+            dp[i] = \max(dp[i-1],\; dp[i-2] + x)
+          \]
+        \item \textbf{空间压缩}：只依赖前两项，用 \texttt{prev2, prev1} 滚动维护。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{DP 填表：\texttt{nums = [2, 7, 9, 3, 1]}}}\par
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      房间 $x$ & \texttt{prev2} & \texttt{prev1} & 新 \texttt{cur} & 决策说明 \\
+      \midrule
+      初值 & 0 & 0 & — & 尚未偷任何房 \\
+      2 & 0 & 0 & 2 & $\max(0, 0+2)=2$（偷 2） \\
+      7 & 0 & 2 & 7 & $\max(2, 0+7)=7$（改偷 7） \\
+      9 & 2 & 7 & 11 & $\max(7, 2+9)=11$（偷 2,9） \\
+      3 & 7 & 11 & 11 & $\max(11, 7+3)=11$（不偷 3） \\
+      1 & 11 & 11 & \textcolor{ink}{\textbf{12}} & $\max(11, 11+1)=12$（偷 2,9,1） \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 3：198 打家劫舍（2/2）
+% ============================================================
+\begin{frame}[fragile]{198\quad 打家劫舍（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def rob(nums: list[int]) -> int:
+    prev2 = 0
+    prev1 = 0
+
+    for x in nums:
+        cur = max(prev1, prev2 + x)
+        prev2 = prev1
+        prev1 = cur
+
+    return prev1
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：\texttt{prev2} 代表 $dp[i-2]$，\texttt{prev1} 代表 $dp[i-1]$，均初始化为 0。
+        \item \textbf{L6}：在“不偷当前房 \texttt{prev1}”和“偷当前房 \texttt{prev2 + x}”中取大者。
+        \item \textbf{L7--L8}：窗口右移一格，更新前两项状态。
+        \item \textbf{L10}：返回最终最大金额 \texttt{prev1}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{不是简单奇偶求和}：反例 \texttt{[2, 1, 1, 2]}，最优解是偷首尾两间（$2+2=4$），中间连续跳过两间。
+        \item \textbf{空数组/单元素}：\texttt{prev1=0} 初值天然兼容长度为 0 或 1 的输入。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 4：279 完全平方数（1/2）
+% ============================================================
+\begin{frame}[label=q279]{279\quad 完全平方数（1/2：完全背包建模与填表）}
+\textbf{\small 题意：}给定正整数 $n$，返回和为 $n$ 的\textbf{完全平方数}（$1, 4, 9, 16, \dots$）的\textbf{最少数量}。例：$n=12 \to 3$（$4+4+4$）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{转化为“完全背包求最少件数”}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{类比}：背包容量 = $n$；物品重量 = 各个平方数 $j^2$（$j^2 \le n$），每种可用无限次。
+        \item \textbf{状态定义}：\texttt{dp[i]} = 凑出整数 $i$ 所需的最少平方数个数。
+        \item \textbf{转移方程}：枚举最后一个选的平方数 $j^2 \le i$：
+          \[
+            dp[i] = \min_{1 \le j^2 \le i}\big(dp[i - j^2] + 1\big)
+          \]
+        \item \textbf{初始化}：$dp[0] = 0$，其余设为 $i$（全用 $1$ 凑出的上界）。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{DP 填表推演（$n = 12$，可用 $1, 4, 9$）}}\par
+    \vspace{4pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabularx}{\linewidth}{@{}c|cccccc@{}}
+      \toprule
+      $i$ & 0 & 1 & 2 & 3 & 4 & 5 \\
+      \midrule
+      $dp[i]$ & 0 & 1 & 2 & 3 & \textcolor{ink}{\textbf{1}} & 2 \\
+      \bottomrule
+    \end{tabularx}
+    \vspace{4pt}
+    \begin{tabularx}{\linewidth}{@{}c|ccccccc@{}}
+      \toprule
+      $i$ & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\
+      \midrule
+      $dp[i]$ & 3 & 4 & 2 & \textcolor{ink}{\textbf{1}} & 2 & 3 & \textcolor{ink}{\textbf{3}} \\
+      \bottomrule
+    \end{tabularx}
+    \medskip
+    \footnotesize\textcolor{ink}{为什么贪心错？} $12$ 若先贪心选 $9$，得 $9+1+1+1$（4 个）；而 DP 对比 $dp[12-9]+1=4$ 与 $dp[12-4]+1=dp[8]+1=\mathbf{3}$（$4+4+4$），选出更优的 3！
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 4：279 完全平方数（2/2）
+% ============================================================
+\begin{frame}[fragile]{279\quad 完全平方数（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def numSquares(n: int) -> int:
+    dp = [i for i in range(n + 1)]
+
+    for i in range(1, n + 1):
+        j = 1
+        while j * j <= i:
+            cand = dp[i - j * j] + 1
+            if cand < dp[i]:
+                dp[i] = cand
+            j += 1
+
+    return dp[n]
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n\sqrt{n})$}（每个 $i$ 最多枚举 $\sqrt{i}$ 个平方数）；\textbf{空间 $O(n)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：初始化 \texttt{dp[i] = i}（最坏情况由 $i$ 个 $1^2$ 组成），同时满足 \texttt{dp[0] = 0}。
+        \item \textbf{L4}：自底向上依次求解 $1 \sim n$。
+        \item \textbf{L5--L10}：枚举所有不超过 $i$ 的平方数 $j^2$，尝试用 \texttt{dp[i - j*j] + 1} 刷新最小值。
+        \item \textbf{L12}：返回凑出 $n$ 的最少个数。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{切忌贪心选最大平方数}：$n=12$ 时 $9+1+1+1$ 不是最优。
+        \item \textbf{常数优化}：L8 用 \texttt{if cand < dp[i]} 替代每次调用 \texttt{min()}，在 Python 中实测更快。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 5：322 零钱兑换（1/2）
+% ============================================================
+\begin{frame}[label=q322]{322\quad 零钱兑换（1/2：完全背包建模与填表）}
+\textbf{\small 题意：}给定不同面额的硬币 \texttt{coins}（数量无限）和总金额 \texttt{amount}，求凑出总金额的\textbf{最少硬币个数}；凑不出返回 \texttt{-1}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{DP 四步法（标准完全背包）}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{状态定义}：\texttt{dp[x]} = 凑出金额 $x$ 所需的最少硬币数。
+        \item \textbf{转移方程}：遍历每种硬币面额 $c$，当容量 $x \ge c$ 时：
+          \[
+            dp[x] = \min(dp[x],\; dp[x - c] + 1)
+          \]
+        \item \textbf{初始化}：$dp[0] = 0$，其余置为\textbf{不可能的大值} \texttt{amount + 1}（因为面额 $\ge 1$，最多用 \texttt{amount} 枚）。
+        \item \textbf{遍历顺序}：容量 $x$ \textbf{正序}遍历（允许同一硬币反复使用）。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{DP 填表：\texttt{coins = [1, 2, 5]}，\texttt{amount = 6}}}\par
+    \vspace{4pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.26}
+    \begin{tabularx}{\linewidth}{@{}l|ccccccc@{}}
+      \toprule
+      金额 $x$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 \\
+      \midrule
+      初始 & 0 & $\infty$ & $\infty$ & $\infty$ & $\infty$ & $\infty$ & $\infty$ \\
+      用硬币 1 & 0 & 1 & 2 & 3 & 4 & 5 & 6 \\
+      用硬币 2 & 0 & 1 & \textbf{1} & \textbf{2} & \textbf{2} & \textbf{3} & \textbf{3} \\
+      用硬币 5 & 0 & 1 & 1 & 2 & 2 & \textcolor{ink}{\textbf{1}} & \textcolor{ink}{\textbf{2}} \\
+      \bottomrule
+    \end{tabularx}
+    \medskip
+    \footnotesize\textcolor{muted}{计算 $x=6$ 用硬币 5 时：$dp[6] = \min(3,\; dp[6-5]+1) = \min(3, 2) = \mathbf{2}$（$5+1$）。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 5：322 零钱兑换（2/2）
+% ============================================================
+\begin{frame}[fragile]{322\quad 零钱兑换（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def coinChange(coins: list[int],
+               amount: int) -> int:
+    big = amount + 1
+    dp = [big] * (amount + 1)
+    dp[0] = 0
+
+    for c in coins:
+        for x in range(c, amount + 1):
+            if dp[x - c] + 1 < dp[x]:
+                dp[x] = dp[x - c] + 1
+
+    ans = dp[amount]
+    return -1 if ans == big else ans
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(k \cdot \text{amount})$}（$k$ 为硬币种类数）；\textbf{空间 $O(\text{amount})$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L5}：用 \texttt{amount + 1} 作为不可达哨兵值，金额 0 需 0 枚硬币。
+        \item \textbf{L7--L8}：外层遍历硬币，内层从 \texttt{c} 到 \texttt{amount} \textbf{正序}扫描（完全背包）。
+        \item \textbf{L9--L10}：尝试选一枚面额 \texttt{c} 更新最少枚数。
+        \item \textbf{L12--L13}：若终态仍等于哨兵值，说明凑不出，返回 \texttt{-1}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{为什么不用 \texttt{0} 初始化}：求最小值若初值为 0，\texttt{min} 会永远被 0 锁死。
+        \item \textbf{硬币面额大于 \texttt{amount}}：\texttt{range(c, amount + 1)} 自动为空，安全跳过不越界。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 6：139 单词拆分（1/2）
+% ============================================================
+\begin{frame}[label=q139]{139\quad 单词拆分（1/2：前缀切分 DP 与推演）}
+\textbf{\small 题意：}给定字符串 \texttt{s} 和字典 \texttt{wordDict}（单词可重复使用），判断 \texttt{s} 能否被空格拆分为字典中的若干单词。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{DP 四步法（排列型完全背包）}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{状态定义}：\texttt{dp[i]} = 前缀子串 \texttt{s[:i]}（长度 $i$）能否被成功拆分。
+        \item \textbf{转移方程}：枚举最后一个单词的起点 $j \in [0, i-1]$，只要\textbf{前半段可拆}且\textbf{后半段在字典中}，则 \texttt{dp[i] = True}：
+          \[
+            dp[i] = \bigvee_{0 \le j < i}\big(dp[j] \land s[j:i] \in \text{wordSet}\big)
+          \]
+        \item \textbf{初始化}：\texttt{dp[0] = True}（空串天然可拆）。
+        \item \textbf{剪枝}：只枚举长度不超过字典最长词的 $j$。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{s = "leetcode"}，\texttt{dict = \{"leet", "code"\}}}}\par
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cccX@{}}
+      \toprule
+      $i$ & 前缀 \texttt{s[:i]} & \texttt{dp[i]} & 切分判断 \\
+      \midrule
+      0 & \texttt{""} & \texttt{T} & 初始空串 \\
+      1..3 & \texttt{"l".."lee"} & \texttt{F} & 无匹配单词 \\
+      4 & \texttt{"leet"} & \textcolor{ink}{\textbf{\texttt{T}}} & $j=0$: \texttt{dp[0]=T} 且 \texttt{"leet"} 在字典 \\
+      5..7 & \texttt{"leetc"..} & \texttt{F} & 无匹配后缀 \\
+      8 & \texttt{"leetcode"} & \textcolor{ink}{\textbf{\texttt{T}}} & $j=4$: \texttt{dp[4]=T} 且 \texttt{"code"} 在字典 \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 6：139 单词拆分（2/2）
+% ============================================================
+\begin{frame}[fragile]{139\quad 单词拆分（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont\color{black}]
+def wordBreak(s: str,
+              wordDict: list[str]) -> bool:
+    words = set(wordDict)
+    max_len = max((len(w) for w in words),
+                  default=0)
+    n = len(s)
+    dp = [False] * (n + 1)
+    dp[0] = True
+
+    for i in range(1, n + 1):
+        start = max(0, i - max_len)
+        for j in range(start, i):
+            if dp[j] and s[j:i] in words:
+                dp[i] = True
+                break
+
+    return dp[n]
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n \cdot L^2)$}（$L$ 为字典最长词长，含切片）；\textbf{空间 $O(n + M)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L5}：转成 \texttt{set} 让查询降为 $O(1)$，并记录最长单词长度 \texttt{max\_len} 用于剪枝。
+        \item \textbf{L7--L8}：初始化 \texttt{dp}，空前缀 \texttt{dp[0]} 为 \texttt{True}。
+        \item \textbf{L10--L15}：外层枚举右端 $i$，内层只枚举长度 $\le L$ 的切分点 $j$，命中立即 \texttt{break}。
+        \item \textbf{L17}：返回整串是否可拆分。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{必须外层容量 $i$、内层切分}：单词拼接讲顺序（如 \texttt{"applepen"}），属于排列型背包。
+        \item \textbf{别忘转 \texttt{set}}：直接在 \texttt{list} 中用 \texttt{in} 查找会让每次查询退化为 $O(|D|)$。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 7：300 最长递增子序列（1/2）
+% ============================================================
+\begin{frame}[label=q300]{300\quad 最长递增子序列（1/2：状态定义与填表）}
+\textbf{\small 题意：}给定整数数组 \texttt{nums}，找到其中最长\textbf{严格递增子序列}（可不连续，但保持相对顺序）的长度。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{核心：定义“以 $i$ 结尾”才能接续！}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{状态定义}：\texttt{dp[i]} = \textbf{必须以 \texttt{nums[i]} 结尾}的最长严格递增子序列长度。
+        \item \textbf{转移方程}：往前看所有 $j < i$，只要 \texttt{nums[j] < nums[i]}，就能把 \texttt{nums[i]} 接在它后面：
+          \[
+            dp[i] = \max_{j < i,\;\text{nums}[j] < \text{nums}[i]}(dp[j] + 1)
+          \]
+        \item \textbf{初始化}：每个元素自身至少构成长度 1，全初始化为 \texttt{1}。
+        \item \textbf{最终答案}：\texttt{max(dp)}（最长序列不一定以最后一个元素结尾）。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{DP 填表：\texttt{nums = [10, 9, 2, 5, 3, 7]}}}\par
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cccX@{}}
+      \toprule
+      $i$ & \texttt{nums[i]} & \texttt{dp[i]} & 最优前驱说明 \\
+      \midrule
+      0 & 10 & 1 & 自身 \texttt{[10]} \\
+      1 & 9 & 1 & 前面无更小数，自身 \texttt{[9]} \\
+      2 & 2 & 1 & 自身 \texttt{[2]} \\
+      3 & 5 & 2 & 接在 \texttt{2} 后：\texttt{[2, 5]} \\
+      4 & 3 & 2 & 接在 \texttt{2} 后：\texttt{[2, 3]} \\
+      5 & 7 & \textcolor{ink}{\textbf{3}} & 接在 \texttt{5} 或 \texttt{3} 后：\texttt{[2, 3, 7]} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{muted}{\scriptsize 进阶提示：维护递增数组 \texttt{tails} + \texttt{bisect\_left} 可优化到 $O(n\log n)$。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 7：300 最长递增子序列（2/2）
+% ============================================================
+\begin{frame}[fragile]{300\quad 最长递增子序列（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def lengthOfLIS(nums: list[int]) -> int:
+    n = len(nums)
+    dp = [1] * n
+
+    for i in range(n):
+        for j in range(i):
+            if nums[j] < nums[i]:
+                if dp[j] + 1 > dp[i]:
+                    dp[i] = dp[j] + 1
+
+    return max(dp)
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n^2)$}（双重循环）；\textbf{空间 $O(n)$}。若改用贪心 + 二分可达 $O(n\log n)$。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3}：每个位置初始长度都为 1（只选自己）。
+        \item \textbf{L5--L6}：外层定结尾 $i$，内层扫描所有可能的前驱 $j < i$。
+        \item \textbf{L7--L9}：若严格递增（\texttt{<}），尝试将 \texttt{nums[i]} 接在 $j$ 后刷新 \texttt{dp[i]}。
+        \item \textbf{L11}：全局最大值即为答案。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{不能返回 \texttt{dp[-1]}}：如 \texttt{[2, 5, 3, 7, 1]}，\texttt{dp[-1]=1}，正确答案为 \texttt{max(dp)=3}。
+        \item \textbf{严格递增用 \texttt{<}}：相等元素（如 \texttt{[7, 7, 7]}）不能拼接，答案应为 1。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 8：53 最大子数组和（1/2）
+% ============================================================
+\begin{frame}[label=q53]{53\quad 最大子数组和（1/2：Kadane 算法与填表）}
+\textbf{\small 题意：}给定整数数组 \texttt{nums}（含正负数），找出一个具有最大和的\textbf{非空连续子数组}，返回其最大和。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{核心直觉：前面拖后腿就“另起炉灶”}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{状态定义}：\texttt{dp[i]} = \textbf{必须以 \texttt{nums[i]} 结尾}的最大连续子数组和。
+        \item \textbf{转移方程}：看前面的最优和 \texttt{dp[i-1]}：
+          \begin{itemize}
+            \item 若 \texttt{dp[i-1] > 0}：拉着一起走更赚，\texttt{dp[i-1] + nums[i]}；
+            \item 若 \texttt{dp[i-1] <= 0}：带着只会变小，果断抛弃，直接从 \texttt{nums[i]} 重新开始！
+          \end{itemize}
+          \[
+            \text{cur} = \max(x,\; \text{cur} + x)
+          \]
+        \item \textbf{空间优化}：只依赖前一项，滚动变量 \texttt{cur} 即可。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [-2, 1, -3, 4, -1, 2, 1]}}}\par
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.20}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      $x$ & \texttt{cur} & \texttt{best} & 决策说明 \\
+      \midrule
+      -2 & -2 & -2 & 首个元素初始化 \\
+      1 & 1 & 1 & 前面 -2 拖后腿，另起炉灶 \texttt{[1]} \\
+      -3 & -2 & 1 & 接上得 -2，\texttt{best} 保持 1 \\
+      4 & 4 & 4 & 抛弃 -2，另起炉灶 \texttt{[4]} \\
+      -1 & 3 & 4 & 接上 \texttt{[4,-1]} 仍为正 \\
+      2 & 5 & 5 & 接上 \texttt{[4,-1,2]}，刷新 5 \\
+      1 & \textcolor{ink}{\textbf{6}} & \textcolor{ink}{\textbf{6}} & 接上 \texttt{[4,-1,2,1]}，最大和 6 \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 8：53 最大子数组和（2/2）
+% ============================================================
+\begin{frame}[fragile]{53\quad 最大子数组和（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def maxSubArray(nums: list[int]) -> int:
+    cur = nums[0]
+    best = nums[0]
+
+    for x in nums[1:]:
+        cur = max(x, cur + x)
+        if cur > best:
+            best = cur
+
+    return best
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（一次线性扫描）；\textbf{空间 $O(1)$}（若改用下标遍历 \texttt{range(1, n)} 连切片空间也省去）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：以第一个元素初始化当前连续和 \texttt{cur} 与全局最优 \texttt{best}。
+        \item \textbf{L6}：Kadane 核心转移——决定延续旧子数组还是从 \texttt{x} 重新开始。
+        \item \textbf{L7--L8}：用每个结尾位置的最优值刷新全局最大值。
+        \item \textbf{L10}：返回最大连续子数组和。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{全负数数组}：如 \texttt{[-3, -1, -2]} 答案是 \texttt{-1}；因此 \texttt{best} \textbf{绝不能初始化为 0}，必须初始化为 \texttt{nums[0]}。
+        \item \textbf{连续 vs 子序列}：连续子数组只能从 \texttt{i-1} 转移，时间 $O(n)$。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 9：152 乘积最大子数组（1/2）
+% ============================================================
+\begin{frame}[label=q152]{152\quad 乘积最大子数组（1/2：双状态与填表）}
+\textbf{\small 题意：}给定整数数组 \texttt{nums}，找出乘积最大的\textbf{非空连续子数组}，返回该乘积。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么只维护最大值不够？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{负负得正效应}：当前的\textbf{最小（最负）乘积}，一旦在后面乘上一个负数，瞬间翻身变成\textbf{最大乘积}！
+        \item \textbf{双状态定义}：同时维护以当前元素结尾的：
+          \begin{itemize}
+            \item \texttt{mx}：最大子数组乘积；
+            \item \texttt{mn}：最小子数组乘积。
+          \end{itemize}
+        \item \textbf{转移方程}：新元素 $x$ 进来，候选只有三个：\texttt{x}、\texttt{mx * x}、\texttt{mn * x}，分别取 $\max$ 与 $\min$ 即可！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [2, 3, -2, 4, -1]}}}\par
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cccccX@{}}
+      \toprule
+      $x$ & \texttt{mx} & \texttt{mn} & \texttt{best} & 关键说明 \\
+      \midrule
+      2 & 2 & 2 & 2 & 初始化 \\
+      3 & 6 & 3 & 6 & $2\times 3 = 6$ \\
+      -2 & -2 & -12 & 6 & \texttt{mn} 记下最负值 $-12$ \\
+      4 & 4 & -48 & 6 & \texttt{mn} 滚雪球到 $-48$ \\
+      -1 & \textcolor{ink}{\textbf{48}} & -4 & \textcolor{ink}{\textbf{48}} & $-48\times(-1)=48$ 翻盘！ \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{muted}{\scriptsize 遇到 \texttt{0} 时 \texttt{mx, mn} 自动归零，下一个数重新起算，无需特殊分支。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 9：152 乘积最大子数组（2/2）
+% ============================================================
+\begin{frame}[fragile]{152\quad 乘积最大子数组（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def maxProduct(nums: list[int]) -> int:
+    mx = mn = best = nums[0]
+
+    for x in nums[1:]:
+        a, b = mx * x, mn * x
+        mx = max(x, a, b)
+        mn = min(x, a, b)
+        if mx > best:
+            best = mx
+
+    return best
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：三变量均初始化为 \texttt{nums[0]}，兼容单元素与负数数组。
+        \item \textbf{L5}：先用上一轮的旧 \texttt{mx, mn} 算出两个乘积 \texttt{a, b}。
+        \item \textbf{L6--L7}：在“另起炉灶 \texttt{x}”与两个旧乘积中分别取最大、最小。
+        \item \textbf{L8--L9}：更新全局最大乘积 \texttt{best}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{切勿覆盖旧 \texttt{mx}}：如果先改写 \texttt{mx} 再用它算 \texttt{mn}，会导致同一轮数据串味；L5 提前存 \texttt{a, b} 彻底杜绝。
+        \item \textbf{别漏掉 \texttt{x} 本身}：当上一轮乘积为 \texttt{0} 或符号不利时，必须允许从 \texttt{x} 单独重新开始。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 10：416 分割等和子集（1/2）
+% ============================================================
+\begin{frame}[label=q416]{416\quad 分割等和子集（1/2：0-1 背包建模与填表）}
+\textbf{\small 题意：}给定只含正整数的非空数组 \texttt{nums}，判断是否能分割成两个元素和相等的子集。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{转化为“0-1 背包能否恰好装满”}
+      \footnotesize
+      \begin{itemize}
+        \item 设总和为 $S$：若 $S$ 为\textbf{奇数}，直接返回 \texttt{False}；否则等价于能否挑出若干数使和恰好等于 \texttt{target = S // 2}。
+        \item \textbf{状态定义}：\texttt{dp[j]} = 能否从已看过的数中凑出和 $j$。
+        \item \textbf{转移方程}：对每个数 $x$，\textbf{容量 $j$ 从 \texttt{target} 倒序到 $x$}：
+          \[
+            dp[j] = dp[j] \;\lor\; dp[j - x]
+          \]
+        \item \textbf{为什么倒序？}若正序，刚被 $x$ 更新成 \texttt{True} 的 $dp[j-x]$ 会在同轮再次更新 $dp[j]$，相当于把 $x$ 用了两次！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [1, 5, 11, 5]}（\texttt{target = 11}）}}\par
+    \vspace{4pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabularx}{\linewidth}{@{}lX@{}}
+      \toprule
+      \textbf{处理元素 $x$} & \textbf{此时 \texttt{dp[j] == True} 的可达和集合} \\
+      \midrule
+      初始 & \texttt{\{0\}} \\
+      放入 \texttt{1} & \texttt{\{0, 1\}} \\
+      放入 \texttt{5} & \texttt{\{0, 1, 5, 6\}} \\
+      放入 \texttt{11} & \texttt{\{0, 1, 5, 6, \textcolor{ink}{\textbf{11}}\}} $\to$ 命中 \texttt{target}！ \\
+      \bottomrule
+    \end{tabularx}
+    \medskip
+    \footnotesize\textcolor{muted}{提前剪枝：若数组最大值 $> \texttt{target}$ 直接返 \texttt{False}；一旦 \texttt{dp[target]} 变 \texttt{True} 即可提前结束。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 10：416 分割等和子集（2/2）
+% ============================================================
+\begin{frame}[fragile]{416\quad 分割等和子集（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont\color{black}]
+def canPartition(nums: list[int]) -> bool:
+    total = sum(nums)
+    if total % 2 == 1:
+        return False
+    target = total // 2
+    if max(nums) > target:
+        return False
+
+    dp = [False] * (target + 1)
+    dp[0] = True
+    for x in nums:
+        for j in range(target, x - 1, -1):
+            if dp[j - x]:
+                dp[j] = True
+        if dp[target]:
+            return True
+
+    return dp[target]
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n \cdot \text{target})$}；\textbf{空间 $O(\text{target})$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L7}：总和为奇数或最大元素超出一半时，必无法等分，直接剪枝。
+        \item \textbf{L9--L10}：初始化可达表，和为 0 天然可达。
+        \item \textbf{L11--L14}：0-1 背包标准模板，内层容量\textbf{倒序}更新可达性。
+        \item \textbf{L15--L16}：一旦凑出目标和立即提前返回 \texttt{True}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{容量必须倒序（L12）}：正序遍历会让同一个元素被重复累加，导致错判。
+        \item \textbf{右边界是 \texttt{x - 1}}：保证 \texttt{j} 取到 \texttt{x} 时不会漏掉 \texttt{dp[0]} 转移到 \texttt{dp[x]}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 11：32 最长有效括号（1/2）
+% ============================================================
+\begin{frame}[label=q32]{32\quad 最长有效括号（1/2：分类转移与填表）}
+\textbf{\small 题意：}给定只含 \texttt{'('} 和 \texttt{')'} 的字符串 \texttt{s}，找出最长\textbf{有效（格式正确且连续）}括号子串的长度。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{状态定义与两种 \texttt{')'} 结尾情况}
+      \footnotesize
+      \texttt{dp[i]} = \textbf{必须以 \texttt{s[i]} 结尾}的最长有效括号长度（左括号必为 0）。当 \texttt{s[i] == ')'} 时：
+      \begin{enumerate}
+        \item \textbf{紧邻配对}（\texttt{s[i-1] == '('}，形如 \texttt{...()}）：
+          \[
+            dp[i] = dp[i-2] + 2
+          \]
+        \item \textbf{嵌套配对}（\texttt{s[i-1] == ')'}，形如 \texttt{...((...))}）：
+          跳过前一段有效串，看前驱下标 \texttt{pre = i - dp[i-1] - 1}；若 \texttt{s[pre] == '('}，则：
+          \[
+            dp[i] = dp[i-1] + 2 + dp[\text{pre}-1]
+          \]
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{DP 填表：\texttt{s = ")(()())"}}}\par
+    \vspace{2pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cccX@{}}
+      \toprule
+      $i$ & \texttt{s[i]} & \texttt{dp[i]} & 转移说明 \\
+      \midrule
+      0 & \texttt{)} & 0 & 首字符无法配对 \\
+      1 & \texttt{(} & 0 & 左括号恒为 0 \\
+      2 & \texttt{(} & 0 & 左括号恒为 0 \\
+      3 & \texttt{)} & 2 & 情况 1：\texttt{s[2]=='('}，$dp[1]+2=2$ \\
+      4 & \texttt{(} & 0 & 左括号恒为 0 \\
+      5 & \texttt{)} & 4 & 情况 1：$dp[3]+2=4$（\texttt{"()()"}） \\
+      6 & \texttt{)} & \textcolor{ink}{\textbf{6}} & 情况 2：\texttt{pre=6-4-1=1} 是 \texttt{'('}，$4+2+dp[0]=6$ \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 11：32 最长有效括号（2/2）
+% ============================================================
+\begin{frame}[fragile]{32\quad 最长有效括号（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.3}{7.5}\selectfont\color{black}]
+def longestValidParentheses(s: str) -> int:
+    n = len(s)
+    dp = [0] * n
+    best = 0
+
+    for i in range(1, n):
+        if s[i] == ')':
+            if s[i - 1] == '(':
+                p = dp[i - 2] if i >= 2 else 0
+                dp[i] = p + 2
+            else:
+                pre = i - dp[i - 1] - 1
+                if pre >= 0 and s[pre] == '(':
+                    head = dp[pre - 1] \
+                        if pre >= 1 else 0
+                    dp[i] = dp[i - 1] + 2 + head
+            if dp[i] > best:
+                best = dp[i]
+
+    return best
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}；\textbf{空间 $O(n)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L6--L7}：只处理 $i \ge 1$ 且当前字符为 \texttt{')'} 的位置。
+        \item \textbf{L8--L10}：情况 1，与前一位直接配对，拼接 \texttt{dp[i-2]}。
+        \item \textbf{L12--L16}：情况 2，跳过 \texttt{dp[i-1]} 找到前驱 \texttt{pre}；若匹配左括号，还要拼上 \texttt{pre} 之前的有效串 \texttt{head}。
+        \item \textbf{L17--L18}：更新全局最长长度。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{漏加 \texttt{dp[pre - 1]}}：如 \texttt{"()(())"}，若不加 \texttt{head} 会算出 4 而非 6。
+        \item \textbf{负下标防坑}：Python 负数下标会绕回末尾，L9 与 L14 必须显式判 \texttt{>= 2} 和 \texttt{>= 1}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch14}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

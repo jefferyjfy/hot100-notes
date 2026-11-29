@@ -1,0 +1,610 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 8 章\quad 图论搜索与前缀树}
+
+% ============================================================
+% 第 8 章 第 1 页：全景与目录
+% ============================================================
+\begin{frame}[label=ch08]{第 8 章\quad 图论搜索与前缀树：连通块、扩散、依赖与字符树}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{大白话理解}
+      \footnotesize
+      图论其实就是把“二叉树”的限制放开——节点可以有任意多个邻居，而且可能\textbf{存在环}。因此比树多出的唯一铁律就是\textbf{防重复访问（visited / 原地改标记）}：
+      \begin{itemize}
+        \item \textbf{网格连通块}：上下左右四方向就是边，DFS/BFS 扫过即沉岛。
+        \item \textbf{多源最短扩散}：所有起点同时入队，按层数推进。
+        \item \textbf{依赖排序}：统计入度，入度为 0 才能先做。
+        \item \textbf{前缀树 Trie}：把字符串拆成多叉树，共享公共前缀。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号}
+      \scriptsize
+      \begin{itemize}
+        \item 看到\textbf{二维网格连通区域} $\to$ 网格 DFS / BFS 沉岛。
+        \item 看到\textbf{同时扩散 / 最短分钟数} $\to$ 多源 BFS 按层计数。
+        \item 看到\textbf{先修依赖 / 能否完成} $\to$ 拓扑排序（Kahn 入度法）。
+        \item 看到\textbf{高频前缀查询 / 自动补全} $\to$ Trie 字典树。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \begin{exampleblock}{本章 4 道例题（点击题号直达）}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{场景与核心模型} \\
+        \midrule
+        \hyperlink{q200}{\textbf{200. 岛屿数量}} & 二维网格 DFS 沉岛统计连通块 \\
+        \hyperlink{q994}{\textbf{994. 腐烂的橘子}} & 多源 BFS 按层扩散求最短时间 \\
+        \hyperlink{q207}{\textbf{207. 课程表}} & 有向图 Kahn 拓扑排序判环 \\
+        \hyperlink{q208}{\textbf{208. 实现 Trie}} & 哈希多叉树 + \texttt{is\_end} 终结标记 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+    \smallskip
+    \begin{alertblock}{图论防死循环铁律}
+      \scriptsize
+      \textbf{入队即标记，绝不等出队再标记！}在 BFS 中如果等节点出队才标记已访问，同一层多个邻居会把它反复塞进队列，导致时间与内存爆炸。
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 8 章 第 2 页：通用思维框架
+% ============================================================
+\begin{frame}[fragile]{图论通用思维框架：多源 BFS 与 Kahn 拓扑排序骨架}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{有向图 Kahn 拓扑排序通用骨架}}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.4}{7.6}\selectfont\color{black}]
+from collections import deque
+
+def topo_sort(n: int, edges: list[list[int]]):
+    graph = [[] for _ in range(n)]
+    indeg = [0] * n
+    for u, v in edges:
+        graph[u].append(v)
+        indeg[v] += 1
+
+    q = deque(
+        i for i in range(n) if indeg[i] == 0
+    )
+    done = 0
+    while q:
+        u = q.popleft()
+        done += 1
+        for v in graph[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return done == n
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L8}：建邻接表 \texttt{graph} 并统计每个点的入度 \texttt{indeg}。
+        \item \textbf{L10--L12}：所有入度为 0（无前置依赖）的起点全部入队。
+        \item \textbf{L14--L20}：出队计数，把后继入度减 1；归零则解锁入队。
+        \item \textbf{L21}：若全部 $n$ 个点都出过队，说明图无环。
+      \end{itemize}
+    \end{exampleblock}
+    \begin{block}{两大核心模型对比}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{网格搜索（200 / 994）}：方向数组 \texttt{[(1,0),(-1,0),(0,1),(0,-1)]} + 越界检查；多源 BFS 借助 \texttt{len(q)} 锁定当前时间步。
+        \item \textbf{拓扑排序（207）}：若有环，环上节点的入度永远不可能降为 0，最终 \texttt{done < n}。
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch08}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 200（1/2）
+% ============================================================
+\begin{frame}[label=q200]{200\quad 岛屿数量（1/2：网格 DFS 沉岛法）}
+\textbf{\small 题意：}给定由字符 \texttt{'1'}（陆地）和 \texttt{'0'}（水）组成的二维网格，上下左右相邻的陆地连成一座岛屿，统计岛屿总数。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{大白话思路：发现陆地就“淹没整座岛”}
+      \footnotesize
+      \begin{itemize}
+        \item 双重循环扫描整个网格，只要碰到一块还没淹过的陆地 \texttt{'1'}：
+          \begin{enumerate}
+            \item 岛屿计数器 \texttt{ans += 1}；
+            \item 立刻从该格子发动 DFS，向\textbf{上下左右}四方向蔓延，把相连的所有 \texttt{'1'} 全改成 \texttt{'0'}（原地沉岛）。
+          \end{enumerate}
+        \item 原地把 \texttt{'1'} 改 \texttt{'0'} 直接充当 \texttt{visited}，无需额外开二维布尔数组。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{图解：发现首块陆地后 DFS 沉没整个连通块}}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.68, transform shape]
+        \foreach \r/\row in {0/{1,1,0,0}, 1/{1,0,0,0}, 2/{0,0,1,0}} {
+          \foreach \c [count=\ci from 0] in \row {
+            \ifnum\c=1
+              \draw[draw=ink,fill=inkhead] (\ci*0.75, -\r*0.75) rectangle ++(0.75,0.75);
+              \node[font=\scriptsize\bfseries,ink] at (\ci*0.75+0.375, -\r*0.75+0.375) {1};
+            \else
+              \draw[draw=codeframe,fill=white] (\ci*0.75, -\r*0.75) rectangle ++(0.75,0.75);
+              \node[font=\scriptsize,muted] at (\ci*0.75+0.375, -\r*0.75+0.375) {0};
+            \fi
+          }
+        }
+        \draw[-{Stealth},thick,ink] (3.25,-0.38) -- (4.35,-0.38) node[midway,above,font=\scriptsize] {沉岛 1};
+        \begin{scope}[xshift=4.6cm]
+          \foreach \r/\row in {0/{0,0,0,0}, 1/{0,0,0,0}, 2/{0,0,1,0}} {
+            \foreach \c [count=\ci from 0] in \row {
+              \ifnum\c=1
+                \draw[draw=ink,fill=inkhead] (\ci*0.75, -\r*0.75) rectangle ++(0.75,0.75);
+                \node[font=\scriptsize\bfseries,ink] at (\ci*0.75+0.375, -\r*0.75+0.375) {1};
+              \else
+                \draw[draw=codeframe,fill=inklight] (\ci*0.75, -\r*0.75) rectangle ++(0.75,0.75);
+                \node[font=\scriptsize,muted] at (\ci*0.75+0.375, -\r*0.75+0.375) {0};
+              \fi
+            }
+          }
+        \end{scope}
+      \end{tikzpicture}
+    \end{center}
+    \scriptsize\textcolor{muted}{左上角整块岛被淹成 \texttt{'0'} 后，外层循环继续扫描，只会再触发右下角第 2 座岛。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch08}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 200（2/2）
+% ============================================================
+\begin{frame}[fragile]{200\quad 岛屿数量（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.1}{7.2}\selectfont\color{black}]
+def numIslands(grid: list[list[str]]) -> int:
+    m, n = len(grid), len(grid[0])
+    dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    ans = 0
+
+    def dfs(r: int, c: int) -> None:
+        if not (0 <= r < m and 0 <= c < n):
+            return
+        if grid[r][c] != '1':
+            return
+        grid[r][c] = '0'
+        for dr, dc in dirs:
+            dfs(r + dr, c + dc)
+
+    for i in range(m):
+        for j in range(n):
+            if grid[i][j] == '1':
+                ans += 1
+                dfs(i, j)
+    return ans
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(mn)$}（每个格子最多访问常数次）；\textbf{空间 $O(mn)$}（最坏全陆地时递归栈深度）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L7--L10}：先判坐标越界，再判非陆地（水或已沉没），满足任一即返回。
+        \item \textbf{L11}：立即把当前陆地置 \texttt{'0'}，防止后续递归绕回死循环。
+        \item \textbf{L12--L13}：向四个正交方向递归沉岛。
+        \item \textbf{L15--L19}：全图扫描，每遇到一块新陆地就计数并淹没整座岛。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{字符 vs 整数}：题目给的是字符串 \texttt{'1'} 和 \texttt{'0'}，写成 \texttt{== 1} 会永远返回 0！
+        \item \textbf{不许修改原数组时}：改用布尔矩阵 \texttt{vis[r][c]} 记录访问状态即可。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch08}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 994（1/2）
+% ============================================================
+\begin{frame}[label=q994]{994\quad 腐烂的橘子（1/2：多源 BFS 按层扩散）}
+\textbf{\small 题意：}网格中 \texttt{0} 为空、\texttt{1} 为新鲜橘子、\texttt{2} 为腐烂橘子。每分钟腐烂橘子会传染上下左右的新鲜橘子，求全部腐烂的最少分钟数（若不可能返回 \texttt{-1}）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{为什么必须用“多源 BFS”？}
+      \footnotesize
+      \begin{itemize}
+        \item 网格里一开始可能有\textbf{多个腐烂橘子同时向外传染}，类似往水池里同时扔几颗石子，波纹一圈一圈同步扩散。
+        \item \textbf{三步法}：
+          \begin{enumerate}
+            \item 遍历全图：统计新鲜橘子总数 \texttt{fresh}，把\textbf{所有}初始腐烂橘子一次性全部入队。
+            \item 按层 BFS：只要 \textcolor{ink}{\textbf{\texttt{q and fresh > 0}}}，每推进一层，\texttt{minutes += 1}，传染邻居并令 \texttt{fresh -= 1}。
+            \item 结束检查：若 \texttt{fresh == 0} 返回 \texttt{minutes}，否则返回 \texttt{-1}。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{样例 \texttt{[[2,1,1],[1,1,0],[0,1,1]]} 扩散推演}}\par
+    \vspace{3pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cclX@{}}
+      \toprule
+      分钟 & 队列坐标 & \texttt{fresh} & 本轮新腐烂的邻居 \\
+      \midrule
+      0 & \texttt{[(0,0)]} & 6 & 初始全部腐烂源入队 \\
+      1 & \texttt{[(0,1),(1,0)]} & 4 & 传染右边和下边 \\
+      2 & \texttt{[(0,2),(1,1)]} & 2 & 传染两格 \\
+      3 & \texttt{[(2,1)]} & 1 & 传染下方 \texttt{(2,1)} \\
+      4 & \texttt{[(2,2)]} & \textcolor{ink}{\textbf{0}} & \texttt{fresh==0}，循环立即停止！ \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{muted}{\scriptsize 关键技巧：把 \texttt{fresh > 0} 写进 \texttt{while} 条件，最后一批腐烂橘子出队时不会多加 1 分钟。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch08}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 994（2/2）
+% ============================================================
+\begin{frame}[fragile]{994\quad 腐烂的橘子（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{5.9}{6.9}\selectfont\color{black}]
+from collections import deque
+
+def orangesRotting(grid) -> int:
+    m, n = len(grid), len(grid[0])
+    q = deque()
+    fresh = 0
+    for i in range(m):
+        for j in range(n):
+            if grid[i][j] == 2:
+                q.append((i, j))
+            elif grid[i][j] == 1:
+                fresh += 1
+    mins = 0
+    dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    while q and fresh > 0:
+        mins += 1
+        for _ in range(len(q)):
+            r, c = q.popleft()
+            for dr, dc in dirs:
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < m and 0 <= nc < n:
+                    if grid[nr][nc] == 1:
+                        grid[nr][nc] = 2
+                        fresh -= 1
+                        q.append((nr, nc))
+    return mins if fresh == 0 else -1
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L7--L12}：收集所有初始腐烂源入队，同时统计新鲜橘子数 \texttt{fresh}。
+        \item \textbf{L15--L17}：只要队列非空且仍有新鲜橘子，时间加 1 并锁定当前层大小。
+        \item \textbf{L22--L25}：传染新鲜邻居，\textbf{入队前立即改值为 2} 并扣减 \texttt{fresh}。
+        \item \textbf{L26}：全部传染完返回 \texttt{mins}，否则存在孤立新鲜橘子返回 \texttt{-1}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与高频易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(mn)$，空间 $O(mn)$}（每个格子最多入队一次）。
+        \item \textbf{初始无新鲜橘子}（\texttt{fresh == 0}）：直接跳过 \texttt{while} 返回 \texttt{0}，无需特判。
+        \item \textbf{L23 必须入队前改 2}：否则同一新鲜橘子会被两个相邻腐烂橘子重复入队。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch08}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 207（1/2）
+% ============================================================
+\begin{frame}[label=q207]{207\quad 课程表（1/2：有向图拓扑排序判环）}
+\textbf{\small 题意：}共有 \texttt{numCourses} 门课，\texttt{prerequisites[i] = [a, b]} 表示修 \texttt{a} 前必须先修 \texttt{b}。判断是否可能完成所有课程学习。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{问题建模：有向图是否存在环？}
+      \footnotesize
+      \begin{itemize}
+        \item 把先修关系 \texttt{[a, b]} 建成一条有向边 \textcolor{ink}{\textbf{$b \to a$}}（先修 $b$ 才能解锁 $a$）。
+        \item 如果课程之间出现循环依赖（如 $0 \to 1 \to 0$），则永远无法修完；反之无环（DAG）一定能修完。
+        \item \textbf{Kahn 入度剥洋葱}：每次把入度为 0 的课修掉，将其指向的后继课入度减 1；若最终修完的课数等于 \texttt{numCourses} 即为 \texttt{True}。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{图解：无环顺利剥完 vs 有环卡死}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.82, transform shape,
+        gnode/.style={circle,draw=ink,fill=inklight,minimum size=0.60cm,font=\scriptsize\bfseries}
+      ]
+        \node[gnode,fill=inkhead] (a0) at (0,0.8) {0};
+        \node[gnode] (a1) at (1.8,0.8) {1};
+        \node[gnode] (a2) at (3.6,0.8) {2};
+        \draw[-{Stealth},thick,ink] (a0) -- (a1);
+        \draw[-{Stealth},thick,ink] (a1) -- (a2);
+        \node[above=1pt of a0,font=\tiny,ink] {入度 0};
+        \node[above=1pt of a1,font=\tiny,muted] {入度 1};
+        \node[above=1pt of a2,font=\tiny,muted] {入度 1};
+        \node[right=4pt of a2,font=\scriptsize,ink] {\texttt{done=3} $\checkmark$};
+
+        \node[gnode] (b0) at (0.8,-0.75) {0};
+        \node[gnode] (b1) at (2.8,-0.75) {1};
+        \draw[-{Stealth},thick,inkmid] (b0) to[bend left=22] (b1);
+        \draw[-{Stealth},thick,inkmid] (b1) to[bend left=22] (b0);
+        \node[right=14pt of b1,font=\scriptsize,muted] {均入度 1，\texttt{done=0} $\times$};
+      \end{tikzpicture}
+    \end{center}
+    \scriptsize\textcolor{muted}{只要图里存在环，环上所有点的入度都 $\ge 1$，永远进不了队列，循环自然终止。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch08}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 207（2/2）
+% ============================================================
+\begin{frame}[fragile]{207\quad 课程表（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.0}{7.0}\selectfont\color{black}]
+from collections import deque
+
+def canFinish(numCourses: int,
+              prerequisites) -> bool:
+    graph = [[] for _ in range(numCourses)]
+    indeg = [0] * numCourses
+    for a, b in prerequisites:
+        graph[b].append(a)
+        indeg[a] += 1
+    q = deque(i for i in range(numCourses)
+              if indeg[i] == 0)
+    done = 0
+    while q:
+        u = q.popleft()
+        done += 1
+        for v in graph[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return done == numCourses
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(V + E)$}（点数 + 边数）；\textbf{空间 $O(V + E)$}（邻接表、入度数组与队列）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L5--L6}：初始化每门课的后继邻接表与入度数组。
+        \item \textbf{L7--L9}：建立有向边 \texttt{b -> a}，并将目标课 \texttt{a} 的入度加 1。
+        \item \textbf{L10--L11}：将所有无需先修课的起点入队。
+        \item \textbf{L13--L19}：不断修完队首课程并释放其后继依赖，入度归零即入队。
+        \item \textbf{L20}：检查已修课程总数是否等于总课数。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{边方向画反}：\texttt{[a, b]} 意味着 \texttt{b} 是前置条件，所以是 \texttt{graph[b].append(a)} 且 \texttt{indeg[a] += 1}。
+        \item \textbf{孤立课程}：无任何依赖的课程入度为 0，L10 会自动将其入队计入 \texttt{done}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch08}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 208（1/2）
+% ============================================================
+\begin{frame}[label=q208]{208\quad 实现 Trie (前缀树)（1/2：字符多叉树与终结标记）}
+\textbf{\small 题意：}实现前缀树 \texttt{Trie}，支持插入单词 \texttt{insert(word)}、完整查找 \texttt{search(word)} 和前缀匹配 \texttt{startsWith(prefix)}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{大白话理解 Trie 节点结构}
+      \footnotesize
+      \begin{itemize}
+        \item 普通的哈希集合只能查“整词是否存在”，查前缀必须扫描全部单词；Trie 把每个单词按字母拆成一条树路径，\textbf{共享公共前缀}。
+        \item 每个节点只需两个字段：
+          \begin{enumerate}
+            \item \texttt{children}：字典 \texttt{\{字符: 子节点\}}，指向下一字母；
+            \item \texttt{is\_end}：布尔值，标记“是否有完整单词停在这里”。
+          \end{enumerate}
+        \item \texttt{search} 与 \texttt{startsWith} 走完全相同的路径查找，只差最后一步是否检查 \texttt{is\_end}！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{图解：依次插入 \texttt{"apple"} 与 \texttt{"app"}}}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.78, transform shape,
+        tnode/.style={circle,draw=ink,fill=inklight,minimum size=0.56cm,font=\scriptsize\bfseries},
+        endnode/.style={circle,draw=ink,thick,fill=inkhead,minimum size=0.56cm,font=\scriptsize\bfseries}
+      ]
+        \node[tnode] (r) at (0,0) {根};
+        \node[tnode] (a) at (1.1,0) {a};
+        \node[tnode] (p1) at (2.2,0) {p};
+        \node[endnode] (p2) at (3.3,0) {p};
+        \node[tnode] (l) at (4.4,0) {l};
+        \node[endnode] (e) at (5.5,0) {e};
+        \draw[-{Stealth},ink] (r) -- (a);
+        \draw[-{Stealth},ink] (a) -- (p1);
+        \draw[-{Stealth},ink] (p1) -- (p2);
+        \draw[-{Stealth},ink] (p2) -- (l);
+        \draw[-{Stealth},ink] (l) -- (e);
+        \node[below=3pt of p2,font=\tiny,ink] {\texttt{is\_end=True}};
+        \node[below=3pt of e,font=\tiny,ink] {\texttt{is\_end=True}};
+        \node[above=4pt of p1,font=\tiny,muted] {\texttt{"ap"} 仅前缀};
+      \end{tikzpicture}
+    \end{center}
+    \scriptsize\textcolor{muted}{深色节点代表 \texttt{is\_end=True}：\texttt{search("ap")} 返回 \texttt{False}，而 \texttt{startsWith("ap")} 返回 \texttt{True}。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch08}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 208（2/2）
+% ============================================================
+\begin{frame}[fragile]{208\quad 实现 Trie (前缀树)（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{5.8}{6.6}\selectfont\color{black}]
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_end = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+    def insert(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            node = node.children.setdefault(
+                ch, TrieNode()
+            )
+        node.is_end = True
+    def _find(self, s: str):
+        node = self.root
+        for ch in s:
+            if ch not in node.children:
+                return None
+            node = node.children[ch]
+        return node
+    def search(self, word: str) -> bool:
+        node = self._find(word)
+        return node is not None and node.is_end
+    def startsWith(self, prefix: str) -> bool:
+        return self._find(prefix) is not None
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L1--L4}：节点类保存后继字符字典与单词结束标志。
+        \item \textbf{L9--L15}：\texttt{insert} 沿字符逐层下走，缺节点由 \texttt{setdefault} 新建，末尾置 \texttt{is\_end = True}。
+        \item \textbf{L16--L22}：抽取私有方法 \texttt{\_find}，沿字符一路匹配，断路返回 \texttt{None}。
+        \item \textbf{L23--L27}：\texttt{search} 要求路径存在且为完整词；\texttt{startsWith} 只需路径存在。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与高频易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(L)$}（$L$ 为单词/前缀长度）；\textbf{空间 $O(\Sigma \cdot N)$}（最坏所有字符节点总数）。
+        \item \textbf{切勿漏写 \texttt{node is not None}}：直接写 \texttt{node.is\_end} 在查无此词时会抛出空指针异常。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch08}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

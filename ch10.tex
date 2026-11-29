@@ -1,0 +1,734 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 10 章 · 二分查找}
+
+% ============================================================
+% 第 10 章 第 1 页：本章全景与识别信号
+% ============================================================
+\begin{frame}[label=ch10]{第 10 章\quad 二分查找：每一步排除一半，把 $O(n)$ 砍成 $O(\log n)$}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{大白话理解（把它当成“猜数字游戏”）}
+      \footnotesize
+      在有序书架里找一本书，不会从第 1 本翻到最后一本，而是先翻正中间，根据偏大还是偏小\textbf{直接扔掉一半书}。\par\smallskip
+      \textbf{二分的本质}不限于“完全有序数组”，而是\textbf{二段性}：
+      \begin{itemize}
+        \item 只要能用 \texttt{mid} 判断出“答案一定不在左半边（或右半边）”，就能安全砍半；
+        \item 旋转数组、二维矩阵、两个数组切分点都具备这种可砍半的二段性。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号}
+      \footnotesize
+      \begin{itemize}
+        \item 题目明确要求时间复杂度 \textbf{$O(\log n)$} 或 $O(\log(m+n))$；
+        \item 输入是有序数组、旋转有序数组、按行递增矩阵；
+        \item 找“第一个 $\ge x$ 的位置”或左右边界。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \begin{exampleblock}{本章 6 道例题（由浅入深）}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.28}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{二段性与核心考点} \\
+        \midrule
+        \hyperlink{q35}{\textbf{35. 搜索插入位置}} & 标准 \texttt{lower\_bound}：找首个 $\ge \text{target}$ 下标 \\
+        \hyperlink{q74}{\textbf{74. 搜索二维矩阵}} & 二维拉平一维：\texttt{mid // n, mid \% n} \\
+        \hyperlink{q34}{\textbf{34. 首尾位置}} & 两次 \texttt{lower\_bound}：\texttt{target} 与 \texttt{target+1} \\
+        \hyperlink{q33}{\textbf{33. 搜索旋转数组}} & 每次必有一半有序，先判断哪半有序再定位 \\
+        \hyperlink{q153}{\textbf{153. 旋转数组最小值}} & 与右端点 \texttt{nums[r]} 比较判断落哪段 \\
+        \hyperlink{q4}{\textbf{4. 两正序数组中位数}} & 在较短数组上二分切分点 $i$，$O(\log\min(m,n))$ \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 10 章 第 2 页：通用思维框架与代码骨架
+% ============================================================
+\begin{frame}[fragile]{二分通用框架：闭区间红蓝染色法（彻底告别死循环）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \textbf{\small\textcolor{ink}{万能闭区间骨架：\texttt{lower\_bound}（首个 $\ge$ target）}}
+\begin{lstlisting}
+def lower_bound(nums: list[int], target: int):
+    l, r = 0, len(nums) - 1
+    while l <= r:
+        mid = l + (r - l) // 2
+        if nums[mid] >= target:
+            r = mid - 1
+        else:
+            l = mid + 1
+    return l
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：维护闭区间 \texttt{[l, r]}，循环不变量：\texttt{l} 左侧全 \texttt{< target}，\texttt{r} 右侧全 \texttt{>= target}。
+        \item \textbf{L5--L8}：命中条件缩右界 \texttt{r = mid - 1}，否则缩左界 \texttt{l = mid + 1}。
+        \item \textbf{L9}：退出时 \texttt{l = r + 1}，\texttt{l} 恰好是第一个 \texttt{>= target} 的下标。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \begin{block}{四类常见边界转换（全由 \texttt{lower\_bound} 派生）}
+      \footnotesize
+      设 \texttt{lb(x)} 返回首个 $\ge x$ 的下标（整数数组）：
+      \begin{itemize}
+        \item 第一个 $\ge x$：\texttt{lb(x)}
+        \item 第一个 $> x$：\texttt{lb(x + 1)}
+        \item 最后一个 $\le x$：\texttt{lb(x + 1) - 1}
+        \item 最后一个 $< x$：\texttt{lb(x) - 1}
+      \end{itemize}
+      只需背熟 1 个模板，35、34 等题直接秒杀！
+    \end{block}
+    \begin{alertblock}{防死循环铁律}
+      \scriptsize
+      \begin{itemize}
+        \item 闭区间 \texttt{while l <= r} 时，两边必须严格收缩（\texttt{mid + 1} / \texttt{mid - 1}）；
+        \item 当写法是 \texttt{r = mid}（如 153 题）时，循环条件必须写 \texttt{while l < r}，避免 \texttt{l == r == mid} 原地踏步。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 35 搜索插入位置 (1/2)
+% ============================================================
+\begin{frame}[label=q35]{35\quad 搜索插入位置（1/2：题意与闭区间推演）}
+\textbf{\small 题意：}给定升序无重复数组 \texttt{nums} 和目标值 \texttt{target}，若存在返回其下标，否则返回它按顺序应插入的位置，要求 $O(\log n)$。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{统一题意：就是求 \texttt{lower\_bound}}
+      \footnotesize
+      \begin{itemize}
+        \item 如果 \texttt{target} 在数组中，它自己就是“第一个 $\ge \text{target}$ 的位置”；
+        \item 如果不在数组中，插入点依然是“第一个 $\ge \text{target}$ 的位置”（若所有数都比它小，插入点就是末尾 \texttt{len(nums)}）。
+        \item 两种情况完全合一，直接套闭区间 \texttt{lower\_bound} 模板返回 \texttt{l}。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [1, 3, 5, 6], target = 2}}}\par
+    \vspace{2pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cccclX@{}}
+      \toprule
+      轮 & \texttt{l} & \texttt{r} & \texttt{mid} & \texttt{nums[mid]} & 比较与更新 \\
+      \midrule
+      1 & 0 & 3 & 1 & 3 & $3 \ge 2 \Rightarrow \texttt{r = 0}$ \\
+      2 & 0 & 0 & 0 & 1 & $1 < 2 \Rightarrow \texttt{l = 1}$ \\
+      止 & 1 & 0 & -- & -- & \texttt{l > r} 退出，返回 \textcolor{ink}{\textbf{\texttt{l = 1}}} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \footnotesize\textcolor{muted}{若 \texttt{target = 7}：依次更新 \texttt{l = 2 $\rightarrow$ 3 $\rightarrow$ 4}，最终返回 \texttt{4 = len(nums)}，无需任何边界特判。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 35 搜索插入位置 (2/2)
+% ============================================================
+\begin{frame}[fragile]{35\quad 搜索插入位置（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}
+def searchInsert(nums: list[int], target: int):
+    l, r = 0, len(nums) - 1
+    while l <= r:
+        mid = l + (r - l) // 2
+        if nums[mid] >= target:
+            r = mid - 1
+        else:
+            l = mid + 1
+    return l
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(\log n)$}（每次搜索区间减半）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：初始化闭区间 \texttt{[0, n-1]}，只要区间非空就继续二分。
+        \item \textbf{L4}：取中点 \texttt{mid}（\texttt{l + (r - l) // 2} 写法在其他语言中还可防整数溢出）。
+        \item \textbf{L5--L8}：若 \texttt{nums[mid] >= target}，答案在 \texttt{mid} 或其左侧，收缩右界；否则严格在右侧，收缩左界。
+        \item \textbf{L9}：返回最终的左边界 \texttt{l}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{返回 \texttt{r} 而不是 \texttt{l}（L9）}：退出时 \texttt{r = l - 1}，\texttt{r} 指向最后一个小于 \texttt{target} 的元素。
+        \item \textbf{漏写等号（L3）}：若写 \texttt{while l < r}，单元素区间 \texttt{[l, l]} 不会被检查。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 74 搜索二维矩阵 (1/2)
+% ============================================================
+\begin{frame}[label=q74]{74\quad 搜索二维矩阵（1/2：二维拉平一维的坐标映射）}
+\textbf{\small 题意：}给定 $m \times n$ 矩阵，每行从左到右升序，且每行首元素大于上一行尾元素，判断 \texttt{target} 是否在矩阵中。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{核心直觉：它其实就是一条拉直的有序数组}
+      \footnotesize
+      \begin{itemize}
+        \item 因为“下一行开头 $>$ 上一行结尾”，把矩阵按行首尾拼接，整体严格升序，总长度 $m \times n$。
+        \item 不必真的开辟一维数组！对任意虚拟下标 \texttt{mid} $\in [0, mn-1]$，直接 $O(1)$ 换算二维坐标：
+          \[
+            \text{row} = \lfloor \texttt{mid} / n \rfloor, \qquad \text{col} = \texttt{mid} \bmod n
+          \]
+        \item 只需\textbf{一次标准二分}即可在 $O(\log(mn))$ 内定位。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{映射示意：$3 \times 4$ 矩阵（$n = 4$），查找 \texttt{target = 11}}}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.68]
+        \foreach \r/\row in {0/{1,3,5,7}, 1/{10,11,16,20}, 2/{23,30,34,60}}{
+          \foreach \v [count=\c from 0] in \row {
+            \pgfmathtruncatemacro{\idx}{\r*4+\c}
+            \draw[fill=inklight, draw=inkmid] (\c*1.2, -\r*1.05) rectangle (\c*1.2+1.1, -\r*1.05-0.95);
+            \node[font=\scriptsize] at (\c*1.2+0.55, -\r*1.05-0.38) {\v};
+            \node[font=\tiny, text=muted] at (\c*1.2+0.55, -\r*1.05-0.75) {\texttt{\idx}};
+          }
+        }
+        \draw[fill=inkhead, draw=ink, very thick] (1.2, -1.05) rectangle (2.3, -2.0);
+        \node[font=\scriptsize\bfseries, text=ink] at (1.75, -1.43) {11};
+        \node[font=\tiny\bfseries, text=ink] at (1.75, -1.80) {\texttt{5}};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{虚拟下标 \texttt{mid = 5} $\Rightarrow$ \texttt{5 // 4 = 1}（第 1 行），\texttt{5 \% 4 = 1}（第 1 列），命中 \texttt{matrix[1][1] = 11}。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 74 搜索二维矩阵 (2/2)
+% ============================================================
+\begin{frame}[fragile]{74\quad 搜索二维矩阵（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}
+def searchMatrix(matrix, target: int) -> bool:
+    m, n = len(matrix), len(matrix[0])
+    l, r = 0, m * n - 1
+    while l <= r:
+        mid = l + (r - l) // 2
+        val = matrix[mid // n][mid % n]
+        if val == target:
+            return True
+        if val < target:
+            l = mid + 1
+        else:
+            r = mid - 1
+    return False
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(\log(mn))$}；\textbf{空间 $O(1)$}（原地映射，不额外创建一维数组）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：取行列数 \texttt{m, n}，把整个矩阵视为长度 \texttt{m * n} 的一维有序表。
+        \item \textbf{L5--L6}：计算中点并映射回二维位置 \texttt{(mid // n, mid \% n)} 取值。
+        \item \textbf{L7--L12}：标准精确二分，命中返回 \texttt{True}，偏小右移 \texttt{l}，偏大左移 \texttt{r}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{除以行数 \texttt{m} 而不是列数 \texttt{n}（L6）}：每行有 \texttt{n} 个元素，行号和列号都必须对\textbf{列数 \texttt{n}} 做整除和取模！
+        \item \textbf{与 240 题混淆}：240 题只保证行列递增（不保证行首 $>$ 上行尾），不能拉平二分，需用 Z 字形查找。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 34 首尾位置 (1/2)
+% ============================================================
+\begin{frame}[label=q34]{34\quad 查找元素的第一个和最后一个位置（1/2：两次二分）}
+\textbf{\small 题意：}给定非递减数组 \texttt{nums} 和 \texttt{target}，找出 \texttt{target} 在数组中的\textbf{开始位置和结束位置}（不存在返回 \texttt{[-1, -1]}），要求 $O(\log n)$。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{暴力痛点与两次 \texttt{lower\_bound} 巧解}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{陷阱}：先二分找到一个 \texttt{target} 再向左右线性扩展，如果数组全是 \texttt{target} 会退化成 $O(n)$。
+        \item \textbf{正解}：只写一个 \texttt{lower\_bound(x)}（首个 $\ge x$ 的位置）：
+          \begin{enumerate}
+            \item 左边界 \texttt{lo = lower\_bound(target)}；
+            \item 若 \texttt{lo == n} 或 \texttt{nums[lo] != target}，说明 \texttt{target} 不存在，直接返回 \texttt{[-1, -1]}；
+            \item 右边界 \texttt{hi = lower\_bound(target + 1) - 1}（首个 $\ge \text{target}+1$ 的前一位）。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{图解：\texttt{nums = [5, 7, 7, 8, 8, 10], target = 8}}}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.72]
+        \foreach \v [count=\i from 0] in {5, 7, 7, 8, 8, 10}{
+          \draw[fill=inklight, draw=inkmid] (\i*1.05, 0) rectangle (\i*1.05+0.95, 0.9);
+          \node[font=\small] at (\i*1.05+0.475, 0.45) {\v};
+          \node[font=\tiny, text=muted] at (\i*1.05+0.475, -0.28) {\texttt{\i}};
+        }
+        \draw[fill=inkhead, draw=ink, thick] (3*1.05, 0) rectangle (3*1.05+0.95, 0.9);
+        \node[font=\small\bfseries, text=ink] at (3*1.05+0.475, 0.45) {8};
+        \draw[fill=inkhead, draw=ink, thick] (4*1.05, 0) rectangle (4*1.05+0.95, 0.9);
+        \node[font=\small\bfseries, text=ink] at (4*1.05+0.475, 0.45) {8};
+        \draw[{Stealth}-, ink, thick] (3*1.05+0.475, 1.0) -- (3*1.05+0.475, 1.85) node[above, font=\scriptsize] {\texttt{lb(8) = 3}};
+        \draw[{Stealth}-, inkmid, thick] (5*1.05+0.475, 1.0) -- (5*1.05+0.475, 1.85) node[above, font=\scriptsize] {\texttt{lb(9) = 5}};
+        \draw[{Stealth}-, ink, thick] (4*1.05+0.475, -0.45) -- (4*1.05+0.475, -1.2) node[below, font=\scriptsize] {\texttt{hi = 5 - 1 = 4}};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{复用同一个 \texttt{lower\_bound} 函数，避免手写两套容易写反的左右边界二分。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 34 首尾位置 (2/2)
+% ============================================================
+\begin{frame}[fragile]{34\quad 查找元素的第一个和最后一个位置（2/2：完整代码）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{8.0}\selectfont\color{black}]
+def searchRange(nums: list[int], target: int):
+    def lower_bound(x: int) -> int:
+        l, r = 0, len(nums) - 1
+        while l <= r:
+            mid = l + (r - l) // 2
+            if nums[mid] >= x:
+                r = mid - 1
+            else:
+                l = mid + 1
+        return l
+
+    lo = lower_bound(target)
+    if lo == len(nums) or nums[lo] != target:
+        return [-1, -1]
+    hi = lower_bound(target + 1) - 1
+    return [lo, hi]
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(\log n)$}（严格两次二分）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L10}：通用 \texttt{lower\_bound(x)}，返回首个 $\ge x$ 的下标。
+        \item \textbf{L12--L14}：求左边界 \texttt{lo}；若越界或对应值不等于 \texttt{target}，说明目标不存在。
+        \item \textbf{L15--L16}：求首个 $\ge \text{target}+1$ 的下标再减 1，即为最后一个 \texttt{target} 的下标。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{先判断 \texttt{nums[lo] != target} 再判越界（L13）}：空数组或 \texttt{target} 大于所有数时 \texttt{lo == len(nums)}，会触发 \texttt{IndexError}，必须先判 \texttt{lo == len(nums)}。
+        \item \textbf{找 \texttt{lo} 成功后无需再判 \texttt{hi} 越界}：既然存在至少一个 \texttt{target}，\texttt{hi} 必然合法且 $\ge \texttt{lo}$。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 33 搜索旋转排序数组 (1/2)
+% ============================================================
+\begin{frame}[label=q33]{33\quad 搜索旋转排序数组（1/2：一半必有序的二段性）}
+\textbf{\small 题意：}升序无重复数组在某个未知下标处旋转（如 \texttt{[4,5,6,7,0,1,2]}），在 $O(\log n)$ 内查找 \texttt{target} 的下标，不存在返回 \texttt{-1}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{核心性质：从 \texttt{mid} 切一刀，左右至少有一半完全有序}
+      \footnotesize
+      \begin{itemize}
+        \item 若 \texttt{nums[l] <= nums[mid]}，说明\textbf{左半段 \texttt{[l, mid]} 有序}：
+          \begin{itemize}
+            \item 若 \texttt{nums[l] <= target < nums[mid]}，目标必在左半，缩右界 \texttt{r = mid - 1}；
+            \item 否则目标只能去右半，缩左界 \texttt{l = mid + 1}。
+          \end{itemize}
+        \item 反之（\texttt{nums[l] > nums[mid]}），\textbf{右半段 \texttt{[mid, r]} 有序}：
+          \begin{itemize}
+            \item 若 \texttt{nums[mid] < target <= nums[r]}，去右半；否则去左半。
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [4, 5, 6, 7, 0, 1, 2], target = 0}}}\par
+    \vspace{2pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}ccclX@{}}
+      \toprule
+      \texttt{[l,r]} & \texttt{mid} & \texttt{val} & 哪半有序 & 决策 \\
+      \midrule
+      \texttt{[0,6]} & 3 & 7 & 左 \texttt{[4..7]} 有序 & 0 不在 \texttt{[4,7)} $\Rightarrow$ \texttt{l=4} \\
+      \texttt{[4,6]} & 5 & 1 & 左 \texttt{[0..1]} 有序 & 0 在 \texttt{[0,1)} $\Rightarrow$ \texttt{r=4} \\
+      \texttt{[4,4]} & 4 & 0 & 命中 \texttt{target} & \textcolor{ink}{\textbf{返回 \texttt{4}}} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \footnotesize\textcolor{muted}{记住一句口诀：\textbf{只在“有序的那一半”用区间不等式判断}，不在里面就果断去另一半！}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 33 搜索旋转排序数组 (2/2)
+% ============================================================
+\begin{frame}[fragile]{33\quad 搜索旋转排序数组（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{8.0}\selectfont\color{black}]
+def search(nums: list[int], target: int) -> int:
+    l, r = 0, len(nums) - 1
+    while l <= r:
+        mid = l + (r - l) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[l] <= nums[mid]:
+            if nums[l] <= target < nums[mid]:
+                r = mid - 1
+            else:
+                l = mid + 1
+        else:
+            if nums[mid] < target <= nums[r]:
+                l = mid + 1
+            else:
+                r = mid - 1
+    return -1
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(\log n)$}；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L5--L6}：先判断中点是否命中目标，命中立刻返回。
+        \item \textbf{L7--L11}：左半段有序时，若 \texttt{target} 落在 \texttt{[nums[l], nums[mid])} 内就往左搜，否则往右搜。
+        \item \textbf{L12--L16}：右半段有序时，若 \texttt{target} 落在 \texttt{(nums[mid], nums[r]]} 内就往右搜，否则往左搜。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{L7 漏写等号 \texttt{<=}}：当区间只剩 2 个数时 \texttt{mid == l}，若写 \texttt{<} 会误判右半有序，导致搜错方向！
+        \item \textbf{L8、L13 端点包含关系}：\texttt{nums[l]} 和 \texttt{nums[r]} 没查过，必须带等号 \texttt{<=}；\texttt{nums[mid]} 已在 L5 查过，用严格不等。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 153 寻找旋转排序数组中的最小值 (1/2)
+% ============================================================
+\begin{frame}[label=q153]{153\quad 寻找旋转排序数组中的最小值（1/2：与右端点比较）}
+\textbf{\small 题意：}升序无重复数组经若干次旋转后，在 $O(\log n)$ 时间内找出数组中的\textbf{最小元素}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{为什么拿 \texttt{nums[mid]} 和 \texttt{nums[r]} 比，而不是和 \texttt{nums[l]} 比？}
+      \footnotesize
+      \begin{itemize}
+        \item 旋转后的数组由两段升序拼成，且\textbf{左段所有数 $>$ 右段所有数}，最小值正是右段的第一个数。
+        \item \textbf{拿 \texttt{nums[mid]} 与 \texttt{nums[r]} 比}：
+          \begin{itemize}
+            \item 若 \texttt{nums[mid] > nums[r]}：\texttt{mid} 一定在较高的左段，最小值严格在右边 $\Rightarrow$ \texttt{l = mid + 1}；
+            \item 若 \texttt{nums[mid] <= nums[r]}：\texttt{mid} 在右段（或整个区间未旋转），最小值在 \texttt{mid} 或左边 $\Rightarrow$ \texttt{r = mid}。
+          \end{itemize}
+        \item 即使数组完全没旋转（单段递增），与 \texttt{nums[r]} 比也会一路向左收缩到 \texttt{0}，逻辑完全统一！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{几何示意：\texttt{nums = [4, 5, 6, 7, 0, 1, 2]}}}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.68]
+        \draw[->, muted] (-0.3,0) -- (7.2,0) node[right, font=\tiny] {下标};
+        \draw[->, muted] (0,-0.2) -- (0,3.6) node[above, font=\tiny] {值};
+        \draw[inkmid, very thick] (0.5,1.8) -- (3.2,3.1);
+        \draw[ink, very thick] (4.0,0.4) -- (6.5,1.3);
+        \foreach \x/\y/\v in {0.5/1.8/4, 1.4/2.23/5, 2.3/2.66/6, 3.2/3.1/7, 4.0/0.4/0, 5.25/0.85/1, 6.5/1.3/2}{
+          \fill[ink] (\x,\y) circle (2.2pt);
+          \node[font=\tiny, above] at (\x,\y+0.05) {\v};
+        }
+        \draw[dashed, muted] (0,1.3) -- (6.5,1.3) node[right, font=\tiny] {\texttt{nums[r]}};
+        \draw[{Stealth}-, ink, thick] (4.0,0.3) -- (4.0,-0.5) node[below, font=\scriptsize\bfseries] {最小值};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{高于虚线 \texttt{nums[r]} 的点全在左段（排除含自身）；低于等于虚线的点在右段（保留 \texttt{mid}）。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 153 寻找旋转排序数组中的最小值 (2/2)
+% ============================================================
+\begin{frame}[fragile]{153\quad 寻找旋转排序数组中的最小值（2/2：完整代码）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}
+def findMin(nums: list[int]) -> int:
+    l, r = 0, len(nums) - 1
+    while l < r:
+        mid = l + (r - l) // 2
+        if nums[mid] > nums[r]:
+            l = mid + 1
+        else:
+            r = mid
+    return nums[l]
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(\log n)$}；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3}：循环条件用 \texttt{l < r}，当区间缩成唯一元素 \texttt{l == r} 时即为最小值。
+        \item \textbf{L5--L6}：\texttt{mid} 严格大于右端点，说明 \texttt{mid} 落在左半高段，最小值必在 \texttt{[mid+1, r]}。
+        \item \textbf{L7--L8}：\texttt{mid} 小于等于右端点，\texttt{mid} 本身可能是最小值，所以右界只能缩到 \texttt{mid}。
+        \item \textbf{L9}：退出时 \texttt{l == r}，返回 \texttt{nums[l]}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{把 L8 写成 \texttt{r = mid - 1}}：如果 \texttt{mid} 恰好就是最小值，减 1 会把它漏掉！
+        \item \textbf{把 L3 写成 \texttt{while l <= r}}：配 L8 的 \texttt{r = mid} 会在 \texttt{l == r} 时无限死循环。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 4 寻找两个正序数组的中位数 (1/2)
+% ============================================================
+\begin{frame}[label=q4]{4\quad 寻找两个正序数组的中位数（1/2：切分点二分直觉）}
+\textbf{\small 题意：}给定长度分别为 $m, n$ 的两个正序数组 \texttt{a, b}，找出合并后的\textbf{中位数}，要求时间复杂度 $O(\log(m + n))$。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{核心转化：找一条把两数组分成左右两半的“切分线”}
+      \footnotesize
+      \begin{itemize}
+        \item 合并后左半部分总个数固定为 $\texttt{half} = \lfloor(m + n + 1)/2\rfloor$。
+        \item 在较短数组 \texttt{a} 中取前 \texttt{i} 个放左边，那么 \texttt{b} 中自动取前 \texttt{j = half - i} 个放左边。
+        \item \textbf{合法切分的充要条件}（左边最大 $\le$ 右边最小）：
+          \[
+            \texttt{a[i-1] <= b[j]} \quad \text{且} \quad \texttt{b[j-1] <= a[i]}
+          \]
+        \item 若 \texttt{a[i-1] > b[j]}，说明 \texttt{i} 切太大了，左移 \texttt{r = i - 1}；否则右移 \texttt{l = i + 1}。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{切分示意：\texttt{a=[1,3,8]}, \texttt{b=[2,4,5,9]}（\texttt{half=4}）}}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.72]
+        \node[font=\scriptsize\bfseries, text=ink] at (-0.6, 1.35) {\texttt{a}:};
+        \foreach \v [count=\k from 0] in {1, 3, 8}{
+          \draw[fill=inklight, draw=inkmid] (\k*1.1, 1.0) rectangle (\k*1.1+1.0, 1.7);
+          \node[font=\scriptsize] at (\k*1.1+0.5, 1.35) {\v};
+        }
+        \node[font=\scriptsize\bfseries, text=ink] at (-0.6, 0.05) {\texttt{b}:};
+        \foreach \v [count=\k from 0] in {2, 4, 5, 9}{
+          \draw[fill=inklight, draw=inkmid] (\k*1.1, -0.3) rectangle (\k*1.1+1.0, 0.4);
+          \node[font=\scriptsize] at (\k*1.1+0.5, 0.05) {\v};
+        }
+        \draw[ink, very thick, dashed] (2.15, 2.05) -- (2.15, -0.65);
+        \node[font=\tiny, text=ink] at (1.05, 2.15) {左半 (\texttt{i=2, j=2})};
+        \node[font=\tiny, text=muted] at (3.35, 2.15) {右半};
+        \node[font=\tiny, text=ink] at (1.6, 0.7) {\texttt{a\_l=3}};
+        \node[font=\tiny, text=muted] at (2.7, 0.7) {\texttt{a\_r=8}};
+        \node[font=\tiny, text=ink] at (1.6, -0.6) {\texttt{b\_l=4}};
+        \node[font=\tiny, text=muted] at (2.7, -0.6) {\texttt{b\_r=5}};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{验证 $3 \le 5$ 且 $4 \le 8$ 成立！总长 7 为奇数，中位数 = $\max(3, 4) = \textbf{4}$；若为偶数则取 $(\max(a_l,b_l)+\min(a_r,b_r))/2$。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 4 寻找两个正序数组的中位数 (2/2)
+% ============================================================
+\begin{frame}[fragile]{4\quad 寻找两个正序数组的中位数（2/2：完整代码）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{5.9}{6.9}\selectfont\color{black},aboveskip=2pt,belowskip=2pt]
+def findMedianSortedArrays(a, b) -> float:
+    if len(a) > len(b):
+        a, b = b, a
+    m, n = len(a), len(b)
+    half, inf = (m + n + 1) // 2, float("inf")
+    l, r = 0, m
+    while l <= r:
+        i = l + (r - l) // 2
+        j = half - i
+        a_l = a[i - 1] if i > 0 else -inf
+        a_r = a[i] if i < m else inf
+        b_l = b[j - 1] if j > 0 else -inf
+        b_r = b[j] if j < n else inf
+        if a_l <= b_r and b_l <= a_r:
+            mx = max(a_l, b_l)
+            if (m + n) % 2 == 1:
+                return float(mx)
+            return (mx + min(a_r, b_r)) / 2
+        if a_l > b_r:
+            r = i - 1
+        else:
+            l = i + 1
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(\log\min(m, n))$}；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：保证 \texttt{a} 是较短数组，既缩小二分范围，又保证 \texttt{j = half - i} 永不越界。
+        \item \textbf{L5--L9}：左半总数为 \texttt{half}；二分 \texttt{a} 的切分点 \texttt{i} $\in [0, m]$，反推 \texttt{b} 的切分点 \texttt{j}。
+        \item \textbf{L10--L13}：切在数组两端时用 \texttt{-inf} / \texttt{+inf} 哨兵补位，统一不等式判断。
+        \item \textbf{L14--L18}：满足交叉不等式即找到中位数切分线，按总长度奇偶返回结果。
+        \item \textbf{L19--L22}：若 \texttt{a\_l > b\_r} 说明 \texttt{i} 偏大，左移；否则 \texttt{i} 偏小，右移。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{未先交换使 \texttt{m <= n}（L2）}：可能导致 \texttt{j < 0} 或 \texttt{j > n} 越界。
+        \item \textbf{\texttt{r} 初始值写成 \texttt{m - 1}（L6）}：\texttt{i} 是切缝位置，合法范围是 \texttt{0..m} 共 \texttt{m+1} 个缝。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch10}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

@@ -1,0 +1,642 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 2 章\quad 双指针}
+
+% ============================================================
+% 第 1 页：本章全景与识别信号
+% ============================================================
+\begin{frame}[label=ch02]{双指针：用单调移动消除暴力枚举的冗余状态}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.52\textwidth}
+    \begin{block}{大白话理解}
+      暴力枚举常需要两层循环 $O(n^2)$，但很多时候\textbf{两个指针各自单调推进}就能一次扫完：\par\smallskip
+      \begin{itemize}
+        \item \textbf{同向快慢指针}（\texttt{l, r} 同向）：右指针探路，左指针维护“已整理好”的边界，适合\textbf{原地过滤、去重、分区}；
+        \item \textbf{相向左右指针}（\texttt{l $\to$, $\leftarrow$ r}）：从两端往中间夹逼，每次按贪心或有序性\textbf{淘汰必非最优的一端}，把 $O(n^2)$ 压到 $O(n)$。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号（看到这些词先想它）}
+      \footnotesize
+      \begin{itemize}
+        \item 要求\textbf{原地修改数组}、空间 $O(1)$（移动零、颜色分类）；
+        \item \textbf{有序数组}（或可先排序）求两数/三数之和；
+        \item 问题由\textbf{左右两端共同决定}（盛水容器、接雨水）。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{exampleblock}{本章 5 道例题（同向 $\to$ 相向 $\to$ 三指针）}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.28}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{指针形态与核心考点} \\
+        \midrule
+        \hyperlink{q283}{\textbf{283. 移动零}} & 同向快慢：非零前移保序 \\
+        \hyperlink{q11}{\textbf{11. 盛最多水的容器}} & 相向贪心：永远淘汰短板 \\
+        \hyperlink{q15}{\textbf{15. 三数之和}} & 排序 + 固定一数 + 相向去重 \\
+        \hyperlink{q42}{\textbf{42. 接雨水}} & 相向维护前后缀最值，$O(1)$ 空间 \\
+        \hyperlink{q75}{\textbf{75. 颜色分类}} & 三指针荷兰国旗：一趟原地分区 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+    \smallskip
+    \begin{center}
+      \begin{tikzpicture}[scale=0.76]
+        \foreach \i in {0,...,5}{
+          \draw[fill=codebg,draw=codeframe] (\i*0.78,0) rectangle ++(0.70,0.52);
+        }
+        \draw[-{Stealth},thick,ink] (0.35,-0.45) -- (0.35,-0.06);
+        \node[ink,font=\scriptsize\bfseries] at (0.35,-0.66) {$l \to$};
+        \draw[-{Stealth},thick,inkmid] (4.25,-0.45) -- (4.25,-0.06);
+        \node[inkmid,font=\scriptsize\bfseries] at (4.25,-0.66) {$\leftarrow r$};
+        \node[muted,font=\tiny] at (2.30,0.72) {相向夹逼：每步至少推进一个指针，最多 $n$ 步};
+      \end{tikzpicture}
+    \end{center}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 2 页：通用思维框架与代码骨架
+% ============================================================
+\begin{frame}[fragile]{双指针通用框架：守住“循环不变量”与“淘汰理由”}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{写双指针前的 3 步思考}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{选定指针形态}：
+          \begin{itemize}
+            \item 原地重排/分区 $\to$ 同向快慢或三指针；
+            \item 求配对/面积/水量 $\to$ 相向左右指针。
+          \end{itemize}
+        \item \textbf{写清区间不变量}：明确每个指针\textbf{左侧、右侧、中间}分别代表什么状态（如 $[0, l)$ 全为非零元素）。
+        \item \textbf{确认移动依据}：每次移动哪一个指针，为什么被跳过的状态\textbf{不可能更优}？
+          \begin{itemize}
+            \item 有序求和：和小则 \texttt{l += 1}，和大则 \texttt{r -= 1}；
+            \item 瓶颈问题：谁是短板就先结算/淘汰谁。
+          \end{itemize}
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{相向双指针通用骨架}}
+\begin{lstlisting}
+l, r = 0, len(nums) - 1
+
+while l < r:
+    update_answer(l, r)
+    if should_move_left(l, r):
+        l += 1
+    else:
+        r -= 1
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L1}：初始化左右指针分别指向首尾两端。
+        \item \textbf{L3}：两指针相遇前持续夹逼（三指针分区若含单元素则用 \texttt{<=}）。
+        \item \textbf{L4--L8}：先用当前状态更新答案，再依据单调性淘汰一侧边界。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 1：LeetCode 283（第 1 页：题意与推演）
+% ============================================================
+\begin{frame}[label=q283]{283\quad 移动零（1/2：思路与逐步推演）}
+\textbf{\small 题意：}将数组 \texttt{nums} 中所有 \texttt{0} 移动到末尾，同时\textbf{保持非零元素的相对顺序}，必须\textbf{原地}操作。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{暴力痛点 $\to$ 快慢双指针}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力}：每次遇到 \texttt{0} 就把后面元素整体左移，时间 $O(n^2)$；或开新数组违反原地要求。
+        \item \textbf{同向双指针不变量}：
+          \begin{itemize}
+            \item 区间 $[0, l)$：\textbf{已排好的非零元素}；
+            \item 区间 $[l, r)$：\textbf{全是 0}；
+            \item 右指针 $r$ 负责向右扫描未处理区间。
+          \end{itemize}
+        \item 每当 $r$ 发现非零数，就和 $l$ 交换并令 \texttt{l += 1}，既保序又自动把 0 推向右侧。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.52\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [0, 1, 0, 3, 12]}}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      $r$ & \texttt{nums[r]} & 动作 & 新 $l$ & 交换后数组 \\
+      \midrule
+      0 & 0 & 跳过 & 0 & \texttt{[0, 1, 0, 3, 12]} \\
+      1 & 1 & \textcolor{ink}{\textbf{swap(0,1)}} & 1 & \texttt{[\textbf{1}, 0, 0, 3, 12]} \\
+      2 & 0 & 跳过 & 1 & \texttt{[1, 0, 0, 3, 12]} \\
+      3 & 3 & \textcolor{ink}{\textbf{swap(1,3)}} & 2 & \texttt{[\textbf{1, 3}, 0, 0, 12]} \\
+      4 & 12 & \textcolor{ink}{\textbf{swap(2,4)}} & 3 & \texttt{[\textbf{1, 3, 12}, 0, 0]} \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 1：LeetCode 283（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{283\quad 移动零（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def moveZeroes(nums: list[int]) -> None:
+    l = 0
+
+    for r in range(len(nums)):
+        if nums[r] != 0:
+            nums[l], nums[r] = nums[r], nums[l]
+            l += 1
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（单次扫描，每个非零元素最多交换一次）；\textbf{空间 $O(1)$}（原地交换）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：\texttt{l} 指向下一个非零元素应该落位的位置。
+        \item \textbf{L4--L5}：快指针 \texttt{r} 从左到右扫描，寻找所有非零元素。
+        \item \textbf{L6--L7}：将非零元素换到 \texttt{l} 处，并推进左边界 \texttt{l}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{用相向交换破坏顺序}：若从两端向中间换，非零元素的相对顺序会被打乱。
+        \item \textbf{交换条件写错}：只需在 \texttt{nums[r] != 0} 时交换；即使 \texttt{l == r} 自交换也安全无害。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2：LeetCode 11（第 1 页：题意与推演）
+% ============================================================
+\begin{frame}[label=q11]{11\quad 盛最多水的容器（1/2：思路与贪心证明）}
+\textbf{\small 题意：}给定非负数组 \texttt{height}，选两条垂线 $l, r$ 与 x 轴围成容器，求最大容积 $\min(h[l], h[r]) \times (r - l)$。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{为什么“永远淘汰较短板”不会漏掉最优解？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力}：枚举所有 $(l, r)$ 对，时间 $O(n^2)$。
+        \item \textbf{木桶效应}：容积 = 宽度 $(r-l)$ $\times$ \textbf{较短板高度}。
+        \item 假设当前 $h[l] < h[r]$：
+          \begin{itemize}
+            \item 若固定短板 $l$、左移长板 $r$：宽度必然变小，且新高度\textbf{不可能超过短板 $h[l]$}，容积\textbf{只减不增}；
+            \item 因此所有以当前 $l$ 为左边界的剩余组合全部无望，直接 \textcolor{ink}{\textbf{淘汰 $l$（\texttt{l += 1}）}}！
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{height = [1, 8, 6, 2, 5, 4, 8, 3, 7]}}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      $(l, r)$ & $(h_l, h_r)$ & 面积 & \texttt{best} & 淘汰哪端 \\
+      \midrule
+      $(0, 8)$ & $(1, 7)$ & $1\times 8=8$ & 8 & $h_l < h_r \Rightarrow l\to 1$ \\
+      $(1, 8)$ & $(8, 7)$ & $7\times 7=49$ & \textcolor{ink}{\textbf{49}} & $h_r \le h_l \Rightarrow r\to 7$ \\
+      $(1, 7)$ & $(8, 3)$ & $3\times 6=18$ & 49 & $h_r \le h_l \Rightarrow r\to 6$ \\
+      $(1, 6)$ & $(8, 8)$ & $8\times 5=40$ & 49 & 相等任移一端，$r\to 5$ \\
+      $\cdots$ & $\cdots$ & $\le 40$ & \textcolor{ink}{\textbf{49}} & 相遇结束，返回 49 \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2：LeetCode 11（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{11\quad 盛最多水的容器（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def maxArea(height: list[int]) -> int:
+    l, r = 0, len(height) - 1
+    best = 0
+
+    while l < r:
+        h = min(height[l], height[r])
+        best = max(best, h * (r - l))
+        if height[l] < height[r]:
+            l += 1
+        else:
+            r -= 1
+
+    return best
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（两指针合走 $n-1$ 步）；\textbf{空间 $O(1)$}（仅常数个变量）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：从最大宽度两端出发，\texttt{best} 记录历史最大面积。
+        \item \textbf{L6--L7}：由较短板决定当前水高 \texttt{h}，更新最大容积。
+        \item \textbf{L8--L11}：左侧更短则左指针右移，否则右指针左移（相等时移动任一侧均等价）。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{宽度算成 \texttt{r - l + 1}}：本题柱子无宽度，间距就是下标差 \texttt{r - l}。
+        \item \textbf{误移长板}：移动长板只会让宽度变小且高不增，必定漏解。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 3：LeetCode 15（第 1 页：题意与推演）
+% ============================================================
+\begin{frame}[label=q15]{15\quad 三数之和（1/2：排序 + 双指针 + 去重）}
+\textbf{\small 题意：}给定整数数组 \texttt{nums}，找出所有和为 \texttt{0} 且\textbf{互不重复}的三元组 \texttt{[a, b, c]}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{如何从 $O(n^3)$ 降到 $O(n^2)$ 且不重不漏？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{先排序}：有序后才能做两件事——\textbf{相向双指针夹逼}与\textbf{相邻跳过重复值}。
+        \item \textbf{外层固定最小数 $x = \text{nums}[i]$}：
+          \begin{itemize}
+            \item 剪枝：若 $x > 0$，后面全正，和不可能为 0，直接 \texttt{break}；
+            \item 外层去重：若 $x == \text{nums}[i-1]$，说明以 $x$ 开头的组合全找过了，\texttt{continue}。
+          \end{itemize}
+        \item \textbf{内层相向双指针}：在 $[i+1, n-1]$ 找和为 $-x$ 的 $(y, z)$，命中后跳过所有重复的 $y$ 和 $z$。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：排序后 \texttt{nums = [-4, -1, -1, 0, 1, 2]}}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cccX@{}}
+      \toprule
+      $i$ & $x$ & $(l, r)$ 过程 & 结果与去重 \\
+      \midrule
+      0 & -4 & 最大和 $-4+1+2=-1<0$ & 无解 \\
+      1 & -1 & $(2,5)$: $-1+(-1)+2=0$ & \textcolor{ink}{\textbf{收 \texttt{[-1,-1,2]}}}，跳重得 $(3,4)$ \\
+      1 & -1 & $(3,4)$: $-1+0+1=0$ & \textcolor{ink}{\textbf{收 \texttt{[-1,0,1]}}}，相遇结束 \\
+      2 & -1 & 与 \texttt{nums[1]} 相同 & \textcolor{muted}{外层去重跳过} \\
+      3 & 0 & $0+1+2>0$ & 无解，循环结束 \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 3：LeetCode 15（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{15\quad 三数之和（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.9}\selectfont\color{black}]
+def threeSum(nums: list[int]):
+    nums.sort()
+    n, res = len(nums), []
+    for i in range(n - 2):
+        x = nums[i]
+        if x > 0:
+            break
+        if i > 0 and x == nums[i - 1]:
+            continue
+        l, r = i + 1, n - 1
+        while l < r:
+            s = x + nums[l] + nums[r]
+            if s < 0:
+                l += 1
+            elif s > 0:
+                r -= 1
+            else:
+                y, z = nums[l], nums[r]
+                res.append([x, y, z])
+                while l < r and nums[l] == y:
+                    l += 1
+                while l < r and nums[r] == z:
+                    r -= 1
+    return res
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：升序排序，使相同元素相邻并支持双指针。
+        \item \textbf{L6--L9}：首元素大于 0 直接剪枝；与前一个数相同则跳过以去重。
+        \item \textbf{L10--L16}：内层按三数和 \texttt{s} 与 0 的大小关系夹逼。
+        \item \textbf{L18--L23}：命中后记录 \texttt{[x,y,z]}，同时跳过与 \texttt{y}、\texttt{z} 相等的所有重复项。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(n^2)$，空间 $O(1)$}（不含排序栈与输出）。
+        \item \textbf{外层去重别写错}：必须对比 \texttt{nums[i-1]}（已用过的），不能对比 \texttt{nums[i+1]}（会漏掉 \texttt{[-1,-1,2]}）。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 4：LeetCode 42（第 1 页：题意与推演）
+% ============================================================
+\begin{frame}[label=q42]{42\quad 接雨水（1/2：按列求水 $\to$ 相向双指针）}
+\textbf{\small 题意：}给定非负数组 \texttt{height} 表示柱子高度（每根宽 1），计算下雨后总共能接多少单位的雨水。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{为什么无需前后缀数组就能 $O(1)$ 结算？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{按列公式}：第 $i$ 列能接的水 $= \min(\text{左最高}, \text{右最高}) - h[i]$。
+        \item \textbf{双指针直觉}：维护左侧已见最高 \texttt{lmax} 和右侧已见最高 \texttt{rmax}。
+        \item 当 \textcolor{ink}{\textbf{\texttt{lmax < rmax}}} 时：
+          \begin{itemize}
+            \item 对左指针 $l$ 而言，它左边的真实最高就是 \texttt{lmax}；
+            \item 它右边的真实最高 $\ge \texttt{rmax} > \texttt{lmax}$；
+            \item 所以 $l$ 处的瓶颈\textbf{百分百是 \texttt{lmax}}！立刻结算 \texttt{lmax - h[l]} 并 \texttt{l += 1}。
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{height = [2, 0, 3, 0, 1]}}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.26}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      $(l, r)$ & $(\texttt{lmax}, \texttt{rmax})$ & 结算哪端 & 蓄水 & 累计 \\
+      \midrule
+      $(0, 4)$ & $(2, 1)$ & $r=4$ ($h=1$) & $1-1=0$ & 0，$r\to 3$ \\
+      $(0, 3)$ & $(2, 1)$ & $r=3$ ($h=0$) & \textcolor{ink}{\textbf{$1-0=1$}} & 1，$r\to 2$ \\
+      $(0, 2)$ & $(2, 3)$ & $l=0$ ($h=2$) & $2-2=0$ & 1，$l\to 1$ \\
+      $(1, 2)$ & $(2, 3)$ & $l=1$ ($h=0$) & \textcolor{ink}{\textbf{$2-0=2$}} & \textcolor{ink}{\textbf{3}}，$l\to 2$ 结束 \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{ink}{\footnotesize 核心口诀：哪边历史最高矮，哪边的瓶颈就已经锁死，立刻结算并移动。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 4：LeetCode 42（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{42\quad 接雨水（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def trap(height: list[int]) -> int:
+    l, r = 0, len(height) - 1
+    lmax = rmax = 0
+    water = 0
+
+    while l < r:
+        lmax = max(lmax, height[l])
+        rmax = max(rmax, height[r])
+        if lmax < rmax:
+            water += lmax - height[l]
+            l += 1
+        else:
+            water += rmax - height[r]
+            r -= 1
+
+    return water
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每列只结算一次）；\textbf{空间 $O(1)$}（省去前后缀数组）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L4}：左右指针从两端起步，动态记录左右两侧历史最高柱子。
+        \item \textbf{L7--L8}：先用当前左右柱高更新 \texttt{lmax} 与 \texttt{rmax}，确保差值非负。
+        \item \textbf{L9--L11}：左侧天花板更矮，结算 \texttt{l} 处蓄水量并右移。
+        \item \textbf{L12--L14}：右侧天花板更矮或相等，结算 \texttt{r} 处蓄水量并左移。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{结算前忘了先更新最值}：若先减再更新 \texttt{lmax}，遇到新最高柱会减出负数。
+        \item \textbf{相遇处无需结算}：循环结束时 \texttt{l == r} 必指向全局最高柱，接水量为 0。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 5：LeetCode 75（第 1 页：题意与推演）
+% ============================================================
+\begin{frame}[label=q75]{75\quad 颜色分类（1/2：荷兰国旗三指针分区）}
+\textbf{\small 题意：}给定只包含 \texttt{0, 1, 2} 的数组 \texttt{nums}，原地按 \texttt{0, 1, 2} 顺序排序，要求\textbf{一趟扫描 + $O(1)$ 空间}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{三指针循环不变量（牢记三段边界）}
+      \footnotesize
+      \begin{itemize}
+        \item 暴力排序需 $O(n\log n)$，计数排序需两趟扫描。
+        \item 用三个指针 \texttt{l, i, r} 把数组划成 4 段：
+          \begin{itemize}
+            \item $[0, l)$：全为 \texttt{0}；
+            \item $[l, i)$：全为 \texttt{1}；
+            \item $[i, r]$：\textbf{待检查区间}；
+            \item $(r, n-1]$：全为 \texttt{2}。
+          \end{itemize}
+        \item 扫描 \texttt{nums[i]}：是 \texttt{0} 换到左边（\texttt{l,i} 同增）；是 \texttt{1} 直接 \texttt{i+=1}；是 \texttt{2} 换到右边（只 \texttt{r-=1}，\textbf{\texttt{i} 不动}）。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [2, 0, 2, 1, 1, 0]}}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cccX@{}}
+      \toprule
+      $(l, i, r)$ & \texttt{nums[i]} & 动作 & 交换后数组 \\
+      \midrule
+      $(0,0,5)$ & 2 & swap(0,5), $r\to 4$ & \texttt{[0, 0, 2, 1, 1, \textbf{2}]}（$i$ 留在 0） \\
+      $(0,0,4)$ & 0 & swap(0,0), $l,i\to 1$ & \texttt{[\textbf{0}, 0, 2, 1, 1, 2]} \\
+      $(1,1,4)$ & 0 & swap(1,1), $l,i\to 2$ & \texttt{[\textbf{0, 0}, 2, 1, 1, 2]} \\
+      $(2,2,4)$ & 2 & swap(2,4), $r\to 3$ & \texttt{[0, 0, 1, 1, \textbf{2, 2}]}（$i$ 留在 2） \\
+      $(2,2,3)$ & 1 & $i\to 3$；再遇 1，$i\to 4$ & \texttt{[\textbf{0, 0, 1, 1, 2, 2}]}（$i>r$ 停） \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 5：LeetCode 75（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{75\quad 颜色分类（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def sortColors(nums: list[int]) -> None:
+    l, i, r = 0, 0, len(nums) - 1
+
+    while i <= r:
+        if nums[i] == 0:
+            nums[l], nums[i] = nums[i], nums[l]
+            l += 1
+            i += 1
+        elif nums[i] == 2:
+            nums[i], nums[r] = nums[r], nums[i]
+            r -= 1
+        else:
+            i += 1
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每步要么 \texttt{i} 右移，要么 \texttt{r} 左移，总计 $n$ 步）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：\texttt{l} 维护 0 的右界，\texttt{r} 维护 2 的左界，\texttt{i} 为当前探测指针。
+        \item \textbf{L4}：只要待检区间 $[i, r]$ 非空就继续。
+        \item \textbf{L5--L8}：遇 0 与 \texttt{l} 交换；因换过来的一定是已查过的 1（或自身），故 \texttt{l, i} 同时右移。
+        \item \textbf{L9--L11}：遇 2 与 \texttt{r} 交换后只缩 \texttt{r}，留待下轮检查刚换来的数。
+        \item \textbf{L12--L13}：遇 1 留在中间区，\texttt{i} 直接前进。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{遇 2 交换后误加 \texttt{i}}：从右边换来的可能是 0 或 2，跳过会漏排！
+        \item \textbf{L4 误写 \texttt{i < r}}：会漏检最后一个位于 \texttt{i == r} 的元素。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch02}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

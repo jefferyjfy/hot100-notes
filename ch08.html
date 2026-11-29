@@ -1,0 +1,280 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图论搜索与前缀树 · HOT 100 算法精讲</title><style>*{box-sizing:border-box}html{scroll-padding:20px}body{margin:0;color:#263c43;font:17px/1.8 'Microsoft YaHei',sans-serif}a{color:#18604c;text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:285px;padding:24px 18px;background:#f4f7f5;border-right:1px solid #dbe3df;overflow:auto}aside a{display:block;text-decoration:none;padding:4px 8px}aside a:hover,aside a:focus{background:#dcebe4}summary{cursor:pointer;font-weight:bold}aside>details>summary{font-size:21px;margin-bottom:12px}aside details details{margin:8px 0}aside details details summary{font-size:15px}aside details details a{font-size:14px;margin-left:10px}main{max-width:1260px;margin-left:285px;padding:44px clamp(20px,5vw,85px) 15vh}h1,h2,h3,h4{line-height:1.45}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:28px;border-top:1px solid #ccdcd6;padding-top:22px}h3{font-size:22px;margin-top:32px}h4{font-size:18px;color:#26574b;margin:20px 0 6px}p{margin:8px 0}li{margin:4px 0}pre{background:#162c30;color:#edf6f4;padding:18px;overflow:auto;border-radius:8px;font:15px/1.7 Consolas,monospace}p code,li code,td code{font-size:.93em;background:#eff4f2;padding:1px 3px}.table{overflow:auto}table{border-collapse:collapse;font-size:15px;margin:12px 0}td{border:1px solid #d5e1dd;padding:6px 10px}tr:first-child{background:#edf5f1}footer{margin-top:40px}.contents{padding-left:0;list-style:none}.contents li{border-bottom:1px solid #dce4e1;padding:7px 0}.contents small{color:#60736d;margin-left:12px}@media(max-width:760px){aside{position:static;width:auto;border-bottom:1px solid #dbe3df;padding:10px 16px}main{margin:0;padding:18px 16px 12vh}pre{font-size:13px}}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><aside><details open id="menu"><summary>HOT 100 算法精讲</summary><nav><a href="index.html">全书目录</a><details ><summary>01 · 哈希表</summary><a href="ch01.html">本章提要与通用框架</a><a href="ch01.html#p1">1 · 两数之和</a><a href="ch01.html#p49">49 · 字母异位词分组</a><a href="ch01.html#p128">128 · 最长连续序列</a></details><details ><summary>02 · 双指针</summary><a href="ch02.html">本章提要与通用框架</a><a href="ch02.html#p283">283 · 移动零</a><a href="ch02.html#p11">11 · 盛最多水的容器</a><a href="ch02.html#p15">15 · 三数之和</a><a href="ch02.html#p42">42 · 接雨水</a><a href="ch02.html#p75">75 · 颜色分类</a></details><details ><summary>03 · 滑动窗口与单调队列</summary><a href="ch03.html">本章提要与通用框架</a><a href="ch03.html#p3">3 · 无重复字符的最长子串</a><a href="ch03.html#p438">438 · 找到字符串中所有字母异位词</a><a href="ch03.html#p76">76 · 最小覆盖子串</a><a href="ch03.html#p239">239 · 滑动窗口最大值</a></details><details ><summary>04 · 前缀和与数组技巧</summary><a href="ch04.html">本章提要与通用框架</a><a href="ch04.html#p560">560 · 和为 K 的子数组</a><a href="ch04.html#p437">437 · 路径总和 III</a><a href="ch04.html#p56">56 · 合并区间</a><a href="ch04.html#p189">189 · 轮转数组</a><a href="ch04.html#p238">238 · 除了自身以外数组的乘积</a><a href="ch04.html#p41">41 · 缺失的第一个正数</a></details><details ><summary>05 · 矩阵与网格技巧</summary><a href="ch05.html">本章提要与通用框架</a><a href="ch05.html#p73">73 · 矩阵置零</a><a href="ch05.html#p54">54 · 螺旋矩阵</a><a href="ch05.html#p48">48 · 旋转图像</a><a href="ch05.html#p240">240 · 搜索二维矩阵 II</a></details><details ><summary>06 · 链表高频套路</summary><a href="ch06.html">本章提要与通用框架</a><a href="ch06.html#p160">160 · 相交链表</a><a href="ch06.html#p206">206 · 反转链表</a><a href="ch06.html#p234">234 · 回文链表</a><a href="ch06.html#p141">141 · 环形链表</a><a href="ch06.html#p142">142 · 环形链表 II</a><a href="ch06.html#p21">21 · 合并两个有序链表</a><a href="ch06.html#p2">2 · 两数相加</a><a href="ch06.html#p19">19 · 删除链表的倒数第 N 个结点</a><a href="ch06.html#p24">24 · 两两交换链表中的节点</a><a href="ch06.html#p25">25 · K 个一组翻转链表</a><a href="ch06.html#p138">138 · 随机链表的复制</a><a href="ch06.html#p148">148 · 排序链表</a><a href="ch06.html#p23">23 · 合并 K 个升序链表</a><a href="ch06.html#p146">146 · LRU 缓存</a></details><details ><summary>07 · 二叉树核心遍历与构造</summary><a href="ch07.html">本章提要与通用框架</a><a href="ch07.html#p94">94 · 二叉树的中序遍历</a><a href="ch07.html#p104">104 · 二叉树的最大深度</a><a href="ch07.html#p226">226 · 翻转二叉树</a><a href="ch07.html#p101">101 · 对称二叉树</a><a href="ch07.html#p543">543 · 二叉树的直径</a><a href="ch07.html#p102">102 · 二叉树的层序遍历</a><a href="ch07.html#p108">108 · 将有序数组转换为二叉搜索树</a><a href="ch07.html#p98">98 · 验证二叉搜索树</a><a href="ch07.html#p230">230 · 二叉搜索树中第 K 小的元素</a><a href="ch07.html#p199">199 · 二叉树的右视图</a><a href="ch07.html#p114">114 · 二叉树展开为链表</a><a href="ch07.html#p105">105 · 从前序与中序遍历序列构造二叉树</a><a href="ch07.html#p236">236 · 二叉树的最近公共祖先</a><a href="ch07.html#p124">124 · 二叉树中的最大路径和</a></details><details open><summary>08 · 图论搜索与前缀树</summary><a href="ch08.html">本章提要与通用框架</a><a href="ch08.html#p200">200 · 岛屿数量</a><a href="ch08.html#p994">994 · 腐烂的橘子</a><a href="ch08.html#p207">207 · 课程表</a><a href="ch08.html#p208">208 · 实现 Trie (前缀树)</a></details><details ><summary>09 · 回溯与剪枝</summary><a href="ch09.html">本章提要与通用框架</a><a href="ch09.html#p46">46 · 全排列</a><a href="ch09.html#p78">78 · 子集</a><a href="ch09.html#p17">17 · 电话号码的字母组合</a><a href="ch09.html#p39">39 · 组合总和</a><a href="ch09.html#p22">22 · 括号生成</a><a href="ch09.html#p79">79 · 单词搜索</a><a href="ch09.html#p131">131 · 分割回文串</a><a href="ch09.html#p51">51 · N 皇后</a></details><details ><summary>10 · 二分查找</summary><a href="ch10.html">本章提要与通用框架</a><a href="ch10.html#p35">35 · 搜索插入位置</a><a href="ch10.html#p74">74 · 搜索二维矩阵</a><a href="ch10.html#p34">34 · 查找元素的第一个和最后一个位置</a><a href="ch10.html#p33">33 · 搜索旋转排序数组</a><a href="ch10.html#p153">153 · 寻找旋转排序数组中的最小值</a><a href="ch10.html#p4">4 · 寻找两个正序数组的中位数</a></details><details ><summary>11 · 栈与单调栈</summary><a href="ch11.html">本章提要与通用框架</a><a href="ch11.html#p20">20 · 有效的括号</a><a href="ch11.html#p155">155 · 最小栈</a><a href="ch11.html#p394">394 · 字符串解码</a><a href="ch11.html#p739">739 · 每日温度</a><a href="ch11.html#p84">84 · 柱状图中最大的矩形</a></details><details ><summary>12 · 堆与TopK</summary><a href="ch12.html">本章提要与通用框架</a><a href="ch12.html#p215">215 · 数组中的第 K 个最大元素</a><a href="ch12.html#p347">347 · 前 K 个高频元素</a><a href="ch12.html#p295">295 · 数据流的中位数</a></details><details ><summary>13 · 贪心与位运算数学技巧</summary><a href="ch13.html">本章提要与通用框架</a><a href="ch13.html#p121">121 · 买卖股票的最佳时机</a><a href="ch13.html#p55">55 · 跳跃游戏</a><a href="ch13.html#p45">45 · 跳跃游戏 II</a><a href="ch13.html#p763">763 · 划分字母区间</a><a href="ch13.html#p136">136 · 只出现一次的数字</a><a href="ch13.html#p169">169 · 多数元素</a><a href="ch13.html#p31">31 · 下一个排列</a><a href="ch13.html#p287">287 · 寻找重复数</a></details><details ><summary>14 · 一维动态规划与背包</summary><a href="ch14.html">本章提要与通用框架</a><a href="ch14.html#p70">70 · 爬楼梯</a><a href="ch14.html#p118">118 · 杨辉三角</a><a href="ch14.html#p198">198 · 打家劫舍</a><a href="ch14.html#p279">279 · 完全平方数</a><a href="ch14.html#p322">322 · 零钱兑换</a><a href="ch14.html#p139">139 · 单词拆分</a><a href="ch14.html#p300">300 · 最长递增子序列</a><a href="ch14.html#p53">53 · 最大子数组和</a><a href="ch14.html#p152">152 · 乘积最大子数组</a><a href="ch14.html#p416">416 · 分割等和子集</a><a href="ch14.html#p32">32 · 最长有效括号</a></details><details ><summary>15 · 二维与多维动态规划</summary><a href="ch15.html">本章提要与通用框架</a><a href="ch15.html#p62">62 · 不同路径</a><a href="ch15.html#p64">64 · 最小路径和</a><a href="ch15.html#p5">5 · 最长回文子串</a><a href="ch15.html#p1143">1143 · 最长公共子序列</a><a href="ch15.html#p72">72 · 编辑距离</a></details></nav></details></aside><main><h1>08 · 图论搜索与前缀树</h1><p><a href="ch08.pdf">阅读本章 PDF</a>　<a href="ch08.tex" download>下载 TeX 源码</a></p><h3>第 8 章  图论搜索与前缀树：连通块、扩散、依赖与字符树</h3><h4>大白话理解</h4>
+<p>图论其实就是把“二叉树”的限制放开——节点可以有任意多个邻居，而且可能<strong>存在环</strong>。因此比树多出的唯一铁律就是<strong>防重复访问（visited / 原地改标记）</strong>：</p>
+<ul>
+<li><strong>网格连通块</strong>：上下左右四方向就是边，DFS/BFS 扫过即沉岛。
+</li>
+<li><strong>多源最短扩散</strong>：所有起点同时入队，按层数推进。
+</li>
+<li><strong>依赖排序</strong>：统计入度，入度为 0 才能先做。
+</li>
+<li><strong>前缀树 Trie</strong>：把字符串拆成多叉树，共享公共前缀。
+</li></ul>
+<h4>做题识别信号</h4>
+<ul>
+<li>看到<strong>二维网格连通区域</strong> \(\to\) 网格 DFS / BFS 沉岛。
+</li>
+<li>看到<strong>同时扩散 / 最短分钟数</strong> \(\to\) 多源 BFS 按层计数。
+</li>
+<li>看到<strong>先修依赖 / 能否完成</strong> \(\to\) 拓扑排序（Kahn 入度法）。
+</li>
+<li>看到<strong>高频前缀查询 / 自动补全</strong> \(\to\) Trie 字典树。
+</li></ul>
+<h4>本章 4 道例题（点击题号直达）</h4>
+<div class="table"><table><tr><td><strong>题目</strong></td><td><strong>场景与核心模型</strong></td></tr><tr><td><a href="#p200"><strong>200. 岛屿数量</strong></a></td><td>二维网格 DFS 沉岛统计连通块</td></tr><tr><td><a href="#p994"><strong>994. 腐烂的橘子</strong></a></td><td>多源 BFS 按层扩散求最短时间</td></tr><tr><td><a href="#p207"><strong>207. 课程表</strong></a></td><td>有向图 Kahn 拓扑排序判环</td></tr><tr><td><a href="#p208"><strong>208. 实现 Trie</strong></a></td><td>哈希多叉树 + <code>is_end</code> 终结标记</td></tr></table></div>
+<h4>图论防死循环铁律</h4>
+<p><strong>入队即标记，绝不等出队再标记！</strong>在 BFS 中如果等节点出队才标记已访问，同一层多个邻居会把它反复塞进队列，导致时间与内存爆炸。</p><h3>图论通用思维框架：多源 BFS 与 Kahn 拓扑排序骨架</h3><p><strong>有向图 Kahn 拓扑排序通用骨架</strong></p>
+<pre><code>from collections import deque
+
+def topo_sort(n: int, edges: list[list[int]]):
+    graph = [[] for _ in range(n)]
+    indeg = [0] * n
+    for u, v in edges:
+        graph[u].append(v)
+        indeg[v] += 1
+
+    q = deque(
+        i for i in range(n) if indeg[i] == 0
+    )
+    done = 0
+    while q:
+        u = q.popleft()
+        done += 1
+        for v in graph[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return done == n</code></pre>
+<h4>行号对照说明</h4>
+<ul>
+<li><strong>L4--L8</strong>：建邻接表 <code>graph</code> 并统计每个点的入度 <code>indeg</code>。
+</li>
+<li><strong>L10--L12</strong>：所有入度为 0（无前置依赖）的起点全部入队。
+</li>
+<li><strong>L14--L20</strong>：出队计数，把后继入度减 1；归零则解锁入队。
+</li>
+<li><strong>L21</strong>：若全部 \(n\) 个点都出过队，说明图无环。
+</li></ul>
+<h4>两大核心模型对比</h4>
+<ul>
+<li><strong>网格搜索（200 / 994）</strong>：方向数组 <code>[(1,0),(-1,0),(0,1),(0,-1)]</code> + 越界检查；多源 BFS 借助 <code>len(q)</code> 锁定当前时间步。
+</li>
+<li><strong>拓扑排序（207）</strong>：若有环，环上节点的入度永远不可能降为 0，最终 <code>done &lt; n</code>。
+</li></ul><h2 id="p200">200 · 岛屿数量</h2><h3>网格 DFS 沉岛法</h3><p><strong> 题意：</strong>给定由字符 <code>&#x27;1&#x27;</code>（陆地）和 <code>&#x27;0&#x27;</code>（水）组成的二维网格，上下左右相邻的陆地连成一座岛屿，统计岛屿总数。</p>
+<h4>大白话思路：发现陆地就“淹没整座岛”</h4>
+<ul>
+<li>双重循环扫描整个网格，只要碰到一块还没淹过的陆地 <code>&#x27;1&#x27;</code>：
+<ol>
+<li>岛屿计数器 <code>ans += 1</code>；
+</li>
+<li>立刻从该格子发动 DFS，向<strong>上下左右</strong>四方向蔓延，把相连的所有 <code>&#x27;1&#x27;</code> 全改成 <code>&#x27;0&#x27;</code>（原地沉岛）。
+</li></ol>
+</li>
+<li>原地把 <code>&#x27;1&#x27;</code> 改 <code>&#x27;0&#x27;</code> 直接充当 <code>visited</code>，无需额外开二维布尔数组。
+</li></ul>
+<p><strong>图解：发现首块陆地后 DFS 沉没整个连通块</strong></p>
+<p><a href="ch08.pdf#page=3" target="_blank">查看原稿图解（第 3 页） ↗</a></p>
+<p>左上角整块岛被淹成 <code>&#x27;0&#x27;</code> 后，外层循环继续扫描，只会再触发右下角第 2 座岛。</p><h3>完整代码与逐行说明</h3><pre><code>def numIslands(grid: list[list[str]]) -&gt; int:
+    m, n = len(grid), len(grid[0])
+    dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    ans = 0
+
+    def dfs(r: int, c: int) -&gt; None:
+        if not (0 &lt;= r &lt; m and 0 &lt;= c &lt; n):
+            return
+        if grid[r][c] != &#x27;1&#x27;:
+            return
+        grid[r][c] = &#x27;0&#x27;
+        for dr, dc in dirs:
+            dfs(r + dr, c + dc)
+
+    for i in range(m):
+        for j in range(n):
+            if grid[i][j] == &#x27;1&#x27;:
+                ans += 1
+                dfs(i, j)
+    return ans</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(mn)\)</strong>（每个格子最多访问常数次）；<strong>空间 \(O(mn)\)</strong>（最坏全陆地时递归栈深度）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L7--L10</strong>：先判坐标越界，再判非陆地（水或已沉没），满足任一即返回。
+</li>
+<li><strong>L11</strong>：立即把当前陆地置 <code>&#x27;0&#x27;</code>，防止后续递归绕回死循环。
+</li>
+<li><strong>L12--L13</strong>：向四个正交方向递归沉岛。
+</li>
+<li><strong>L15--L19</strong>：全图扫描，每遇到一块新陆地就计数并淹没整座岛。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>字符 vs 整数</strong>：题目给的是字符串 <code>&#x27;1&#x27;</code> 和 <code>&#x27;0&#x27;</code>，写成 <code>== 1</code> 会永远返回 0！
+</li>
+<li><strong>不许修改原数组时</strong>：改用布尔矩阵 <code>vis[r][c]</code> 记录访问状态即可。
+</li></ol><h2 id="p994">994 · 腐烂的橘子</h2><h3>多源 BFS 按层扩散</h3><p><strong> 题意：</strong>网格中 <code>0</code> 为空、<code>1</code> 为新鲜橘子、<code>2</code> 为腐烂橘子。每分钟腐烂橘子会传染上下左右的新鲜橘子，求全部腐烂的最少分钟数（若不可能返回 <code>-1</code>）。</p>
+<h4>为什么必须用“多源 BFS”？</h4>
+<ul>
+<li>网格里一开始可能有<strong>多个腐烂橘子同时向外传染</strong>，类似往水池里同时扔几颗石子，波纹一圈一圈同步扩散。
+</li>
+<li><strong>三步法</strong>：
+<ol>
+<li>遍历全图：统计新鲜橘子总数 <code>fresh</code>，把<strong>所有</strong>初始腐烂橘子一次性全部入队。
+</li>
+<li>按层 BFS：只要 <strong><code>q and fresh &gt; 0</code></strong>，每推进一层，<code>minutes += 1</code>，传染邻居并令 <code>fresh -= 1</code>。
+</li>
+<li>结束检查：若 <code>fresh == 0</code> 返回 <code>minutes</code>，否则返回 <code>-1</code>。
+</li></ol>
+</li></ul>
+<p><strong>样例 <code>[[2,1,1],[1,1,0],[0,1,1]]</code> 扩散推演</strong><br></p>
+<div class="table"><table><tr><td>分钟</td><td>队列坐标</td><td><code>fresh</code></td><td>本轮新腐烂的邻居</td></tr><tr><td>0</td><td><code>[(0,0)]</code></td><td>6</td><td>初始全部腐烂源入队</td></tr><tr><td>1</td><td><code>[(0,1),(1,0)]</code></td><td>4</td><td>传染右边和下边</td></tr><tr><td>2</td><td><code>[(0,2),(1,1)]</code></td><td>2</td><td>传染两格</td></tr><tr><td>3</td><td><code>[(2,1)]</code></td><td>1</td><td>传染下方 <code>(2,1)</code></td></tr><tr><td>4</td><td><code>[(2,2)]</code></td><td><strong>0</strong></td><td><code>fresh==0</code>，循环立即停止！</td></tr></table></div>
+<p>关键技巧：把 <code>fresh &gt; 0</code> 写进 <code>while</code> 条件，最后一批腐烂橘子出队时不会多加 1 分钟。</p><h3>完整代码与逐行说明</h3><pre><code>from collections import deque
+
+def orangesRotting(grid) -&gt; int:
+    m, n = len(grid), len(grid[0])
+    q = deque()
+    fresh = 0
+    for i in range(m):
+        for j in range(n):
+            if grid[i][j] == 2:
+                q.append((i, j))
+            elif grid[i][j] == 1:
+                fresh += 1
+    mins = 0
+    dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    while q and fresh &gt; 0:
+        mins += 1
+        for _ in range(len(q)):
+            r, c = q.popleft()
+            for dr, dc in dirs:
+                nr, nc = r + dr, c + dc
+                if 0 &lt;= nr &lt; m and 0 &lt;= nc &lt; n:
+                    if grid[nr][nc] == 1:
+                        grid[nr][nc] = 2
+                        fresh -= 1
+                        q.append((nr, nc))
+    return mins if fresh == 0 else -1</code></pre>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L7--L12</strong>：收集所有初始腐烂源入队，同时统计新鲜橘子数 <code>fresh</code>。
+</li>
+<li><strong>L15--L17</strong>：只要队列非空且仍有新鲜橘子，时间加 1 并锁定当前层大小。
+</li>
+<li><strong>L22--L25</strong>：传染新鲜邻居，<strong>入队前立即改值为 2</strong> 并扣减 <code>fresh</code>。
+</li>
+<li><strong>L26</strong>：全部传染完返回 <code>mins</code>，否则存在孤立新鲜橘子返回 <code>-1</code>。
+</li></ul>
+<h4>复杂度与高频易错点</h4>
+<ul>
+<li><strong>时间 \(O(mn)\)，空间 \(O(mn)\)</strong>（每个格子最多入队一次）。
+</li>
+<li><strong>初始无新鲜橘子</strong>（<code>fresh == 0</code>）：直接跳过 <code>while</code> 返回 <code>0</code>，无需特判。
+</li>
+<li><strong>L23 必须入队前改 2</strong>：否则同一新鲜橘子会被两个相邻腐烂橘子重复入队。
+</li></ul><h2 id="p207">207 · 课程表</h2><h3>有向图拓扑排序判环</h3><p><strong> 题意：</strong>共有 <code>numCourses</code> 门课，<code>prerequisites[i] = [a, b]</code> 表示修 <code>a</code> 前必须先修 <code>b</code>。判断是否可能完成所有课程学习。</p>
+<h4>问题建模：有向图是否存在环？</h4>
+<ul>
+<li>把先修关系 <code>[a, b]</code> 建成一条有向边 <strong>\(b \to a\)</strong>（先修 \(b\) 才能解锁 \(a\)）。
+</li>
+<li>如果课程之间出现循环依赖（如 \(0 \to 1 \to 0\)），则永远无法修完；反之无环（DAG）一定能修完。
+</li>
+<li><strong>Kahn 入度剥洋葱</strong>：每次把入度为 0 的课修掉，将其指向的后继课入度减 1；若最终修完的课数等于 <code>numCourses</code> 即为 <code>True</code>。
+</li></ul>
+<p><strong>图解：无环顺利剥完 vs 有环卡死</strong></p>
+<p><a href="ch08.pdf#page=7" target="_blank">查看原稿图解（第 7 页） ↗</a></p>
+<p>只要图里存在环，环上所有点的入度都 \(\ge 1\)，永远进不了队列，循环自然终止。</p><h3>完整代码与逐行说明</h3><pre><code>from collections import deque
+
+def canFinish(numCourses: int,
+              prerequisites) -&gt; bool:
+    graph = [[] for _ in range(numCourses)]
+    indeg = [0] * numCourses
+    for a, b in prerequisites:
+        graph[b].append(a)
+        indeg[a] += 1
+    q = deque(i for i in range(numCourses)
+              if indeg[i] == 0)
+    done = 0
+    while q:
+        u = q.popleft()
+        done += 1
+        for v in graph[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return done == numCourses</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(V + E)\)</strong>（点数 + 边数）；<strong>空间 \(O(V + E)\)</strong>（邻接表、入度数组与队列）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L5--L6</strong>：初始化每门课的后继邻接表与入度数组。
+</li>
+<li><strong>L7--L9</strong>：建立有向边 <code>b -&gt; a</code>，并将目标课 <code>a</code> 的入度加 1。
+</li>
+<li><strong>L10--L11</strong>：将所有无需先修课的起点入队。
+</li>
+<li><strong>L13--L19</strong>：不断修完队首课程并释放其后继依赖，入度归零即入队。
+</li>
+<li><strong>L20</strong>：检查已修课程总数是否等于总课数。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>边方向画反</strong>：<code>[a, b]</code> 意味着 <code>b</code> 是前置条件，所以是 <code>graph[b].append(a)</code> 且 <code>indeg[a] += 1</code>。
+</li>
+<li><strong>孤立课程</strong>：无任何依赖的课程入度为 0，L10 会自动将其入队计入 <code>done</code>。
+</li></ol><h2 id="p208">208 · 实现 Trie (前缀树)</h2><h3>字符多叉树与终结标记</h3><p><strong> 题意：</strong>实现前缀树 <code>Trie</code>，支持插入单词 <code>insert(word)</code>、完整查找 <code>search(word)</code> 和前缀匹配 <code>startsWith(prefix)</code>。</p>
+<h4>大白话理解 Trie 节点结构</h4>
+<ul>
+<li>普通的哈希集合只能查“整词是否存在”，查前缀必须扫描全部单词；Trie 把每个单词按字母拆成一条树路径，<strong>共享公共前缀</strong>。
+</li>
+<li>每个节点只需两个字段：
+<ol>
+<li><code>children</code>：字典 <code>{字符: 子节点}</code>，指向下一字母；
+</li>
+<li><code>is_end</code>：布尔值，标记“是否有完整单词停在这里”。
+</li></ol>
+</li>
+<li><code>search</code> 与 <code>startsWith</code> 走完全相同的路径查找，只差最后一步是否检查 <code>is_end</code>！
+</li></ul>
+<p><strong>图解：依次插入 <code>&quot;apple&quot;</code> 与 <code>&quot;app&quot;</code></strong></p>
+<p><a href="ch08.pdf#page=9" target="_blank">查看原稿图解（第 9 页） ↗</a></p>
+<p>深色节点代表 <code>is_end=True</code>：<code>search(&quot;ap&quot;)</code> 返回 <code>False</code>，而 <code>startsWith(&quot;ap&quot;)</code> 返回 <code>True</code>。</p><h3>完整代码与逐行说明</h3><pre><code>class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_end = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+    def insert(self, word: str) -&gt; None:
+        node = self.root
+        for ch in word:
+            node = node.children.setdefault(
+                ch, TrieNode()
+            )
+        node.is_end = True
+    def _find(self, s: str):
+        node = self.root
+        for ch in s:
+            if ch not in node.children:
+                return None
+            node = node.children[ch]
+        return node
+    def search(self, word: str) -&gt; bool:
+        node = self._find(word)
+        return node is not None and node.is_end
+    def startsWith(self, prefix: str) -&gt; bool:
+        return self._find(prefix) is not None</code></pre>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L1--L4</strong>：节点类保存后继字符字典与单词结束标志。
+</li>
+<li><strong>L9--L15</strong>：<code>insert</code> 沿字符逐层下走，缺节点由 <code>setdefault</code> 新建，末尾置 <code>is_end = True</code>。
+</li>
+<li><strong>L16--L22</strong>：抽取私有方法 <code>_find</code>，沿字符一路匹配，断路返回 <code>None</code>。
+</li>
+<li><strong>L23--L27</strong>：<code>search</code> 要求路径存在且为完整词；<code>startsWith</code> 只需路径存在。
+</li></ul>
+<h4>复杂度与高频易错点</h4>
+<ul>
+<li><strong>时间 \(O(L)\)</strong>（\(L\) 为单词/前缀长度）；<strong>空间 \(O(\Sigma \cdot N)\)</strong>（最坏所有字符节点总数）。
+</li>
+<li><strong>切勿漏写 <code>node is not None</code></strong>：直接写 <code>node.is_end</code> 在查无此词时会抛出空指针异常。
+</li></ul><footer><a href="index.html">返回全书目录</a></footer></main><script>if(innerWidth<=760)document.querySelector("#menu").open=false;</script></body></html>

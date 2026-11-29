@@ -1,0 +1,290 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双指针 · HOT 100 算法精讲</title><style>*{box-sizing:border-box}html{scroll-padding:20px}body{margin:0;color:#263c43;font:17px/1.8 'Microsoft YaHei',sans-serif}a{color:#18604c;text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:285px;padding:24px 18px;background:#f4f7f5;border-right:1px solid #dbe3df;overflow:auto}aside a{display:block;text-decoration:none;padding:4px 8px}aside a:hover,aside a:focus{background:#dcebe4}summary{cursor:pointer;font-weight:bold}aside>details>summary{font-size:21px;margin-bottom:12px}aside details details{margin:8px 0}aside details details summary{font-size:15px}aside details details a{font-size:14px;margin-left:10px}main{max-width:1260px;margin-left:285px;padding:44px clamp(20px,5vw,85px) 15vh}h1,h2,h3,h4{line-height:1.45}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:28px;border-top:1px solid #ccdcd6;padding-top:22px}h3{font-size:22px;margin-top:32px}h4{font-size:18px;color:#26574b;margin:20px 0 6px}p{margin:8px 0}li{margin:4px 0}pre{background:#162c30;color:#edf6f4;padding:18px;overflow:auto;border-radius:8px;font:15px/1.7 Consolas,monospace}p code,li code,td code{font-size:.93em;background:#eff4f2;padding:1px 3px}.table{overflow:auto}table{border-collapse:collapse;font-size:15px;margin:12px 0}td{border:1px solid #d5e1dd;padding:6px 10px}tr:first-child{background:#edf5f1}footer{margin-top:40px}.contents{padding-left:0;list-style:none}.contents li{border-bottom:1px solid #dce4e1;padding:7px 0}.contents small{color:#60736d;margin-left:12px}@media(max-width:760px){aside{position:static;width:auto;border-bottom:1px solid #dbe3df;padding:10px 16px}main{margin:0;padding:18px 16px 12vh}pre{font-size:13px}}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><aside><details open id="menu"><summary>HOT 100 算法精讲</summary><nav><a href="index.html">全书目录</a><details ><summary>01 · 哈希表</summary><a href="ch01.html">本章提要与通用框架</a><a href="ch01.html#p1">1 · 两数之和</a><a href="ch01.html#p49">49 · 字母异位词分组</a><a href="ch01.html#p128">128 · 最长连续序列</a></details><details open><summary>02 · 双指针</summary><a href="ch02.html">本章提要与通用框架</a><a href="ch02.html#p283">283 · 移动零</a><a href="ch02.html#p11">11 · 盛最多水的容器</a><a href="ch02.html#p15">15 · 三数之和</a><a href="ch02.html#p42">42 · 接雨水</a><a href="ch02.html#p75">75 · 颜色分类</a></details><details ><summary>03 · 滑动窗口与单调队列</summary><a href="ch03.html">本章提要与通用框架</a><a href="ch03.html#p3">3 · 无重复字符的最长子串</a><a href="ch03.html#p438">438 · 找到字符串中所有字母异位词</a><a href="ch03.html#p76">76 · 最小覆盖子串</a><a href="ch03.html#p239">239 · 滑动窗口最大值</a></details><details ><summary>04 · 前缀和与数组技巧</summary><a href="ch04.html">本章提要与通用框架</a><a href="ch04.html#p560">560 · 和为 K 的子数组</a><a href="ch04.html#p437">437 · 路径总和 III</a><a href="ch04.html#p56">56 · 合并区间</a><a href="ch04.html#p189">189 · 轮转数组</a><a href="ch04.html#p238">238 · 除了自身以外数组的乘积</a><a href="ch04.html#p41">41 · 缺失的第一个正数</a></details><details ><summary>05 · 矩阵与网格技巧</summary><a href="ch05.html">本章提要与通用框架</a><a href="ch05.html#p73">73 · 矩阵置零</a><a href="ch05.html#p54">54 · 螺旋矩阵</a><a href="ch05.html#p48">48 · 旋转图像</a><a href="ch05.html#p240">240 · 搜索二维矩阵 II</a></details><details ><summary>06 · 链表高频套路</summary><a href="ch06.html">本章提要与通用框架</a><a href="ch06.html#p160">160 · 相交链表</a><a href="ch06.html#p206">206 · 反转链表</a><a href="ch06.html#p234">234 · 回文链表</a><a href="ch06.html#p141">141 · 环形链表</a><a href="ch06.html#p142">142 · 环形链表 II</a><a href="ch06.html#p21">21 · 合并两个有序链表</a><a href="ch06.html#p2">2 · 两数相加</a><a href="ch06.html#p19">19 · 删除链表的倒数第 N 个结点</a><a href="ch06.html#p24">24 · 两两交换链表中的节点</a><a href="ch06.html#p25">25 · K 个一组翻转链表</a><a href="ch06.html#p138">138 · 随机链表的复制</a><a href="ch06.html#p148">148 · 排序链表</a><a href="ch06.html#p23">23 · 合并 K 个升序链表</a><a href="ch06.html#p146">146 · LRU 缓存</a></details><details ><summary>07 · 二叉树核心遍历与构造</summary><a href="ch07.html">本章提要与通用框架</a><a href="ch07.html#p94">94 · 二叉树的中序遍历</a><a href="ch07.html#p104">104 · 二叉树的最大深度</a><a href="ch07.html#p226">226 · 翻转二叉树</a><a href="ch07.html#p101">101 · 对称二叉树</a><a href="ch07.html#p543">543 · 二叉树的直径</a><a href="ch07.html#p102">102 · 二叉树的层序遍历</a><a href="ch07.html#p108">108 · 将有序数组转换为二叉搜索树</a><a href="ch07.html#p98">98 · 验证二叉搜索树</a><a href="ch07.html#p230">230 · 二叉搜索树中第 K 小的元素</a><a href="ch07.html#p199">199 · 二叉树的右视图</a><a href="ch07.html#p114">114 · 二叉树展开为链表</a><a href="ch07.html#p105">105 · 从前序与中序遍历序列构造二叉树</a><a href="ch07.html#p236">236 · 二叉树的最近公共祖先</a><a href="ch07.html#p124">124 · 二叉树中的最大路径和</a></details><details ><summary>08 · 图论搜索与前缀树</summary><a href="ch08.html">本章提要与通用框架</a><a href="ch08.html#p200">200 · 岛屿数量</a><a href="ch08.html#p994">994 · 腐烂的橘子</a><a href="ch08.html#p207">207 · 课程表</a><a href="ch08.html#p208">208 · 实现 Trie (前缀树)</a></details><details ><summary>09 · 回溯与剪枝</summary><a href="ch09.html">本章提要与通用框架</a><a href="ch09.html#p46">46 · 全排列</a><a href="ch09.html#p78">78 · 子集</a><a href="ch09.html#p17">17 · 电话号码的字母组合</a><a href="ch09.html#p39">39 · 组合总和</a><a href="ch09.html#p22">22 · 括号生成</a><a href="ch09.html#p79">79 · 单词搜索</a><a href="ch09.html#p131">131 · 分割回文串</a><a href="ch09.html#p51">51 · N 皇后</a></details><details ><summary>10 · 二分查找</summary><a href="ch10.html">本章提要与通用框架</a><a href="ch10.html#p35">35 · 搜索插入位置</a><a href="ch10.html#p74">74 · 搜索二维矩阵</a><a href="ch10.html#p34">34 · 查找元素的第一个和最后一个位置</a><a href="ch10.html#p33">33 · 搜索旋转排序数组</a><a href="ch10.html#p153">153 · 寻找旋转排序数组中的最小值</a><a href="ch10.html#p4">4 · 寻找两个正序数组的中位数</a></details><details ><summary>11 · 栈与单调栈</summary><a href="ch11.html">本章提要与通用框架</a><a href="ch11.html#p20">20 · 有效的括号</a><a href="ch11.html#p155">155 · 最小栈</a><a href="ch11.html#p394">394 · 字符串解码</a><a href="ch11.html#p739">739 · 每日温度</a><a href="ch11.html#p84">84 · 柱状图中最大的矩形</a></details><details ><summary>12 · 堆与TopK</summary><a href="ch12.html">本章提要与通用框架</a><a href="ch12.html#p215">215 · 数组中的第 K 个最大元素</a><a href="ch12.html#p347">347 · 前 K 个高频元素</a><a href="ch12.html#p295">295 · 数据流的中位数</a></details><details ><summary>13 · 贪心与位运算数学技巧</summary><a href="ch13.html">本章提要与通用框架</a><a href="ch13.html#p121">121 · 买卖股票的最佳时机</a><a href="ch13.html#p55">55 · 跳跃游戏</a><a href="ch13.html#p45">45 · 跳跃游戏 II</a><a href="ch13.html#p763">763 · 划分字母区间</a><a href="ch13.html#p136">136 · 只出现一次的数字</a><a href="ch13.html#p169">169 · 多数元素</a><a href="ch13.html#p31">31 · 下一个排列</a><a href="ch13.html#p287">287 · 寻找重复数</a></details><details ><summary>14 · 一维动态规划与背包</summary><a href="ch14.html">本章提要与通用框架</a><a href="ch14.html#p70">70 · 爬楼梯</a><a href="ch14.html#p118">118 · 杨辉三角</a><a href="ch14.html#p198">198 · 打家劫舍</a><a href="ch14.html#p279">279 · 完全平方数</a><a href="ch14.html#p322">322 · 零钱兑换</a><a href="ch14.html#p139">139 · 单词拆分</a><a href="ch14.html#p300">300 · 最长递增子序列</a><a href="ch14.html#p53">53 · 最大子数组和</a><a href="ch14.html#p152">152 · 乘积最大子数组</a><a href="ch14.html#p416">416 · 分割等和子集</a><a href="ch14.html#p32">32 · 最长有效括号</a></details><details ><summary>15 · 二维与多维动态规划</summary><a href="ch15.html">本章提要与通用框架</a><a href="ch15.html#p62">62 · 不同路径</a><a href="ch15.html#p64">64 · 最小路径和</a><a href="ch15.html#p5">5 · 最长回文子串</a><a href="ch15.html#p1143">1143 · 最长公共子序列</a><a href="ch15.html#p72">72 · 编辑距离</a></details></nav></details></aside><main><h1>02 · 双指针</h1><p><a href="ch02.pdf">阅读本章 PDF</a>　<a href="ch02.tex" download>下载 TeX 源码</a></p><h3>双指针：用单调移动消除暴力枚举的冗余状态</h3><h4>大白话理解</h4>
+<p>暴力枚举常需要两层循环 \(O(n^2)\)，但很多时候<strong>两个指针各自单调推进</strong>就能一次扫完：<br></p>
+<ul>
+<li><strong>同向快慢指针</strong>（<code>l, r</code> 同向）：右指针探路，左指针维护“已整理好”的边界，适合<strong>原地过滤、去重、分区</strong>；
+</li>
+<li><strong>相向左右指针</strong>（<code>l \(\to\), \(\leftarrow\) r</code>）：从两端往中间夹逼，每次按贪心或有序性<strong>淘汰必非最优的一端</strong>，把 \(O(n^2)\) 压到 \(O(n)\)。
+</li></ul>
+<h4>做题识别信号（看到这些词先想它）</h4>
+<ul>
+<li>要求<strong>原地修改数组</strong>、空间 \(O(1)\)（移动零、颜色分类）；
+</li>
+<li><strong>有序数组</strong>（或可先排序）求两数/三数之和；
+</li>
+<li>问题由<strong>左右两端共同决定</strong>（盛水容器、接雨水）。
+</li></ul>
+<h4>本章 5 道例题（同向 \(\to\) 相向 \(\to\) 三指针）</h4>
+<div class="table"><table><tr><td><strong>题目</strong></td><td><strong>指针形态与核心考点</strong></td></tr><tr><td><a href="#p283"><strong>283. 移动零</strong></a></td><td>同向快慢：非零前移保序</td></tr><tr><td><a href="#p11"><strong>11. 盛最多水的容器</strong></a></td><td>相向贪心：永远淘汰短板</td></tr><tr><td><a href="#p15"><strong>15. 三数之和</strong></a></td><td>排序 + 固定一数 + 相向去重</td></tr><tr><td><a href="#p42"><strong>42. 接雨水</strong></a></td><td>相向维护前后缀最值，\(O(1)\) 空间</td></tr><tr><td><a href="#p75"><strong>75. 颜色分类</strong></a></td><td>三指针荷兰国旗：一趟原地分区</td></tr></table></div>
+<p><a href="ch02.pdf#page=1" target="_blank">查看原稿图解（第 1 页） ↗</a></p><h3>双指针通用框架：守住“循环不变量”与“淘汰理由”</h3><h4>写双指针前的 3 步思考</h4>
+<ol>
+<li><strong>选定指针形态</strong>：
+<ul>
+<li>原地重排/分区 \(\to\) 同向快慢或三指针；
+</li>
+<li>求配对/面积/水量 \(\to\) 相向左右指针。
+</li></ul>
+</li>
+<li><strong>写清区间不变量</strong>：明确每个指针<strong>左侧、右侧、中间</strong>分别代表什么状态（如 \([0, l)\) 全为非零元素）。
+</li>
+<li><strong>确认移动依据</strong>：每次移动哪一个指针，为什么被跳过的状态<strong>不可能更优</strong>？
+<ul>
+<li>有序求和：和小则 <code>l += 1</code>，和大则 <code>r -= 1</code>；
+</li>
+<li>瓶颈问题：谁是短板就先结算/淘汰谁。
+</li></ul>
+</li></ol>
+<p><strong>相向双指针通用骨架</strong></p>
+<pre><code>l, r = 0, len(nums) - 1
+
+while l &lt; r:
+    update_answer(l, r)
+    if should_move_left(l, r):
+        l += 1
+    else:
+        r -= 1</code></pre>
+<h4>行号对照说明</h4>
+<ul>
+<li><strong>L1</strong>：初始化左右指针分别指向首尾两端。
+</li>
+<li><strong>L3</strong>：两指针相遇前持续夹逼（三指针分区若含单元素则用 <code>&lt;=</code>）。
+</li>
+<li><strong>L4--L8</strong>：先用当前状态更新答案，再依据单调性淘汰一侧边界。
+</li></ul><h2 id="p283">283 · 移动零</h2><h3>思路与逐步推演</h3><p><strong> 题意：</strong>将数组 <code>nums</code> 中所有 <code>0</code> 移动到末尾，同时<strong>保持非零元素的相对顺序</strong>，必须<strong>原地</strong>操作。</p>
+<h4>暴力痛点 \(\to\) 快慢双指针</h4>
+<ul>
+<li><strong>暴力</strong>：每次遇到 <code>0</code> 就把后面元素整体左移，时间 \(O(n^2)\)；或开新数组违反原地要求。
+</li>
+<li><strong>同向双指针不变量</strong>：
+<ul>
+<li>区间 \([0, l)\)：<strong>已排好的非零元素</strong>；
+</li>
+<li>区间 \([l, r)\)：<strong>全是 0</strong>；
+</li>
+<li>右指针 \(r\) 负责向右扫描未处理区间。
+</li></ul>
+</li>
+<li>每当 \(r\) 发现非零数，就和 \(l\) 交换并令 <code>l += 1</code>，既保序又自动把 0 推向右侧。
+</li></ul>
+<p><strong>推演：<code>nums = [0, 1, 0, 3, 12]</code></strong></p>
+<div class="table"><table><tr><td>\(r\)</td><td><code>nums[r]</code></td><td>动作</td><td>新 \(l\)</td><td>交换后数组</td></tr><tr><td>0</td><td>0</td><td>跳过</td><td>0</td><td><code>[0, 1, 0, 3, 12]</code></td></tr><tr><td>1</td><td>1</td><td><strong>swap(0,1)</strong></td><td>1</td><td><code>[<strong>1</strong>, 0, 0, 3, 12]</code></td></tr><tr><td>2</td><td>0</td><td>跳过</td><td>1</td><td><code>[1, 0, 0, 3, 12]</code></td></tr><tr><td>3</td><td>3</td><td><strong>swap(1,3)</strong></td><td>2</td><td><code>[<strong>1, 3</strong>, 0, 0, 12]</code></td></tr><tr><td>4</td><td>12</td><td><strong>swap(2,4)</strong></td><td>3</td><td><code>[<strong>1, 3, 12</strong>, 0, 0]</code></td></tr></table></div><h3>完整代码与逐行说明</h3><pre><code>def moveZeroes(nums: list[int]) -&gt; None:
+    l = 0
+
+    for r in range(len(nums)):
+        if nums[r] != 0:
+            nums[l], nums[r] = nums[r], nums[l]
+            l += 1</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（单次扫描，每个非零元素最多交换一次）；<strong>空间 \(O(1)\)</strong>（原地交换）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2</strong>：<code>l</code> 指向下一个非零元素应该落位的位置。
+</li>
+<li><strong>L4--L5</strong>：快指针 <code>r</code> 从左到右扫描，寻找所有非零元素。
+</li>
+<li><strong>L6--L7</strong>：将非零元素换到 <code>l</code> 处，并推进左边界 <code>l</code>。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>用相向交换破坏顺序</strong>：若从两端向中间换，非零元素的相对顺序会被打乱。
+</li>
+<li><strong>交换条件写错</strong>：只需在 <code>nums[r] != 0</code> 时交换；即使 <code>l == r</code> 自交换也安全无害。
+</li></ol><h2 id="p11">11 · 盛最多水的容器</h2><h3>思路与贪心证明</h3><p><strong> 题意：</strong>给定非负数组 <code>height</code>，选两条垂线 \(l, r\) 与 x 轴围成容器，求最大容积 \(\min(h[l], h[r]) \times (r - l)\)。</p>
+<h4>为什么“永远淘汰较短板”不会漏掉最优解？</h4>
+<ul>
+<li><strong>暴力</strong>：枚举所有 \((l, r)\) 对，时间 \(O(n^2)\)。
+</li>
+<li><strong>木桶效应</strong>：容积 = 宽度 \((r-l)\) \(\times\) <strong>较短板高度</strong>。
+</li>
+<li>假设当前 \(h[l] &lt; h[r]\)：
+<ul>
+<li>若固定短板 \(l\)、左移长板 \(r\)：宽度必然变小，且新高度<strong>不可能超过短板 \(h[l]\)</strong>，容积<strong>只减不增</strong>；
+</li>
+<li>因此所有以当前 \(l\) 为左边界的剩余组合全部无望，直接 <strong>淘汰 \(l\)（<code>l += 1</code>）</strong>！
+</li></ul>
+</li></ul>
+<p><strong>推演：<code>height = [1, 8, 6, 2, 5, 4, 8, 3, 7]</code></strong></p>
+<div class="table"><table><tr><td>\((l, r)\)</td><td>\((h_l, h_r)\)</td><td>面积</td><td><code>best</code></td><td>淘汰哪端</td></tr><tr><td>\((0, 8)\)</td><td>\((1, 7)\)</td><td>\(1\times 8=8\)</td><td>8</td><td>\(h_l &lt; h_r \Rightarrow l\to 1\)</td></tr><tr><td>\((1, 8)\)</td><td>\((8, 7)\)</td><td>\(7\times 7=49\)</td><td><strong>49</strong></td><td>\(h_r \le h_l \Rightarrow r\to 7\)</td></tr><tr><td>\((1, 7)\)</td><td>\((8, 3)\)</td><td>\(3\times 6=18\)</td><td>49</td><td>\(h_r \le h_l \Rightarrow r\to 6\)</td></tr><tr><td>\((1, 6)\)</td><td>\((8, 8)\)</td><td>\(8\times 5=40\)</td><td>49</td><td>相等任移一端，\(r\to 5\)</td></tr><tr><td>\(\cdots\)</td><td>\(\cdots\)</td><td>\(\le 40\)</td><td><strong>49</strong></td><td>相遇结束，返回 49</td></tr></table></div><h3>完整代码与逐行说明</h3><pre><code>def maxArea(height: list[int]) -&gt; int:
+    l, r = 0, len(height) - 1
+    best = 0
+
+    while l &lt; r:
+        h = min(height[l], height[r])
+        best = max(best, h * (r - l))
+        if height[l] &lt; height[r]:
+            l += 1
+        else:
+            r -= 1
+
+    return best</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（两指针合走 \(n-1\) 步）；<strong>空间 \(O(1)\)</strong>（仅常数个变量）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2--L3</strong>：从最大宽度两端出发，<code>best</code> 记录历史最大面积。
+</li>
+<li><strong>L6--L7</strong>：由较短板决定当前水高 <code>h</code>，更新最大容积。
+</li>
+<li><strong>L8--L11</strong>：左侧更短则左指针右移，否则右指针左移（相等时移动任一侧均等价）。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>宽度算成 <code>r - l + 1</code></strong>：本题柱子无宽度，间距就是下标差 <code>r - l</code>。
+</li>
+<li><strong>误移长板</strong>：移动长板只会让宽度变小且高不增，必定漏解。
+</li></ol><h2 id="p15">15 · 三数之和</h2><h3>排序 + 双指针 + 去重</h3><p><strong> 题意：</strong>给定整数数组 <code>nums</code>，找出所有和为 <code>0</code> 且<strong>互不重复</strong>的三元组 <code>[a, b, c]</code>。</p>
+<h4>如何从 \(O(n^3)\) 降到 \(O(n^2)\) 且不重不漏？</h4>
+<ul>
+<li><strong>先排序</strong>：有序后才能做两件事——<strong>相向双指针夹逼</strong>与<strong>相邻跳过重复值</strong>。
+</li>
+<li><strong>外层固定最小数 \(x = \text{nums}[i]\)</strong>：
+<ul>
+<li>剪枝：若 \(x &gt; 0\)，后面全正，和不可能为 0，直接 <code>break</code>；
+</li>
+<li>外层去重：若 \(x == \text{nums}[i-1]\)，说明以 \(x\) 开头的组合全找过了，<code>continue</code>。
+</li></ul>
+</li>
+<li><strong>内层相向双指针</strong>：在 \([i+1, n-1]\) 找和为 \(-x\) 的 \((y, z)\)，命中后跳过所有重复的 \(y\) 和 \(z\)。
+</li></ul>
+<p><strong>推演：排序后 <code>nums = [-4, -1, -1, 0, 1, 2]</code></strong></p>
+<div class="table"><table><tr><td>\(i\)</td><td>\(x\)</td><td>\((l, r)\) 过程</td><td>结果与去重</td></tr><tr><td>0</td><td>-4</td><td>最大和 \(-4+1+2=-1&lt;0\)</td><td>无解</td></tr><tr><td>1</td><td>-1</td><td>\((2,5)\): \(-1+(-1)+2=0\)</td><td><strong>收 <code>[-1,-1,2]</code></strong>，跳重得 \((3,4)\)</td></tr><tr><td>1</td><td>-1</td><td>\((3,4)\): \(-1+0+1=0\)</td><td><strong>收 <code>[-1,0,1]</code></strong>，相遇结束</td></tr><tr><td>2</td><td>-1</td><td>与 <code>nums[1]</code> 相同</td><td>外层去重跳过</td></tr><tr><td>3</td><td>0</td><td>\(0+1+2&gt;0\)</td><td>无解，循环结束</td></tr></table></div><h3>完整代码与逐行说明</h3><pre><code>def threeSum(nums: list[int]):
+    nums.sort()
+    n, res = len(nums), []
+    for i in range(n - 2):
+        x = nums[i]
+        if x &gt; 0:
+            break
+        if i &gt; 0 and x == nums[i - 1]:
+            continue
+        l, r = i + 1, n - 1
+        while l &lt; r:
+            s = x + nums[l] + nums[r]
+            if s &lt; 0:
+                l += 1
+            elif s &gt; 0:
+                r -= 1
+            else:
+                y, z = nums[l], nums[r]
+                res.append([x, y, z])
+                while l &lt; r and nums[l] == y:
+                    l += 1
+                while l &lt; r and nums[r] == z:
+                    r -= 1
+    return res</code></pre>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2--L3</strong>：升序排序，使相同元素相邻并支持双指针。
+</li>
+<li><strong>L6--L9</strong>：首元素大于 0 直接剪枝；与前一个数相同则跳过以去重。
+</li>
+<li><strong>L10--L16</strong>：内层按三数和 <code>s</code> 与 0 的大小关系夹逼。
+</li>
+<li><strong>L18--L23</strong>：命中后记录 <code>[x,y,z]</code>，同时跳过与 <code>y</code>、<code>z</code> 相等的所有重复项。
+</li></ul>
+<h4>复杂度与易错点</h4>
+<ul>
+<li><strong>时间 \(O(n^2)\)，空间 \(O(1)\)</strong>（不含排序栈与输出）。
+</li>
+<li><strong>外层去重别写错</strong>：必须对比 <code>nums[i-1]</code>（已用过的），不能对比 <code>nums[i+1]</code>（会漏掉 <code>[-1,-1,2]</code>）。
+</li></ul><h2 id="p42">42 · 接雨水</h2><h3>按列求水 \(\to\) 相向双指针</h3><p><strong> 题意：</strong>给定非负数组 <code>height</code> 表示柱子高度（每根宽 1），计算下雨后总共能接多少单位的雨水。</p>
+<h4>为什么无需前后缀数组就能 \(O(1)\) 结算？</h4>
+<ul>
+<li><strong>按列公式</strong>：第 \(i\) 列能接的水 \(= \min(\text{左最高}, \text{右最高}) - h[i]\)。
+</li>
+<li><strong>双指针直觉</strong>：维护左侧已见最高 <code>lmax</code> 和右侧已见最高 <code>rmax</code>。
+</li>
+<li>当 <strong><code>lmax &lt; rmax</code></strong> 时：
+<ul>
+<li>对左指针 \(l\) 而言，它左边的真实最高就是 <code>lmax</code>；
+</li>
+<li>它右边的真实最高 \(\ge \texttt{rmax} &gt; \texttt{lmax}\)；
+</li>
+<li>所以 \(l\) 处的瓶颈<strong>百分百是 <code>lmax</code></strong>！立刻结算 <code>lmax - h[l]</code> 并 <code>l += 1</code>。
+</li></ul>
+</li></ul>
+<p><strong>推演：<code>height = [2, 0, 3, 0, 1]</code></strong></p>
+<div class="table"><table><tr><td>\((l, r)\)</td><td>\((\texttt{lmax}, \texttt{rmax})\)</td><td>结算哪端</td><td>蓄水</td><td>累计</td></tr><tr><td>\((0, 4)\)</td><td>\((2, 1)\)</td><td>\(r=4\) (\(h=1\))</td><td>\(1-1=0\)</td><td>0，\(r\to 3\)</td></tr><tr><td>\((0, 3)\)</td><td>\((2, 1)\)</td><td>\(r=3\) (\(h=0\))</td><td><strong>\(1-0=1\)</strong></td><td>1，\(r\to 2\)</td></tr><tr><td>\((0, 2)\)</td><td>\((2, 3)\)</td><td>\(l=0\) (\(h=2\))</td><td>\(2-2=0\)</td><td>1，\(l\to 1\)</td></tr><tr><td>\((1, 2)\)</td><td>\((2, 3)\)</td><td>\(l=1\) (\(h=0\))</td><td><strong>\(2-0=2\)</strong></td><td><strong>3</strong>，\(l\to 2\) 结束</td></tr></table></div>
+<p>核心口诀：哪边历史最高矮，哪边的瓶颈就已经锁死，立刻结算并移动。</p><h3>完整代码与逐行说明</h3><pre><code>def trap(height: list[int]) -&gt; int:
+    l, r = 0, len(height) - 1
+    lmax = rmax = 0
+    water = 0
+
+    while l &lt; r:
+        lmax = max(lmax, height[l])
+        rmax = max(rmax, height[r])
+        if lmax &lt; rmax:
+            water += lmax - height[l]
+            l += 1
+        else:
+            water += rmax - height[r]
+            r -= 1
+
+    return water</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每列只结算一次）；<strong>空间 \(O(1)\)</strong>（省去前后缀数组）。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2--L4</strong>：左右指针从两端起步，动态记录左右两侧历史最高柱子。
+</li>
+<li><strong>L7--L8</strong>：先用当前左右柱高更新 <code>lmax</code> 与 <code>rmax</code>，确保差值非负。
+</li>
+<li><strong>L9--L11</strong>：左侧天花板更矮，结算 <code>l</code> 处蓄水量并右移。
+</li>
+<li><strong>L12--L14</strong>：右侧天花板更矮或相等，结算 <code>r</code> 处蓄水量并左移。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>结算前忘了先更新最值</strong>：若先减再更新 <code>lmax</code>，遇到新最高柱会减出负数。
+</li>
+<li><strong>相遇处无需结算</strong>：循环结束时 <code>l == r</code> 必指向全局最高柱，接水量为 0。
+</li></ol><h2 id="p75">75 · 颜色分类</h2><h3>荷兰国旗三指针分区</h3><p><strong> 题意：</strong>给定只包含 <code>0, 1, 2</code> 的数组 <code>nums</code>，原地按 <code>0, 1, 2</code> 顺序排序，要求<strong>一趟扫描 + \(O(1)\) 空间</strong>。</p>
+<h4>三指针循环不变量（牢记三段边界）</h4>
+<ul>
+<li>暴力排序需 \(O(n\log n)\)，计数排序需两趟扫描。
+</li>
+<li>用三个指针 <code>l, i, r</code> 把数组划成 4 段：
+<ul>
+<li>\([0, l)\)：全为 <code>0</code>；
+</li>
+<li>\([l, i)\)：全为 <code>1</code>；
+</li>
+<li>\([i, r]\)：<strong>待检查区间</strong>；
+</li>
+<li>\((r, n-1]\)：全为 <code>2</code>。
+</li></ul>
+</li>
+<li>扫描 <code>nums[i]</code>：是 <code>0</code> 换到左边（<code>l,i</code> 同增）；是 <code>1</code> 直接 <code>i+=1</code>；是 <code>2</code> 换到右边（只 <code>r-=1</code>，<strong><code>i</code> 不动</strong>）。
+</li></ul>
+<p><strong>推演：<code>nums = [2, 0, 2, 1, 1, 0]</code></strong></p>
+<div class="table"><table><tr><td>\((l, i, r)\)</td><td><code>nums[i]</code></td><td>动作</td><td>交换后数组</td></tr><tr><td>\((0,0,5)\)</td><td>2</td><td>swap(0,5), \(r\to 4\)</td><td><code>[0, 0, 2, 1, 1, <strong>2</strong>]</code>（\(i\) 留在 0）</td></tr><tr><td>\((0,0,4)\)</td><td>0</td><td>swap(0,0), \(l,i\to 1\)</td><td><code>[<strong>0</strong>, 0, 2, 1, 1, 2]</code></td></tr><tr><td>\((1,1,4)\)</td><td>0</td><td>swap(1,1), \(l,i\to 2\)</td><td><code>[<strong>0, 0</strong>, 2, 1, 1, 2]</code></td></tr><tr><td>\((2,2,4)\)</td><td>2</td><td>swap(2,4), \(r\to 3\)</td><td><code>[0, 0, 1, 1, <strong>2, 2</strong>]</code>（\(i\) 留在 2）</td></tr><tr><td>\((2,2,3)\)</td><td>1</td><td>\(i\to 3\)；再遇 1，\(i\to 4\)</td><td><code>[<strong>0, 0, 1, 1, 2, 2</strong>]</code>（\(i&gt;r\) 停）</td></tr></table></div><h3>完整代码与逐行说明</h3><pre><code>def sortColors(nums: list[int]) -&gt; None:
+    l, i, r = 0, 0, len(nums) - 1
+
+    while i &lt;= r:
+        if nums[i] == 0:
+            nums[l], nums[i] = nums[i], nums[l]
+            l += 1
+            i += 1
+        elif nums[i] == 2:
+            nums[i], nums[r] = nums[r], nums[i]
+            r -= 1
+        else:
+            i += 1</code></pre>
+<h4>复杂度</h4>
+<p><strong>时间 \(O(n)\)</strong>（每步要么 <code>i</code> 右移，要么 <code>r</code> 左移，总计 \(n\) 步）；<strong>空间 \(O(1)\)</strong>。</p>
+<h4>逐行作用</h4>
+<ul>
+<li><strong>L2</strong>：<code>l</code> 维护 0 的右界，<code>r</code> 维护 2 的左界，<code>i</code> 为当前探测指针。
+</li>
+<li><strong>L4</strong>：只要待检区间 \([i, r]\) 非空就继续。
+</li>
+<li><strong>L5--L8</strong>：遇 0 与 <code>l</code> 交换；因换过来的一定是已查过的 1（或自身），故 <code>l, i</code> 同时右移。
+</li>
+<li><strong>L9--L11</strong>：遇 2 与 <code>r</code> 交换后只缩 <code>r</code>，留待下轮检查刚换来的数。
+</li>
+<li><strong>L12--L13</strong>：遇 1 留在中间区，<code>i</code> 直接前进。
+</li></ul>
+<h4>高频易错点</h4>
+<ol>
+<li><strong>遇 2 交换后误加 <code>i</code></strong>：从右边换来的可能是 0 或 2，跳过会漏排！
+</li>
+<li><strong>L4 误写 <code>i &lt; r</code></strong>：会漏检最后一个位于 <code>i == r</code> 的元素。
+</li></ol><footer><a href="index.html">返回全书目录</a></footer></main><script>if(innerWidth<=760)document.querySelector("#menu").open=false;</script></body></html>

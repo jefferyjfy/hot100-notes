@@ -1,0 +1,452 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 12 章 · 堆与 Top-K}
+
+% ============================================================
+% 第 12 章 第 1 页：本章全景与识别信号
+% ============================================================
+\begin{frame}[label=ch12]{第 12 章\quad 堆与 Top-K：只维护最关心的那几个最值}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{大白话理解（把它当成“VIP 席位榜单”）}
+      \footnotesize
+      全排序要花 $O(n \log n)$ 把所有人的名次都排出来；但很多题只关心\textbf{前 $k$ 名}或\textbf{动态插入时的中位数}。\par\smallskip
+      \textbf{堆（优先队列）}像一个自动把最值顶到门口的榜单：
+      \begin{itemize}
+        \item $O(1)$ 查看堆顶最值，$O(\log k)$ 插入或弹出；
+        \item 找\textbf{前 $k$ 大}，反而用\textbf{容量为 $k$ 的小顶堆}——堆顶是 $k$ 人里的“守门员（最弱者）”，新人比它强就顶掉它！
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号}
+      \footnotesize
+      \begin{itemize}
+        \item “第 $k$ 大 / 第 $k$ 小”、“前 $k$ 个高频元素”；
+        \item 数据源源不断到达（数据流），要求随时查询当前最值或中位数；
+        \item Python 内置 \texttt{heapq} 默认是\textbf{小顶堆}，大顶堆只需存\textbf{相反数 \texttt{-x}}。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \begin{exampleblock}{本章 3 道例题（由浅入深）}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.42}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{堆结构与核心考点} \\
+        \midrule
+        \hyperlink{q215}{\textbf{215. 第 K 个最大元素}} & 容量 $k$ 小顶堆：守门员机制，$O(n \log k)$ \\
+        \hyperlink{q347}{\textbf{347. 前 K 个高频元素}} & 哈希计数 + 容量 $k$ 小顶堆：按 \texttt{(freq, num)} 排序 \\
+        \hyperlink{q295}{\textbf{295. 数据流的中位数}} & 对顶堆（左大顶堆 + 右小顶堆）：$O(\log n)$ 维护中位数 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+    \medskip
+    \begin{block}{核心口诀}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Top-K 大用小顶堆，Top-K 小用大顶堆}（堆顶负责淘汰）；
+        \item \textbf{动态中位数用对顶堆}：左半大顶堆（取反）、右半小顶堆，始终保持左边比右边多 0 或 1 个。
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 12 章 第 2 页：通用思维框架与代码骨架
+% ============================================================
+\begin{frame}[fragile]{堆通用框架：容量 $k$ 守门员模板与 Python \texttt{heapq} 速查}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \textbf{\small\textcolor{ink}{Top-K 最大元素通用骨架（小顶堆）}}
+\begin{lstlisting}
+import heapq
+
+heap = []
+for x in nums:
+    if len(heap) < k:
+        heapq.heappush(heap, x)
+    elif x > heap[0]:
+        heapq.heapreplace(heap, x)
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L5--L6}：席位还没满 $k$ 个时，直接入堆占位。
+        \item \textbf{L7--L8}：席位已满且新人 \texttt{x} 严格大于守门员 \texttt{heap[0]}，用 \texttt{heapreplace} 一步完成弹出堆顶 + 压入新人。
+        \item 循环结束后，\texttt{heap} 里留下的就是最大的 $k$ 个数，堆顶 \texttt{heap[0]} 恰好是第 $k$ 大。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \begin{block}{Python \texttt{heapq} 必会操作}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.28}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{写法} & \textbf{作用与时间复杂度} \\
+        \midrule
+        \texttt{heap[0]} & 查看堆顶最小值，$O(1)$ \\
+        \texttt{heappush(h, x)} & 插入元素并维持堆序，$O(\log k)$ \\
+        \texttt{heappop(h)} & 弹出并返回最小值，$O(\log k)$ \\
+        \texttt{heapreplace(h, x)} & 先弹堆顶再压入 \texttt{x}，比两次调用更快 \\
+        \texttt{heapify(arr)} & 原地线性建堆，$O(n)$ \\
+        \bottomrule
+      \end{tabularx}
+    \end{block}
+    \begin{alertblock}{元组入堆注意事项}
+      \scriptsize
+      存 \texttt{(priority, item)} 时，Python 按元组第一维比较；若第一维相等会继续比较第二维，确保第二维可比较（如整数）或加入唯一序号防报错。
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch12}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 215 数组中的第 K 个最大元素 (1/2)
+% ============================================================
+\begin{frame}[label=q215]{215\quad 数组中的第 K 个最大元素（1/2：小顶堆守门员机制）}
+\textbf{\small 题意：}给定整数数组 \texttt{nums} 和整数 \texttt{k}，返回数组中\textbf{第 $k$ 个最大的元素}（排序后的第 $k$ 大，非去重第 $k$ 大）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么求“第 $k$ 大”要用“小顶堆”？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{误区}：建大顶堆弹出 $k$ 次也能做，但堆大小是 $n$，内存占 $O(n)$，不适合海量数据流。
+        \item \textbf{守门员直觉}：维护一个\textbf{只留前 $k$ 名}的小顶堆，堆顶 \texttt{heap[0]} 是这 $k$ 个强者里最弱的一个（门槛）。
+        \item 每来一个新数 \texttt{x}：若 \texttt{x <= heap[0]} 直接淘汰；若 \texttt{x > heap[0]} 就把守门员踢出去、换 \texttt{x} 进堆。扫完后守门员就是第 $k$ 大！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [3, 2, 1, 5, 6, 4], k = 2}}}\par
+    \vspace{2pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabularx}{\linewidth}{@{}cclX@{}}
+      \toprule
+      读入 \texttt{x} & 比较守门员 & 动作 & 堆内元素（堆顶居左） \\
+      \midrule
+      3 & 堆未满 & 入堆 & \texttt{[3]} \\
+      2 & 堆未满 & 入堆 & \texttt{[2, 3]} \\
+      1 & $1 \le 2$ & 直接忽略 & \texttt{[2, 3]} \\
+      5 & $5 > 2$ & 踢 2 换 5 & \texttt{[3, 5]} \\
+      6 & $6 > 3$ & 踢 3 换 6 & \texttt{[5, 6]} \\
+      4 & $4 \le 5$ & 直接忽略 & \texttt{[5, 6]} $\Rightarrow$ \textcolor{ink}{\textbf{堆顶 \texttt{5}}} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \footnotesize\textcolor{muted}{提示：若面试追问 $O(n)$ 期望时间解法，可补充基于快排划分的\textbf{快速选择（QuickSelect）}。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch12}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 215 数组中的第 K 个最大元素 (2/2)
+% ============================================================
+\begin{frame}[fragile]{215\quad 数组中的第 K 个最大元素（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}
+import heapq
+
+def findKthLargest(nums: list[int], k: int):
+    heap = []
+    for x in nums:
+        if len(heap) < k:
+            heapq.heappush(heap, x)
+        elif x > heap[0]:
+            heapq.heapreplace(heap, x)
+    return heap[0]
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n \log k)$}（每元素最多一次堆调整）；\textbf{空间 $O(k)$}（堆中最多存 $k$ 个元素）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4}：初始化空列表作为小顶堆，容量上限为 \texttt{k}。
+        \item \textbf{L6--L7}：前 \texttt{k} 个元素直接入堆填满席位。
+        \item \textbf{L8--L9}：后续元素只有严格大于堆顶门槛时，才替换掉当前最小值并下沉调整。
+        \item \textbf{L10}：遍历结束后，\texttt{heap[0]} 即为前 $k$ 大中最小的那个——第 $k$ 大元素。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{用大顶堆并限制容量为 $k$}：大顶堆堆顶是最大值，替换会把真正的最大值踢走，逻辑完全反了！
+        \item \textbf{堆为空时调用 \texttt{heapreplace}}：必须先通过 \texttt{len(heap) < k} 填满堆后再替换。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch12}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 347 前 K 个高频元素 (1/2)
+% ============================================================
+\begin{frame}[label=q347]{347\quad 前 K 个高频元素（1/2：频次统计 + 小顶堆）}
+\textbf{\small 题意：}给定整数数组 \texttt{nums} 和整数 \texttt{k}，返回其中出现频率\textbf{前 $k$ 高}的元素（任意顺序），要求优于 $O(n \log n)$。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{拆成两步：先数数，再 Top-K}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{哈希统计频次}：用 \texttt{Counter(nums)} 一遍扫描得到每个不同数字的出现次数 \texttt{(num, freq)}，耗时 $O(n)$。
+        \item \textbf{容量 $k$ 小顶堆筛选}：把二元组 \texttt{(freq, num)} 放入小顶堆（\textbf{频次放第一位}作为排序关键字）。堆满后只保留频次高于堆顶 \texttt{heap[0][0]} 的元素，耗时 $O(u \log k)$（$u \le n$ 为不同元素个数）。
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [1,1,1,2,2,3], k = 2}}}\par
+    \vspace{2pt}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cllX@{}}
+      \toprule
+      步 & \texttt{(freq, num)} & 动作 & 堆内元组（按 \texttt{freq} 排） \\
+      \midrule
+      统计 & \multicolumn{3}{l}{\texttt{Counter} $\Rightarrow$ \texttt{\{1: 3, 2: 2, 3: 1\}}} \\
+      1 & \texttt{(3, 1)} & 堆未满，入堆 & \texttt{[(3, 1)]} \\
+      2 & \texttt{(2, 2)} & 堆未满，入堆 & \texttt{[(2, 2), (3, 1)]} \\
+      3 & \texttt{(1, 3)} & $1 \le 2$，忽略 & \texttt{[(2, 2), (3, 1)]} \\
+      输出 & \multicolumn{3}{l}{取出每项的第二维 \texttt{num} $\Rightarrow$ \textcolor{ink}{\textbf{\texttt{[2, 1]}}}} \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch12}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 347 前 K 个高频元素 (2/2)
+% ============================================================
+\begin{frame}[fragile]{347\quad 前 K 个高频元素（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}
+from collections import Counter
+from heapq import heappush, heapreplace
+
+def topKFrequent(nums: list[int], k: int):
+    cnt = Counter(nums)
+    heap = []
+    for num, freq in cnt.items():
+        if len(heap) < k:
+            heappush(heap, (freq, num))
+        elif freq > heap[0][0]:
+            heapreplace(heap, (freq, num))
+    return [num for _, num in heap]
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n + u \log k)$}（$u$ 为不同数字个数，严格优于 $O(n \log n)$）；\textbf{空间 $O(n)$}（哈希表存频次）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L5}：\texttt{Counter} 统计每个数字的出现次数。
+        \item \textbf{L7--L11}：遍历所有 \texttt{(num, freq)}，用容量 $k$ 的小顶堆维护频次最高的前 $k$ 项；注意入堆元组写成 \texttt{(freq, num)}。
+        \item \textbf{L12}：列表推导提取堆中保留的 $k$ 个数字返回。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{把元组写成 \texttt{(num, freq)}（L9、L11）}：会变成按数字大小而非按频次排序，必须把 \texttt{freq} 放首位！
+        \item \textbf{漏写 \texttt{heap[0][0]} 的第二个下标（L10）}：\texttt{heap[0]} 是元组，直接和整数 \texttt{freq} 比较会报 \texttt{TypeError}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch12}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 295 数据流的中位数 (1/2)
+% ============================================================
+\begin{frame}[label=q295]{295\quad 数据流的中位数（1/2：对顶堆结构与平衡不变量）}
+\textbf{\small 题意：}设计数据结构支持两个操作：\texttt{addNum(num)} 从数据流添加一个整数；\texttt{findMedian()} 返回目前所有元素的\textbf{中位数}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{核心思路：把有序数组从中间劈成两个堆}
+      \footnotesize
+      中位数只关心\textbf{左半边最大值}和\textbf{右半边最小值}！用两个堆维护：
+      \begin{itemize}
+        \item \textbf{左堆 \texttt{lo}（大顶堆，存负值）}：存放较小的一半数，堆顶是左半最大；
+        \item \textbf{右堆 \texttt{hi}（小顶堆）}：存放较大的一半数，堆顶是右半最小。
+      \end{itemize}
+      \smallskip
+      \textbf{始终维持两个不变量}：
+      \begin{enumerate}
+        \item \textbf{有序性}：\texttt{lo} 中所有数 $\le$ \texttt{hi} 中所有数；
+        \item \textbf{平衡性}：\texttt{len(lo) == len(hi)} 或 \texttt{len(lo) == len(hi) + 1}。
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \textbf{\small\textcolor{ink}{对顶堆示意：已插入 \texttt{1, 2, 3, 5, 8}}}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.78]
+        \draw[fill=inklight, draw=inkmid, rounded corners=3pt] (0,0) rectangle (2.6,2.1);
+        \node[font=\scriptsize\bfseries, text=ink] at (1.3, 1.8) {左堆 \texttt{lo}（大顶堆）};
+        \node[font=\scriptsize, text=muted] at (1.3, 1.25) {\texttt{1, 2}};
+        \node[draw=ink, fill=inkhead, rounded corners=2pt, font=\scriptsize\bfseries, text=ink] (ltop) at (1.3, 0.55) {堆顶 \texttt{3}};
+
+        \draw[fill=inklight, draw=inkmid, rounded corners=3pt] (3.4,0) rectangle (6.0,2.1);
+        \node[font=\scriptsize\bfseries, text=ink] at (4.7, 1.8) {右堆 \texttt{hi}（小顶堆）};
+        \node[font=\scriptsize, text=muted] at (4.7, 1.25) {\texttt{8}};
+        \node[draw=ink, fill=inkhead, rounded corners=2pt, font=\scriptsize\bfseries, text=ink] (rtop) at (4.7, 0.55) {堆顶 \texttt{5}};
+
+        \draw[<->, ink, very thick] (2.68, 0.55) -- (3.32, 0.55);
+        \node[font=\tiny, text=ink] at (3.0, 0.92) {$\le$};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{精妙插入法（免分类讨论）：新数先入 \texttt{lo}，把 \texttt{lo} 的最大值倒进 \texttt{hi}（保有序）；若 \texttt{hi} 比 \texttt{lo} 多，再把 \texttt{hi} 的最小值倒回 \texttt{lo}（保平衡）。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch12}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 295 数据流的中位数 (2/2)
+% ============================================================
+\begin{frame}[fragile]{295\quad 数据流的中位数（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.51\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{8.0}\selectfont\color{black}]
+import heapq
+
+class MedianFinder:
+    def __init__(self):
+        self.lo = []
+        self.hi = []
+
+    def addNum(self, num: int) -> None:
+        heapq.heappush(self.lo, -num)
+        mx = -heapq.heappop(self.lo)
+        heapq.heappush(self.hi, mx)
+        if len(self.hi) > len(self.lo):
+            mn = heapq.heappop(self.hi)
+            heapq.heappush(self.lo, -mn)
+
+    def findMedian(self) -> float:
+        if len(self.lo) > len(self.hi):
+            return float(-self.lo[0])
+        return (-self.lo[0] + self.hi[0]) / 2
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{\texttt{addNum} 时间 $O(\log n)$}，\textbf{\texttt{findMedian} 时间 $O(1)$}；\textbf{空间 $O(n)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L5--L6}：\texttt{lo} 存相反数模拟大顶堆；\texttt{hi} 是标准小顶堆。
+        \item \textbf{L9--L11}：新数先过一遍 \texttt{lo}，将左半最大值转入 \texttt{hi}，确保 \texttt{lo} 所有元素 $\le$ \texttt{hi} 所有元素。
+        \item \textbf{L12--L14}：若右堆比左堆多 1 个，把右堆最小值转回左堆，恢复 \texttt{len(lo) >= len(hi)} 的平衡。
+        \item \textbf{L17--L19}：总数为奇数直接返回左堆顶 \texttt{-lo[0]}；偶数返回两堆顶平均值。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{忘记对 \texttt{lo} 的进出元素取负号（L9、L10、L14、L18、L19）}：Python \texttt{heapq} 只有小顶堆，存和取都必须加负号。
+        \item \textbf{直接按数量决定放左堆还是右堆}：容易破坏“左堆 $\le$ 右堆”的有序性；先“过左转右”再平衡最稳妥。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch12}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

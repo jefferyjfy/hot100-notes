@@ -1,0 +1,885 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 13 章：贪心与位运算数学技巧}
+
+% ============================================================
+% 第 1 页：本章全景与识别信号
+% ============================================================
+\begin{frame}[label=ch13]{第 13 章\quad 贪心与位运算数学技巧：局部最优与 $O(1)$ 空间巧解}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{大白话理解}
+      \footnotesize
+      本章汇集两类“代码极短、思路极巧”的高频题：
+      \begin{itemize}
+        \item \textbf{贪心算法}：每一步只做当下最有利的选择（如维持\textbf{历史最低价}、\textbf{最远可达边界}），不用回溯也不用 DP 表，一次扫描出答案。
+        \item \textbf{位运算与数学技巧}：当题目卡死 \textbf{$O(1)$ 额外空间} 且不允许排序/修改数组时，用\textbf{异或抵消}、\textbf{摩尔投票}、\textbf{字典序规律}或\textbf{快慢指针判环}破局。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号}
+      \footnotesize
+      \begin{itemize}
+        \item 问\textbf{能否到达 / 最少跳几步 / 最多切几段} $\to$ 维护\textbf{最远边界}贪心；
+        \item 要求\textbf{线性时间 + $O(1)$ 空间}找唯一数、众数、重复数 $\to$ 异或 / 投票 / 判环；
+        \item 要求\textbf{原地}求下一个字典序排列 $\to$ 找拐点 + 交换 + 反转后缀。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \begin{exampleblock}{本章 8 道例题（循序渐进）}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.22}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{核心模型与技巧} \\
+        \midrule
+        \hyperlink{q121}{\textbf{121. 买卖股票最佳时机}} & 维护历史最低价，单次扫描算利润 \\
+        \hyperlink{q55}{\textbf{55. 跳跃游戏}} & 贪心维护最远可达下标 \texttt{far} \\
+        \hyperlink{q45}{\textbf{45. 跳跃游戏 II}} & 分层贪心：到达当前步边界才加步 \\
+        \hyperlink{q763}{\textbf{763. 划分字母区间}} & 字符最远位置撑大右界，重合即切 \\
+        \hyperlink{q136}{\textbf{136. 只出现一次的数字}} & 异或归零律 $a \oplus a = 0$ 消成对数 \\
+        \hyperlink{q169}{\textbf{169. 多数元素}} & 摩尔投票：不同数一换一拼消耗 \\
+        \hyperlink{q31}{\textbf{31. 下一个排列}} & 找右起首升序点 + 交换 + 反转后缀 \\
+        \hyperlink{q287}{\textbf{287. 寻找重复数}} & 数组建图 $i\to \text{nums}[i]$，Floyd 找环口 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 2 页：通用思维框架与代码骨架
+% ============================================================
+\begin{frame}[fragile]{贪心与数学巧解通用框架：抓住不变量与覆盖边界}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{解题 3 步思考法}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{贪心先找“单调不变量”}：
+          \begin{itemize}
+            \item 股票题：维护前缀最小值 \texttt{min\_p}；
+            \item 跳跃/区间划分：维护\textbf{当前最远覆盖边界} \texttt{far}；
+            \item 求最少步数：用 \texttt{end} 锁住当前一步的边界，边走边预计算下一步的 \texttt{far}。
+          \end{itemize}
+        \item \textbf{验证局部最优能否导出全局最优}：只要覆盖范围连续无空洞，选最远边界就不会漏掉更优解。
+        \item \textbf{遇 $O(1)$ 空间限制转数学结构}：成对出现想\textbf{异或}，过半众数想\textbf{抵消计数}，值域 $[1,n]$ 重复数想\textbf{链表找环}。
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{贪心“最远覆盖边界”通用骨架}}
+\begin{lstlisting}
+far = 0
+end = 0
+steps = 0
+
+for i in range(n - 1):
+    far = max(far, i + nums[i])
+    if i == end:
+        steps += 1
+        end = far
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L1--L3}：\texttt{far} 为全局最远可达，\texttt{end} 为当前段/当前步右边界。
+        \item \textbf{L6}：遍历过程持续扩张最远覆盖边界（跳跃游戏、划分字母区间同源）。
+        \item \textbf{L7--L9}：走到边界 \texttt{end} 才结算一次（计步或切分一段），再把边界推进到 \texttt{far}。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 例题 1：121 买卖股票的最佳时机（1/2）
+% ============================================================
+\begin{frame}[label=q121]{121\quad 买卖股票的最佳时机（1/2：思路与推演）}
+\textbf{\small 题意：}给定每日股价数组 \texttt{prices}，只能\textbf{买一次、卖一次}（先买后卖），求最大利润；若无法盈利返回 \texttt{0}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{暴力痛点与贪心直觉}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力}：枚举所有买入日 $i$ 与卖出日 $j>i$，时间 $O(n^2)$。
+        \item \textbf{贪心直觉}：假如决定在\textbf{第 $i$ 天卖出}，要想赚最多，买入价一定是\textbf{前 $i$ 天里的历史最低价}！
+        \item 只需从左到右扫一遍，同步维护两个变量：
+          \begin{enumerate}
+            \item \texttt{min\_p}：截至今天见过的最低股价；
+            \item \texttt{best}：截至今天能拿到的最大利润 \texttt{max(best, p - min\_p)}。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{prices = [7, 1, 5, 3, 6, 4]}}}\par
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      天 & 股价 $p$ & \texttt{min\_p} & $p-\texttt{min\_p}$ & \texttt{best} 说明 \\
+      \midrule
+      0 & 7 & 7 & 0 & 初始化最低价 7 \\
+      1 & 1 & \textcolor{ink}{\textbf{1}} & 0 & 发现更低买入点 1 \\
+      2 & 5 & 1 & 4 & 卖出赚 4，\texttt{best=4} \\
+      3 & 3 & 1 & 2 & 不如 4，保持 4 \\
+      4 & 6 & 1 & \textcolor{ink}{\textbf{5}} & 1 买 6 卖，\texttt{best=5} \\
+      5 & 4 & 1 & 3 & 结束，返回 \textcolor{ink}{\textbf{5}} \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 1：121 买卖股票的最佳时机（2/2）
+% ============================================================
+\begin{frame}[fragile]{121\quad 买卖股票的最佳时机（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def maxProfit(prices: list[int]) -> int:
+    min_p = float('inf')
+    best = 0
+
+    for p in prices:
+        if p < min_p:
+            min_p = p
+        elif p - min_p > best:
+            best = p - min_p
+
+    return best
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（一次线性扫描）；\textbf{空间 $O(1)$}（仅维护两个标量）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：最低买入价初始化为正无穷，最大利润初始化为 \texttt{0}（不交易即 0）。
+        \item \textbf{L6--L7}：遇到更低股价时刷新历史最低价 \texttt{min\_p}。
+        \item \textbf{L8--L9}：否则尝试当天卖出，若利润超过 \texttt{best} 则更新。
+        \item \textbf{L11}：返回全局最大利润。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{禁止先卖后买}：单向从左向右扫天然保证买入日在卖出日之前，切勿直接用全局最大值减最小值。
+        \item \textbf{单调递减数组}：\texttt{best} 初值必须为 \texttt{0} 而非负无穷，保证亏钱时不交易返回 0。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2：55 跳跃游戏（1/2）
+% ============================================================
+\begin{frame}[label=q55]{55\quad 跳跃游戏（1/2：思路与推演）}
+\textbf{\small 题意：}给定非负整数数组 \texttt{nums}，初始在下标 \texttt{0}，\texttt{nums[i]} 表示从 \texttt{i} 最多能向右跳的步数，判断能否到达最后一个下标。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么不需要记录具体怎么跳？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力/DP}：枚举每一步落点，时间 $O(n^2)$。
+        \item \textbf{贪心核心}：不需要关心落脚点组合，只要关心\textbf{目前最远能覆盖到哪一格 \texttt{far}}。
+        \item 只要某个下标 $i \le \texttt{far}$，说明 $i$ 一定能走到，于是可以把最远边界更新为 $\max(\texttt{far},\; i + \texttt{nums}[i])$。
+        \item 一旦发现 $i > \texttt{far}$，说明前面所有格子都跨不过 $i$，直接返回 \texttt{False}！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{反例推演：\texttt{nums = [3, 2, 1, 0, 4]}}}\par
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      $i$ & \texttt{nums[i]} & $i \le \texttt{far}$? & 新 \texttt{far} & 状态说明 \\
+      \midrule
+      0 & 3 & 是 ($0\le 0$) & 3 & 覆盖区间 $[0, 3]$ \\
+      1 & 2 & 是 ($1\le 3$) & 3 & $1+2=3$，未突破 \\
+      2 & 1 & 是 ($2\le 3$) & 3 & $2+1=3$，未突破 \\
+      3 & 0 & 是 ($3\le 3$) & 3 & $3+0=3$，卡在 3 \\
+      4 & 4 & \textcolor{ink}{\textbf{否 ($4>3$)}} & — & 无法到达下标 4，返 \texttt{False} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{ink}{\footnotesize 提前剪枝：一旦 \texttt{far >= n - 1}，即可立刻返回 \texttt{True}。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2：55 跳跃游戏（2/2）
+% ============================================================
+\begin{frame}[fragile]{55\quad 跳跃游戏（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def canJump(nums: list[int]) -> bool:
+    far = 0
+    last = len(nums) - 1
+
+    for i, step in enumerate(nums):
+        if i > far:
+            return False
+        far = max(far, i + step)
+        if far >= last:
+            return True
+
+    return True
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（单次扫描）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：\texttt{far} 记录当前最远可达下标，\texttt{last} 为终点下标。
+        \item \textbf{L6--L7}：若当前位置 $i$ 已超出 \texttt{far}，说明前面断档了，直接失败。
+        \item \textbf{L8}：用从 $i$ 起跳能到达的位置 \texttt{i + step} 扩张 \texttt{far}。
+        \item \textbf{L9--L10}：只要覆盖到终点即可提前返回 \texttt{True}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{先判断 \texttt{i > far} 再更新 \texttt{far}}：若颠倒顺序，会在不可达的格子上错误起跳。
+        \item \textbf{单元素数组 \texttt{[0]}}：起点即终点，L9 处 $0 \ge 0$ 正确返回 \texttt{True}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 3：45 跳跃游戏 II（1/2）
+% ============================================================
+\begin{frame}[label=q45]{45\quad 跳跃游戏 II（1/2：思路与分层图解）}
+\textbf{\small 题意：}保证一定能到达终点，求从下标 \texttt{0} 跳到最后下标的\textbf{最少跳跃次数}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{思路：按“步数层”扩张边界}
+      \footnotesize
+      \begin{itemize}
+        \item 把每一步能到达的区间看作一层：\textbf{当前层右边界}记为 \texttt{end}。
+        \item 在走完当前层（$i$ 从左走到 \texttt{end}）的途中，不断统计\textbf{下一层最远能跳到哪}：\texttt{far = max(far, i + nums[i])}。
+        \item 只有当 $i$ 真正走到 \texttt{end} 时，说明当前这一步已用尽，必须\textbf{被迫再跳一步}：\texttt{steps += 1}，并把边界推进到 \texttt{end = far}。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{分层图解：\texttt{nums = [2, 3, 1, 1, 4]}}}\par
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.82]
+        \foreach \i/\v in {0/2,1/3,2/1,3/1,4/4}{
+          \draw[fill=codebg,draw=codeframe] (\i*1.1,0) rectangle ++(0.9,0.7);
+          \node at (\i*1.1+0.45,0.35) {\small\bfseries \v};
+          \node[muted,font=\scriptsize] at (\i*1.1+0.45,-0.25) {$i=\i$};
+        }
+        \draw[very thick,ink,rounded corners=2pt] (-0.06,-0.06) rectangle (0.96,0.76);
+        \node[ink,font=\scriptsize\bfseries] at (0.45,1.05) {第0层 end=0};
+        \draw[very thick,inkmid,rounded corners=2pt] (1.04,-0.06) rectangle (3.16,0.76);
+        \node[inkmid,font=\scriptsize\bfseries] at (2.1,1.05) {第1步区间 [1,2]};
+        \draw[-{Stealth},thick,ink] (0.45,0.76) to[bend left=22] (2.65,0.76);
+        \draw[-{Stealth},thick,inkmid] (1.55,-0.45) to[bend right=24] (4.85,-0.45);
+        \node[inkmid,font=\scriptsize] at (3.2,-1.18) {第2步最远 far=1+3=4（达终点）};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{扫描到 $i=0$（\texttt{end=0}）加第 1 步，\texttt{end} 变 2；扫过 $i=1,2$ 算出 \texttt{far=4}，在 $i=2$ 加第 2 步，结束。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 3：45 跳跃游戏 II（2/2）
+% ============================================================
+\begin{frame}[fragile]{45\quad 跳跃游戏 II（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def jump(nums: list[int]) -> int:
+    steps = 0
+    end = 0
+    far = 0
+
+    for i in range(len(nums) - 1):
+        far = max(far, i + nums[i])
+        if i == end:
+            steps += 1
+            end = far
+
+    return steps
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（一次遍历）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L4}：\texttt{steps} 为步数，\texttt{end} 为当前步最右边界，\texttt{far} 为下一步最远位置。
+        \item \textbf{L6}：只循环到 \texttt{len(nums) - 2}（倒数第二格），不在终点起跳。
+        \item \textbf{L7}：在当前步覆盖区间内持续刷新下一步最远点 \texttt{far}。
+        \item \textbf{L8--L10}：到达当前边界 \texttt{end} 时必须跳出下一步，更新新边界。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{循环上界必须是 \texttt{n - 1}}：若写 \texttt{range(n)}，当 \texttt{end} 恰好等于终点 \texttt{n - 1} 时会在终点白白多加 1 步。
+        \item \textbf{单元素数组}：\texttt{range(0)} 不进循环，直接返回 \texttt{0} 步，完全正确。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 4：763 划分字母区间（1/2）
+% ============================================================
+\begin{frame}[label=q763]{763\quad 划分字母区间（1/2：思路与推演）}
+\textbf{\small 题意：}把字符串 \texttt{s} 划分为尽可能多的片段，使\textbf{同一字母最多只出现在一个片段}中，返回各片段长度列表。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{思路：每个字母的“最远归宿”}
+      \footnotesize
+      \begin{itemize}
+        \item 如果当前片段包含了字母 \texttt{'a'}，那这一段至少得拉长到\textbf{\texttt{'a'} 在全串最后出现的位置} \texttt{last['a']}。
+        \item 在走向 \texttt{end} 的途中，沿路遇到的每个新字母又可能把 \texttt{end} 往右撑得更远：\texttt{end = max(end, last[ch])}。
+        \item 直到指针 \texttt{i == end}，说明段内\textbf{所有字母在后面都不再出现}，立刻在此切一刀！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{s = "abacdc"}}}\par
+    \vspace{2pt}
+    \footnotesize
+    先扫一遍得 \texttt{last = \{a:2, b:1, c:5, d:4\}}：\par
+    \vspace{3pt}
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      $i$ & 字符 & \texttt{last[ch]} & \texttt{end} & 说明 \\
+      \midrule
+      0 & \texttt{a} & 2 & 2 & 至少要包到下标 2 \\
+      1 & \texttt{b} & 1 & 2 & $\max(2,1)=2$ \\
+      2 & \texttt{a} & 2 & \textcolor{ink}{\textbf{2}} & $i==\texttt{end}$，切出 \texttt{"aba"}（长 3） \\
+      3 & \texttt{c} & 5 & 5 & 新段起点 \texttt{start=3}，包到 5 \\
+      4 & \texttt{d} & 4 & 5 & $\max(5,4)=5$ \\
+      5 & \texttt{c} & 5 & \textcolor{ink}{\textbf{5}} & $i==\texttt{end}$，切出 \texttt{"cdc"}（长 3） \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 4：763 划分字母区间（2/2）
+% ============================================================
+\begin{frame}[fragile]{763\quad 划分字母区间（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def partitionLabels(s: str) -> list[int]:
+    last = {ch: i for i, ch in enumerate(s)}
+    res = []
+    start = end = 0
+
+    for i, ch in enumerate(s):
+        end = max(end, last[ch])
+        if i == end:
+            res.append(end - start + 1)
+            start = i + 1
+
+    return res
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（两遍线性扫描）；\textbf{空间 $O(|\Sigma|)$}（最多 26 个小写字母）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：字典推导覆盖写入，记录每个字符最后一次出现的下标。
+        \item \textbf{L4}：\texttt{start} 为当前片段起点，\texttt{end} 为当前片段必须到达的最远右界。
+        \item \textbf{L7}：贪心撑大当前片段右边界。
+        \item \textbf{L8--L10}：走到右边界即切分，记录长度 \texttt{end - start + 1}，并把下一段起点设为 \texttt{i + 1}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{片段长度公式}：闭区间 \texttt{[start, end]} 的长度是 \texttt{end - start + 1}，别漏 \texttt{+ 1}。
+        \item \textbf{与 45 题的共性}：本质都是维护 \texttt{max} 边界，走到边界时结算。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 5：136 只出现一次的数字（1/2）
+% ============================================================
+\begin{frame}[label=q136]{136\quad 只出现一次的数字（1/2：异或性质与推演）}
+\textbf{\small 题意：}非空整数数组中，除了某个元素只出现一次外，其余每个元素均出现两次。要求 \textbf{$O(n)$ 时间、$O(1)$ 空间}找出它。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{异或（\texttt{\^{}}）的三大黄金性质}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{归零律}：$a \oplus a = 0$（相同数两两抵消）；
+        \item \textbf{恒等律}：$a \oplus 0 = a$（任何数异或 0 不变）；
+        \item \textbf{交换结合律}：$a \oplus b \oplus a = (a \oplus a) \oplus b = 0 \oplus b = b$。
+      \end{enumerate}
+      \smallskip
+      把数组中\textbf{所有数全部异或起来}，成对出现的数无论相隔多远都会自动抵消为 0，最后剩下的就是唯一落单的数！
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [4, 1, 2, 1, 2]}}}\par
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabularx}{\linewidth}{@{}cccX@{}}
+      \toprule
+      当前 $x$ & 二进制 & 异或后 \texttt{ans} & 二进制变化 \\
+      \midrule
+      初值 & \texttt{000} & 0 & 初始 0 \\
+      4 & \texttt{100} & 4 & \texttt{000 \^{} 100 = 100} \\
+      1 & \texttt{001} & 5 & \texttt{100 \^{} 001 = 101} \\
+      2 & \texttt{010} & 7 & \texttt{101 \^{} 010 = 111} \\
+      1 & \texttt{001} & 6 & \texttt{111 \^{} 001 = 110}（1 抵消） \\
+      2 & \texttt{010} & \textcolor{ink}{\textbf{4}} & \texttt{110 \^{} 010 = 100}（2 抵消） \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 5：136 只出现一次的数字（2/2）
+% ============================================================
+\begin{frame}[fragile]{136\quad 只出现一次的数字（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def singleNumber(nums: list[int]) -> int:
+    ans = 0
+    for x in nums:
+        ans ^= x
+    return ans
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（一次遍历）；\textbf{空间 $O(1)$}（完全满足不使用额外集合/哈希表的要求）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：\texttt{ans} 初始化为 \texttt{0}（异或运算的单位元）。
+        \item \textbf{L3--L4}：将每个元素依次与 \texttt{ans} 异或，成对元素互相归零。
+        \item \textbf{L5}：最终留下的 \texttt{ans} 即为只出现一次的数字。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点与扩展}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{负数同样适用}：Python 整数按补码无限位宽异或，对负数依然满足 $a \oplus a = 0$。
+        \item \textbf{前提注意}：本技巧只适用于“其余数出现\textbf{偶数次}”；若出现三次则需按位统计模 3。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 6：169 多数元素（1/2）
+% ============================================================
+\begin{frame}[label=q169]{169\quad 多数元素（1/2：摩尔投票直觉与推演）}
+\textbf{\small 题意：}找出数组中出现次数\textbf{严格大于 $\lfloor n/2 \rfloor$} 的多数元素（题目保证一定存在），要求 $O(n)$ 时间、$O(1)$ 空间。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{大白话：不同阵营“一换一”}
+      \footnotesize
+      \begin{itemize}
+        \item 想象每个数字代表一个阵营的士兵：
+          \begin{itemize}
+            \item 遇到\textbf{同阵营}，人数 \texttt{votes += 1}；
+            \item 遇到\textbf{敌对阵营}，一换一抵消 \texttt{votes -= 1}；
+            \item 一旦 \texttt{votes == 0}，场上清空，下一个数成为新擂主 \texttt{cand}。
+          \end{itemize}
+        \item \textbf{为什么必胜？}多数元素人数超过总数一半，即使所有其他阵营联手一换一，最后站着的也一定是多数元素！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [2, 2, 1, 1, 1, 2, 2]}}}\par
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.20}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      $x$ & 擂主 \texttt{cand} & \texttt{votes} & 动作说明 \\
+      \midrule
+      2 & 2 & 1 & \texttt{votes==0}，2 登台 \\
+      2 & 2 & 2 & 同阵营，+1 \\
+      1 & 2 & 1 & 不同阵营，抵消 -1 \\
+      1 & 2 & 0 & 抵消归零 \\
+      1 & 1 & 1 & \texttt{votes==0}，1 登台 \\
+      2 & 1 & 0 & 抵消归零 \\
+      2 & \textcolor{ink}{\textbf{2}} & 1 & \texttt{votes==0}，2 登台获胜 \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 6：169 多数元素（2/2）
+% ============================================================
+\begin{frame}[fragile]{169\quad 多数元素（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def majorityElement(nums: list[int]) -> int:
+    cand = 0
+    votes = 0
+
+    for x in nums:
+        if votes == 0:
+            cand = x
+        votes += 1 if x == cand else -1
+
+    return cand
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（一次遍历）；\textbf{空间 $O(1)$}（比排序 $O(n\log n)$ 和哈希表 $O(n)$ 更优）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：\texttt{cand} 记录当前候选人，\texttt{votes} 记录当前净票数。
+        \item \textbf{L6--L7}：净票数归零时，把当前元素 \texttt{x} 设为新候选人。
+        \item \textbf{L8}：与候选人相同加 1 票，不同减 1 票。
+        \item \textbf{L10}：题目保证存在多数元素，直接返回 \texttt{cand}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{L6 和 L8 顺序}：必须先在 \texttt{votes == 0} 时换人，再执行 L8（让新候选人票数立刻变成 1）。
+        \item \textbf{若不保证存在众数}：需在最后再扫一遍数组验证 \texttt{cand} 出现次数是否 $> n/2$。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 7：31 下一个排列（1/2）
+% ============================================================
+\begin{frame}[label=q31]{31\quad 下一个排列（1/2：字典序三步法与推演）}
+\textbf{\small 题意：}\textbf{原地}把数组修改为字典序上的\textbf{下一个更大排列}；若已是最大（全降序），则重排为最小排列（全升序）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{核心：让增幅“尽量靠右、尽量小”}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{找拐点 $i$}：从右向左找第一个满足 \texttt{nums[i] < nums[i+1]} 的位置（此时 \texttt{i+1..n-1} 必为降序，无法内部变大）。
+        \item \textbf{找最小大数 $j$ 并交换}：若 $i \ge 0$，在右侧降序段中从右向左找第一个 \texttt{nums[j] > nums[i]}，交换 \texttt{nums[i], nums[j]}。
+        \item \textbf{反转后缀}：交换后 \texttt{i+1..n-1} 仍保持降序，将其\textbf{双指针反转成升序}，即得最小增幅。
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{[1, 2, 3, 6, 5, 4]}}}\par
+    \vspace{4pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabularx}{\linewidth}{@{}lX@{}}
+      \toprule
+      \textbf{步骤} & \textbf{数组状态与说明} \\
+      \midrule
+      原数组 & \texttt{[1, 2, \textbf{3}, 6, 5, 4]} \\
+      1. 找拐点 & 右起 \texttt{6>5>4} 降序，首个升序 \texttt{3<6}，$i=2$ \\
+      2. 找 $j$ 交换 & 右侧比 \texttt{3} 大的最小数是 \texttt{4}（$j=5$），交换得 \texttt{[1, 2, \textbf{4}, 6, 5, \textbf{3}]} \\
+      3. 反转后缀 & 反转 \texttt{[6, 5, 3]} $\to$ \texttt{[3, 5, 6]} \\
+      \textbf{结果} & \textcolor{ink}{\textbf{\texttt{[1, 2, 4, 3, 5, 6]}}} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{muted}{\scriptsize 特例：全降序如 \texttt{[3,2,1]} 时 $i=-1$，跳过第 2 步，直接反转整个数组得 \texttt{[1,2,3]}。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 7：31 下一个排列（2/2）
+% ============================================================
+\begin{frame}[fragile]{31\quad 下一个排列（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont\color{black}]
+def nextPermutation(nums: list[int]) -> None:
+    n = len(nums)
+    i = n - 2
+    while i >= 0 and nums[i] >= nums[i + 1]:
+        i -= 1
+
+    if i >= 0:
+        j = n - 1
+        while nums[j] <= nums[i]:
+            j -= 1
+        nums[i], nums[j] = nums[j], nums[i]
+
+    l, r = i + 1, n - 1
+    while l < r:
+        nums[l], nums[r] = nums[r], nums[l]
+        l += 1
+        r -= 1
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}；\textbf{空间 $O(1)$}（原地修改）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L3--L5}：从右向左跳过非递减段，定位首个 \texttt{nums[i] < nums[i+1]}。
+        \item \textbf{L7--L11}：若存在拐点，在右侧降序段从右找首个严格大于 \texttt{nums[i]} 的元素并交换。
+        \item \textbf{L13--L17}：双指针原地反转后缀 \texttt{nums[i+1:]}；若全降序则 $i=-1$，正好反转全数组。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{严格不等号}：L4 用 \texttt{>=}、L9 用 \texttt{<=}，有重复数字时（如 \texttt{[1,5,1]}）才能跳过相等元素，不会原地死循环或无变化。
+        \item \textbf{不需排序后缀}：交换后后缀仍是降序，直接 $O(n)$ 反转即可。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 8：287 寻找重复数（1/2）
+% ============================================================
+\begin{frame}[label=q287]{287\quad 寻找重复数（1/2：数组转链表与 Floyd 判环）}
+\textbf{\small 题意：}长度为 $n+1$ 的数组，元素都在 $[1, n]$ 内且只有一个数重复。要求\textbf{不修改原数组}、\textbf{$O(1)$ 空间}找出重复数。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{神来之笔：把数组看成静态链表}
+      \footnotesize
+      \begin{itemize}
+        \item 从下标 0 出发，把每个位置指向它的值：\texttt{i $\to$ nums[i]}。
+        \item 因为所有值在 $[1,n]$，下标 0 永远不会有入边；而\textbf{重复数至少有两个下标指向它}，因此从 0 出发必然进入一个\textbf{带环链表}，\textbf{环的入口就是重复数}！
+        \item 直接套用 \textbf{142 环形链表 II} 的 Floyd 快慢指针：
+          \begin{enumerate}
+            \item 慢走 1 步、快走 2 步，直到环内相遇；
+            \item \texttt{slow} 回到起点 \texttt{0}，两人同速各走 1 步，再次相遇点即环入口。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{图解：\texttt{nums = [1, 3, 4, 2, 2]}}}\par
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[
+        node distance=0.85cm,
+        nd/.style={circle,draw=ink,fill=codebg,minimum size=0.62cm,font=\scriptsize\bfseries},
+        hl/.style={circle,draw=ink,fill=inkhead,minimum size=0.62cm,font=\scriptsize\bfseries,text=ink}
+      ]
+        \node[nd] (n0) {0};
+        \node[nd,right=of n0] (n1) {1};
+        \node[nd,right=of n1] (n3) {3};
+        \node[hl,right=of n3] (n2) {2};
+        \node[nd,below=0.85cm of n2] (n4) {4};
+        \draw[-{Stealth},thick,ink] (n0) -- (n1);
+        \draw[-{Stealth},thick,ink] (n1) -- (n3);
+        \draw[-{Stealth},thick,ink] (n3) -- (n2);
+        \draw[-{Stealth},thick,inkmid] (n2) to[bend left=25] (n4);
+        \draw[-{Stealth},thick,inkmid] (n4) to[bend left=25] (n2);
+        \node[ink,font=\scriptsize\bfseries,above=0.18cm of n2] {环入口 = 2};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{路径：$0 \to 1 \to 3 \to \mathbf{2} \to 4 \to \mathbf{2} \to \dots$，下标 3 和 4 都指向 2，故 2 为环入口即重复数。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 8：287 寻找重复数（2/2）
+% ============================================================
+\begin{frame}[fragile]{287\quad 寻找重复数（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+def findDuplicate(nums: list[int]) -> int:
+    slow = nums[0]
+    fast = nums[nums[0]]
+
+    while slow != fast:
+        slow = nums[slow]
+        fast = nums[nums[fast]]
+
+    slow = 0
+    while slow != fast:
+        slow = nums[slow]
+        fast = nums[fast]
+
+    return slow
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}；\textbf{空间 $O(1)$}，且全程不修改 \texttt{nums}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L3}：等价于先从 0 出发走 1 步和 2 步，避免 \texttt{while} 初始就相等跳出。
+        \item \textbf{L5--L7}：阶段一，慢指针每次 1 步、快指针每次 2 步，直到环内相遇。
+        \item \textbf{L9--L12}：阶段二，\texttt{slow} 回到起点 0，双指针同速前进，相遇处即环入口。
+        \item \textbf{L14}：返回重复数 \texttt{slow}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{L9 必须回到 \texttt{0} 而非 \texttt{nums[0]}}：因为阶段一相当于从节点 \texttt{0} 开始计步（第 1 步到 \texttt{nums[0]}）。
+        \item \textbf{不可用求和公式}：重复数可能出现 3 次以上（如 \texttt{[2,2,2,2]}），不能用总和减 $1..n$。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch13}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

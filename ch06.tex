@@ -1,0 +1,1631 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 6 章：链表高频套路}
+
+% ============================================================
+% 第 6 章第 1 页：全景与识别信号（14 题紧凑两栏表）
+% ============================================================
+\begin{frame}[label=ch06]{链表高频套路：虚拟头节点、快慢指针与不断链改指针}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.39\textwidth}
+    \begin{block}{大白话理解}
+      \footnotesize
+      链表不能像数组那样按索引 \texttt{a[i]} 随机访问，所有操作都围绕\textbf{指针移动与重连}。\par\smallskip
+      写对链表题只靠 3 招：
+      \begin{itemize}
+        \item \textbf{虚拟头节点 \texttt{dummy}}：把“改头节点”变成普通中间节点操作；
+        \item \textbf{快慢双指针}：一次遍历找中点、判环、定位倒数第 $k$ 个；
+        \item \textbf{先存后改}：修改 \texttt{cur.next} 前先用 \texttt{nxt} 存下后继，绝不断链。
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号}
+      \scriptsize
+      \begin{itemize}
+        \item 翻转、合并、删除、两两/K组交换 $\to$ \texttt{dummy}；
+        \item 找中点、回文、判环、倒数第 $n$ $\to$ 快慢指针；
+        \item $O(1)$ 查改且按访问序淘汰 $\to$ 哈希 + 双向链表。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.58\textwidth}
+    \begin{exampleblock}{本章 14 道例题（点击跳转）}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.22}
+      \begin{tabularx}{\linewidth}{@{}lX|lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{核心套路} & \textbf{题目} & \textbf{核心套路} \\
+        \midrule
+        \hyperlink{q160}{\textbf{160. 相交}} & 双指针走对方路 & \hyperlink{q19}{\textbf{19. 删倒数N}} & \texttt{dummy}+快先走 \\
+        \hyperlink{q206}{\textbf{206. 反转}} & 三指针原地改向 & \hyperlink{q24}{\textbf{24. 两两交换}} & \texttt{dummy}+四步重连 \\
+        \hyperlink{q234}{\textbf{234. 回文}} & 找中点+反转半段 & \hyperlink{q25}{\textbf{25. K组翻转}} & 分组定位+区间反转 \\
+        \hyperlink{q141}{\textbf{141. 判环}} & 快慢指针相遇 & \hyperlink{q138}{\textbf{138. 随机复制}} & 哈希映射旧到新 \\
+        \hyperlink{q142}{\textbf{142. 环入口}} & 相遇后同速找点 & \hyperlink{q148}{\textbf{148. 排序链表}} & 快慢断链+归并 \\
+        \hyperlink{q21}{\textbf{21. 合并两条}} & \texttt{dummy} 穿针引线 & \hyperlink{q23}{\textbf{23. 合并K条}} & 最小堆维护表头 \\
+        \hyperlink{q2}{\textbf{2. 两数相加}} & 模拟竖式+进位 & \hyperlink{q146}{\textbf{146. LRU缓存}} & 哈希+双向链表 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+    \smallskip
+    \begin{center}
+      \begin{tikzpicture}[scale=0.72, node distance=0.55cm]
+        \tikzset{nd/.style={draw=ink,fill=codebg,rounded corners=2pt,minimum width=0.85cm,minimum height=0.45cm,font=\scriptsize}}
+        \node[nd,fill=inkhead,text=ink] (d) {\texttt{dummy}};
+        \node[nd,right=of d] (a) {\texttt{1}};
+        \node[nd,right=of a] (b) {\texttt{2}};
+        \node[nd,right=of b] (c) {\texttt{3}};
+        \node[right=0.45cm of c,font=\scriptsize,muted] (n) {\texttt{None}};
+        \draw[-{Stealth},thick,ink] (d) -- (a);
+        \draw[-{Stealth},thick,ink] (a) -- (b);
+        \draw[-{Stealth},thick,ink] (b) -- (c);
+        \draw[-{Stealth},thick,ink] (c) -- (n);
+      \end{tikzpicture}
+    \end{center}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 6 章第 2 页：通用思维框架与代码骨架
+% ============================================================
+\begin{frame}[fragile]{链表通用思维框架：三大法宝与不断链骨架}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{写链表代码前的 3 个检查}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{头节点会不会变？} 只要可能删头、换头、新建链表，立刻先建 \texttt{dummy = ListNode(0, head)}，最后返回 \texttt{dummy.next}。
+        \item \textbf{快慢指针防空指针}：循环条件必须写 \texttt{while fast and fast.next:}，避免 \texttt{fast.next.next} 报错。
+        \item \textbf{改指针三步口诀}：
+          \begin{itemize}
+            \item 先用 \texttt{nxt = cur.next} 备份后继；
+            \item 再改 \texttt{cur.next = prev}；
+            \item 最后整体右移 \texttt{prev, cur = cur, nxt}。
+          \end{itemize}
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{原地反转与找中点核心骨架}}
+\begin{lstlisting}
+def reverse(head):
+    prev, cur = None, head
+    while cur:
+        nxt = cur.next
+        cur.next = prev
+        prev, cur = cur, nxt
+    return prev
+
+def find_mid(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L6}：反转三步曲；循环结束时 \texttt{prev} 指向新表头。
+        \item \textbf{L11--L13}：\texttt{fast} 走两步、\texttt{slow} 走一步，结束时 \texttt{slow} 在中点（偶长时偏右；若需偏左可令 \texttt{fast = head.next}）。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+% 例题 160（1/2）
+% ============================================================
+\begin{frame}[label=q160]{160\quad 相交链表（1/2：思路与路程图解）}
+\textbf{\small 题意：}给定两个单链表的头节点 \texttt{headA} 和 \texttt{headB}，找出并返回它们\textbf{相交的起始节点}；若不相交返回 \texttt{None}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{怎么消除两条链表的长度差？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{哈希集合法}：把 A 的节点全放进集合，再扫 B 找第一个在集合里的节点。时间 $O(m+n)$，空间 $O(m)$。
+        \item \textbf{$O(1)$ 空间神来之笔}：让指针 \texttt{pA} 走完 A 后改走 B，\texttt{pB} 走完 B 后改走 A！
+        \item 设 A 独有段长 $a$，B 独有段长 $b$，公共段长 $c$：
+          \begin{itemize}
+            \item 若相交：两者走过 $a + c + b = b + c + a$ 步后\textbf{必在交点相遇}；
+            \item 若不相交：走过 $m + n$ 步后\textbf{同时到达 \texttt{None}}，退出循环。
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{双指针路程消除长度差图解}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.68]
+        \tikzset{nd/.style={draw=ink,fill=codebg,circle,minimum size=0.48cm,inner sep=0pt,font=\scriptsize}}
+        \node[nd] (a1) at (0,1.6) {a1};
+        \node[nd] (a2) at (1.0,1.6) {a2};
+        \node[nd] (b1) at (-0.6,0.4) {b1};
+        \node[nd] (b2) at (0.3,0.4) {b2};
+        \node[nd] (b3) at (1.2,0.4) {b3};
+        \node[nd,fill=inkhead,text=ink] (c1) at (2.4,1.0) {c1};
+        \node[nd,fill=inkhead,text=ink] (c2) at (3.4,1.0) {c2};
+        \node[nd,fill=inkhead,text=ink] (c3) at (4.4,1.0) {c3};
+        \draw[-{Stealth},ink] (a1)--(a2);
+        \draw[-{Stealth},ink] (a2)--(c1);
+        \draw[-{Stealth},inkmid] (b1)--(b2);
+        \draw[-{Stealth},inkmid] (b2)--(b3);
+        \draw[-{Stealth},inkmid] (b3)--(c1);
+        \draw[-{Stealth},ink] (c1)--(c2);
+        \draw[-{Stealth},ink] (c2)--(c3);
+        \node[ink,font=\scriptsize,above] at (0.5,1.95) {$a=2$};
+        \node[inkmid,font=\scriptsize,below] at (0.3,0.05) {$b=3$};
+        \node[ink,font=\scriptsize,above] at (3.4,1.35) {公共段 $c=3$};
+      \end{tikzpicture}
+    \end{center}
+    \begin{exampleblock}{路程核对}
+      \scriptsize
+      \texttt{pA} 轨迹：\texttt{a1-a2-c1-c2-c3-None-b1-b2-b3-\textbf{c1}}（共 9 步）；\par
+      \texttt{pB} 轨迹：\texttt{b1-b2-b3-c1-c2-c3-None-a1-a2-\textbf{c1}}（共 9 步）。
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 160（2/2）
+% ============================================================
+\begin{frame}[fragile]{160\quad 相交链表（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def getIntersectionNode(
+    headA: ListNode, headB: ListNode
+) -> ListNode | None:
+    pA, pB = headA, headB
+    while pA is not pB:
+        pA = pA.next if pA else headB
+        pB = pB.next if pB else headA
+    return pA
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(m + n)$}（每个指针最多走两链总长）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4}：两指针分别从 \texttt{headA}、\texttt{headB} 出发。
+        \item \textbf{L5}：只要没指向同一节点（或没同时为 \texttt{None}）就继续走。
+        \item \textbf{L6--L7}：未到尾就走 \texttt{.next}；走到 \texttt{None} 后立刻切到另一条链表头。
+        \item \textbf{L8}：循环退出时 \texttt{pA == pB}，相交则返回交点，不相交则返回 \texttt{None}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{一定要允许走到 \texttt{None}}：若写成 \texttt{if pA.next else headB}，两条不相交链表会陷入死循环！
+        \item \textbf{比较节点身份}：用 \texttt{is not}（比较地址），不是比较 \texttt{val}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 206（1/2）
+% ============================================================
+\begin{frame}[label=q206]{206\quad 反转链表（1/2：思路与指针改向图解）}
+\textbf{\small 题意：}给你单链表的头节点 \texttt{head}，请你反转链表，并返回反转后的链表头节点。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{原地反转三步曲}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{核心任务}：把每个节点的 \texttt{next} 从“指向后面”改成“指向前面”。
+        \item \textbf{维护两根指针}：\texttt{prev}（已反转部分的头，初始 \texttt{None}）和 \texttt{cur}（当前待反转节点，初始 \texttt{head}）。
+        \item 每轮循环固定 3 步：
+          \begin{enumerate}
+            \item \texttt{nxt = cur.next}（先锁住后继防断链）；
+            \item \texttt{cur.next = prev}（当前节点掉头）；
+            \item \texttt{prev, cur = cur, nxt}（两指针同步右移）。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{迭代改向过程示意}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.72]
+        \tikzset{nd/.style={draw=ink,fill=codebg,rounded corners=2pt,minimum width=0.62cm,minimum height=0.45cm,font=\scriptsize}}
+        % Before
+        \node[muted,font=\scriptsize] (n0) at (0,1.5) {\texttt{None}};
+        \node[nd] (a) at (1.2,1.5) {1};
+        \node[nd,fill=inkhead,text=ink] (b) at (2.4,1.5) {2};
+        \node[nd] (c) at (3.6,1.5) {3};
+        \draw[-{Stealth},thick,ink] (a) -- (n0);
+        \draw[-{Stealth},thick,inkmid,dashed] (b) -- (c);
+        \node[ink,font=\scriptsize,above] at (1.2,1.8) {\texttt{prev}};
+        \node[ink,font=\scriptsize\bfseries,above] at (2.4,1.8) {\texttt{cur}};
+        \node[muted,font=\scriptsize,above] at (3.6,1.8) {\texttt{nxt}};
+        % Curved flip arrow
+        \draw[-{Stealth},very thick,ink] (2.4,1.22) to[bend left=40] (1.2,1.22);
+        \node[ink,font=\scriptsize] at (1.8,0.65) {\texttt{cur.next = prev}};
+
+        % After
+        \node[muted,font=\scriptsize] (n1) at (0,-0.3) {\texttt{None}};
+        \node[nd] (a2) at (1.2,-0.3) {1};
+        \node[nd] (b2) at (2.4,-0.3) {2};
+        \node[nd,fill=inkhead,text=ink] (c2) at (3.6,-0.3) {3};
+        \draw[-{Stealth},thick,ink] (a2) -- (n1);
+        \draw[-{Stealth},thick,ink] (b2) -- (a2);
+        \node[ink,font=\scriptsize,below] at (2.4,-0.6) {\texttt{prev}};
+        \node[ink,font=\scriptsize\bfseries,below] at (3.6,-0.6) {\texttt{cur}};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{当 \texttt{cur} 走到 \texttt{None} 时，\texttt{prev} 恰好停在原尾节点（即反转后的新头节点）。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 206（2/2）
+% ============================================================
+\begin{frame}[fragile]{206\quad 反转链表（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def reverseList(
+    head: ListNode | None
+) -> ListNode | None:
+    prev, cur = None, head
+    while cur:
+        nxt = cur.next
+        cur.next = prev
+        prev = cur
+        cur = nxt
+    return prev
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（单次线性遍历）；\textbf{空间 $O(1)$}（原地修改，优于递归的 $O(n)$ 栈空间）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4}：\texttt{prev} 初始为 \texttt{None}，保证原头节点反转后指向空。
+        \item \textbf{L6}：暂存 \texttt{cur.next}，防止下一行覆盖后丢失剩余链表。
+        \item \textbf{L7}：把当前节点的 \texttt{next} 指向前驱 \texttt{prev}。
+        \item \textbf{L8--L9}：\texttt{prev} 和 \texttt{cur} 各向右推进一步。
+        \item \textbf{L10}：返回新的头节点 \texttt{prev}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{返回值写错}：结束时 \texttt{cur} 是 \texttt{None}，必须返回 \texttt{prev}。
+        \item \textbf{成环 bug}：若漏设原头节点的 \texttt{next = None}（即 \texttt{prev} 没初始化为 \texttt{None}），尾部会出现 2 节点小环。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 234（1/2）
+% ============================================================
+\begin{frame}[label=q234]{234\quad 回文链表（1/2：思路与三步拆解）}
+\textbf{\small 题意：}给定单链表头节点 \texttt{head}，判断该链表是否为\textbf{回文链表}（正读反读值序列一致），进阶要求 $O(1)$ 空间。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{如何用 $O(1)$ 空间从两头向中间比？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{数组法}：把节点值抄到列表 \texttt{vals}，判断 \texttt{vals == vals[::-1]}，空间 $O(n)$。
+        \item \textbf{$O(1)$ 空间组合技}（快慢指针 + 206 反转链表）：
+          \begin{enumerate}
+            \item \textbf{找中点}：\texttt{slow} 走 1 步、\texttt{fast} 走 2 步，结束时 \texttt{slow} 位于后半段起点；
+            \item \textbf{反转后半段}：把从 \texttt{slow} 开始的后半条链表原地反转；
+            \item \textbf{双指针比对}：从原表头和反转后的表头同步向中间比值，全部相等即回文。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{示例：\texttt{1 -> 2 -> 3 -> 2 -> 1} 推演}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.66]
+        \tikzset{nd/.style={draw=ink,fill=codebg,rounded corners=2pt,minimum width=0.58cm,minimum height=0.45cm,font=\scriptsize}}
+        \node[ink,font=\scriptsize\bfseries,anchor=west] at (-0.3,2.0) {1. 找中点 (\texttt{slow} 在 3)};
+        \foreach \i/\v in {0/1,1/2,2/3,3/2,4/1}{
+          \node[nd] (a\i) at (\i*1.0,1.4) {\v};
+        }
+        \foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[-{Stealth},ink] (a\i)--(a\j);}
+        \node[ink,font=\scriptsize,below] at (2.0,1.12) {\texttt{slow}};
+
+        \node[ink,font=\scriptsize\bfseries,anchor=west] at (-0.3,0.45) {2. 反转后半段并双端比对};
+        \node[nd] (b0) at (0,-0.15) {1};
+        \node[nd] (b1) at (1.0,-0.15) {2};
+        \node[nd,fill=inkhead,text=ink] (b2) at (2.0,-0.15) {3};
+        \node[nd,fill=inkhead,text=ink] (b3) at (3.0,-0.15) {2};
+        \node[nd,fill=inkhead,text=ink] (b4) at (4.0,-0.15) {1};
+        \draw[-{Stealth},ink] (b0)--(b1);
+        \draw[-{Stealth},ink] (b1)--(b2);
+        \draw[-{Stealth},inkmid] (b4)--(b3);
+        \draw[-{Stealth},inkmid] (b3)--(b2);
+        \node[ink,font=\scriptsize,below] at (0,-0.45) {\texttt{p1} $\to$};
+        \node[inkmid,font=\scriptsize,below] at (4.0,-0.45) {$\leftarrow$ \texttt{p2}};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{奇偶长度均适用：比对以 \texttt{while p2:} 为准，后半段比完即全部匹配。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 234（2/2）
+% ============================================================
+\begin{frame}[fragile]{234\quad 回文链表（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.9}\selectfont\color{black}]
+def isPalindrome(head: ListNode | None) -> bool:
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+
+    prev, cur = None, slow
+    while cur:
+        nxt = cur.next
+        cur.next = prev
+        prev, cur = cur, nxt
+
+    p1, p2 = head, prev
+    while p2:
+        if p1.val != p2.val:
+            return False
+        p1, p2 = p1.next, p2.next
+    return True
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2--L5}：快慢指针定位中点，结束时 \texttt{slow} 指向后半段开头。
+        \item \textbf{L7--L11}：原地反转从 \texttt{slow} 开始的后半段链表，\texttt{prev} 为新头。
+        \item \textbf{L13--L17}：\texttt{p1} 从原表头、\texttt{p2} 从反转后表头同步前进并逐一比值。
+        \item \textbf{L18}：后半段全部匹配，返回 \texttt{True}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(n)$，空间 $O(1)$}。
+        \item \textbf{循环条件用 \texttt{while p2:}}：前半段未断链（尾仍连着中点），所以只能以反转后的 \texttt{p2} 走到 \texttt{None} 为终点。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 141（1/2）
+% ============================================================
+\begin{frame}[label=q141]{141\quad 环形链表（1/2：思路与龟兔赛跑图解）}
+\textbf{\small 题意：}给定单链表头节点 \texttt{head}，判断链表中\textbf{是否存在环}（尾部指针指回了之前的某个节点）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{Floyd 判环（快慢指针）直觉}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{哈希表法}：记录访问过的节点，遇到重复即有环，空间 $O(n)$。
+        \item \textbf{操场套圈直觉}：放两个指针在起点，\texttt{slow} 每次走 1 步，\texttt{fast} 每次走 2 步：
+          \begin{itemize}
+            \item \textbf{无环}：跑得快的 \texttt{fast} 一定会先撞到终点 \texttt{None}；
+            \item \textbf{有环}：两者都进环后，\texttt{fast} 每步把与 \texttt{slow} 的距离\textbf{精确拉近 1 格}，绝不会跳过，必然追上相遇！
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{环内每步距离缩减 1 格示意}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.72]
+        \tikzset{nd/.style={draw=ink,fill=codebg,circle,minimum size=0.5cm,inner sep=0pt,font=\scriptsize}}
+        \node[nd] (n1) at (0,1.0) {3};
+        \node[nd,fill=inkhead,text=ink] (n2) at (1.3,1.0) {2};
+        \node[nd] (n3) at (2.6,1.8) {0};
+        \node[nd] (n4) at (3.9,1.0) {-4};
+        \node[nd] (n5) at (2.6,0.2) {5};
+        \draw[-{Stealth},thick,ink] (n1)--(n2);
+        \draw[-{Stealth},thick,ink] (n2)--(n3);
+        \draw[-{Stealth},thick,ink] (n3)--(n4);
+        \draw[-{Stealth},thick,ink] (n4)--(n5);
+        \draw[-{Stealth},thick,ink] (n5)--(n2);
+        \node[ink,font=\scriptsize\bfseries,above] at (2.6,2.1) {\texttt{slow} (+1)};
+        \node[inkmid,font=\scriptsize\bfseries,below] at (2.6,-0.15) {\texttt{fast} (+2) 追赶};
+      \end{tikzpicture}
+    \end{center}
+    \begin{exampleblock}{为什么一定不会“跳过”？}
+      \scriptsize
+      快慢速度差为 $2 - 1 = 1$。若当前 \texttt{fast} 落后 \texttt{slow} $d$ 步，走 1 轮后变为 $d - 1$ 步，必经 $d = 0$ 而相遇。
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 141（2/2）
+% ============================================================
+\begin{frame}[fragile]{141\quad 环形链表（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def hasCycle(head: ListNode | None) -> bool:
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（进环后最多绕环一圈即相遇）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：快慢指针同从 \texttt{head} 出发。
+        \item \textbf{L3}：确保 \texttt{fast} 及其后继都不为空，安全走两步。
+        \item \textbf{L4--L5}：\texttt{slow} 进 1 步，\texttt{fast} 进 2 步。
+        \item \textbf{L6--L7}：若两指针指向同一节点，说明存在环，返回 \texttt{True}。
+        \item \textbf{L8}：\texttt{fast} 到达链表尾部，说明无环，返回 \texttt{False}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{先移动再判等}：初始 \texttt{slow is fast} 都等于 \texttt{head}，若先判等会直接误报 \texttt{True}。
+        \item \textbf{空链表与单节点}：L3 的 \texttt{fast and fast.next} 自动兜底，无需额外特判。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 142（1/2）
+% ============================================================
+\begin{frame}[label=q142]{142\quad 环形链表 II（1/2：思路与数学推导）}
+\textbf{\small 题意：}给定单链表头节点 \texttt{head}，若存在环，返回\textbf{开始入环的第一个节点}；若无环，返回 \texttt{None}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{相遇后，为什么从头再走一次就能找到入口？}
+      \footnotesize
+      \begin{itemize}
+        \item 设表头到入口长 $a$，入口到相遇点长 $b$，相遇点回入口长 $c$（环长 $L = b + c$）。
+        \item 相遇时，\texttt{fast} 路程是 \texttt{slow} 的 2 倍：
+          \[
+            a + b + kL = 2(a + b) \implies a = c + (k-1)L
+          \]
+        \item \textbf{几何含义}：从\textbf{表头}走 $a$ 步到入口，恰好等于从\textbf{相遇点}先走 $c$ 步到入口再多绕 $(k-1)$ 圈！
+        \item \textbf{做法}：相遇后把 \texttt{p} 放回 \texttt{head}，与 \texttt{slow} \textbf{每次各走 1 步}，再次相遇处就是入环点！
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \textbf{\small\textcolor{ink}{距离关系图解（$a = c + (k-1)L$）}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.72]
+        \tikzset{nd/.style={draw=ink,fill=codebg,circle,minimum size=0.45cm,inner sep=0pt,font=\scriptsize}}
+        \node[nd] (h) at (0,1.0) {H};
+        \node[nd,fill=inkhead,text=ink] (e) at (1.8,1.0) {入};
+        \node[nd,fill=ink,text=white] (m) at (3.6,1.6) {遇};
+        \draw[-{Stealth},thick,ink] (h) -- node[above,font=\scriptsize] {$a$} (e);
+        \draw[-{Stealth},thick,ink] (e) to[bend left=45] node[above,font=\scriptsize] {$b$} (m);
+        \draw[-{Stealth},thick,inkmid] (m) to[bend left=55] node[below,font=\scriptsize] {$c$} (e);
+        \node[ink,font=\scriptsize,below] at (0,0.6) {\texttt{p} 从此出发};
+        \node[inkmid,font=\scriptsize,right] at (3.95,1.6) {\texttt{slow} 从此出发};
+      \end{tikzpicture}
+    \end{center}
+    \begin{exampleblock}{两阶段口诀}
+      \scriptsize
+      阶段一：快 2 慢 1 找相遇点；阶段二：\texttt{p = head} 与 \texttt{slow} 同速（各 +1）找入口。
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 142（2/2）
+% ============================================================
+\begin{frame}[fragile]{142\quad 环形链表 II（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def detectCycle(
+    head: ListNode | None
+) -> ListNode | None:
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            p = head
+            while p is not slow:
+                p = p.next
+                slow = slow.next
+            return p
+    return None
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（两阶段均为线性步数）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L8}：与 141 题完全一致，用快慢指针检测环并停在相遇点。
+        \item \textbf{L9}：相遇后新建指针 \texttt{p} 指向链表头 \texttt{head}。
+        \item \textbf{L10--L12}：\texttt{p} 与 \texttt{slow} 每次同步前进 1 步，直到相遇。
+        \item \textbf{L13}：相遇位置即为入环第一节点，直接返回。
+        \item \textbf{L14}：无环则返回 \texttt{None}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{特例覆盖}：若整个链表就是一个大环（$a=0$），\texttt{slow} 和 \texttt{fast} 会在 \texttt{head} 相遇，此时 \texttt{p is slow} 直接跳过内层 \texttt{while} 返回 \texttt{head}，完全正确。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 21（1/2）
+% ============================================================
+\begin{frame}[label=q21]{21\quad 合并两个有序链表（1/2：思路与穿针引线图解）}
+\textbf{\small 题意：}将两个\textbf{升序}链表 \texttt{list1} 和 \texttt{list2} 合并为一个新的升序链表并返回（通过拼接原节点完成）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{思路：\texttt{dummy} + 尾指针穿针引线}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{痛点}：合并后的第一个节点可能是 \texttt{list1} 也可能是 \texttt{list2}，直接写要特判空链表和头节点归属。
+        \item \textbf{虚拟头节点 \texttt{dummy}}：建一个哨兵节点，维护尾指针 \texttt{tail = dummy}：
+          \begin{enumerate}
+            \item 当两条链表都非空时，比较 \texttt{l1.val} 和 \texttt{l2.val}；
+            \item 把较小的节点挂到 \texttt{tail.next}，对应链表和 \texttt{tail} 各前进一步；
+            \item 循环结束后，把尚未空的那条链表\textbf{整段挂到 \texttt{tail.next}}。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{穿针引线合并过程示意}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.72]
+        \tikzset{nd/.style={draw=ink,fill=codebg,rounded corners=2pt,minimum width=0.58cm,minimum height=0.45cm,font=\scriptsize}}
+        \node[nd,fill=inkhead,text=ink] (d) at (0,1.0) {D};
+        \node[nd] (a1) at (1.1,1.6) {1};
+        \node[nd] (a2) at (2.4,1.6) {3};
+        \node[nd] (a3) at (3.7,1.6) {5};
+        \node[nd] (b1) at (1.1,0.4) {2};
+        \node[nd] (b2) at (2.4,0.4) {4};
+        \draw[-{Stealth},thick,ink] (d) -- (a1);
+        \draw[-{Stealth},thick,ink] (a1) -- (b1);
+        \draw[-{Stealth},thick,ink] (b1) -- (a2);
+        \draw[-{Stealth},thick,ink] (a2) -- (b2);
+        \draw[-{Stealth},thick,inkmid,dashed] (b2) -- (a3);
+        \node[ink,font=\scriptsize,left] at (-0.35,1.0) {\texttt{dummy}};
+        \node[inkmid,font=\scriptsize,below] at (3.7,1.3) {剩余整段挂上};
+      \end{tikzpicture}
+    \end{center}
+    \begin{exampleblock}{核心价值}
+      \scriptsize
+      本题是\textbf{归并排序链表（148 题）}和\textbf{合并 K 链表（23 题）}的基础子模块，必须写到条件反射。
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 21（2/2）
+% ============================================================
+\begin{frame}[fragile]{21\quad 合并两个有序链表（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def mergeTwoLists(
+    l1: ListNode | None, l2: ListNode | None
+) -> ListNode | None:
+    dummy = tail = ListNode(0)
+    while l1 and l2:
+        if l1.val <= l2.val:
+            tail.next = l1
+            l1 = l1.next
+        else:
+            tail.next = l2
+            l2 = l2.next
+        tail = tail.next
+    tail.next = l1 if l1 else l2
+    return dummy.next
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(m + n)$}；\textbf{空间 $O(1)$}（原地复用节点指针）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4}：创建虚拟头节点 \texttt{dummy} 与移动尾指针 \texttt{tail}。
+        \item \textbf{L5--L12}：两链均非空时，每次把较小节点接到 \texttt{tail.next}，并推进相应链表与 \texttt{tail}。
+        \item \textbf{L13}：循环退出后至少一条为空，直接把非空残余整段挂到尾部。
+        \item \textbf{L14}：返回真正头节点 \texttt{dummy.next}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{忘记推进 \texttt{tail}}：L12 漏写 \texttt{tail = tail.next} 会导致一直覆盖 \texttt{dummy.next}。
+        \item \textbf{写错返回值}：要返回 \texttt{dummy.next}，不是 \texttt{dummy}。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2（1/2）
+% ============================================================
+\begin{frame}[label=q2]{2\quad 两数相加（1/2：思路与竖式推演）}
+\textbf{\small 题意：}两个非空链表以\textbf{逆序}存储两个非负整数（头节点是个位），计算它们的和并以同样逆序链表返回。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{逆序存储其实是“送分题”}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{直觉}：平时做竖式加法本来就是\textbf{从个位往高位算}，链表正好把个位放在表头，直接同步遍历相加即可！
+        \item \textbf{细节处理}：
+          \begin{itemize}
+            \item 维护进位 \texttt{carry = 0}；
+            \item 两条链表长度不同时，短链表走完后该位补 \texttt{0}；
+            \item 每位和 \texttt{s = v1 + v2 + carry}，当前位 \texttt{s \% 10}，进位 \texttt{s // 10}；
+            \item \textbf{最高位进位}：循环条件写 \texttt{l1 or l2 or carry}，自动处理末位进位！
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{[9, 9]} + \texttt{[1]}（即 $99 + 1 = 100$）}}\par
+    \vspace{2pt}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabularx}{\linewidth}{@{}cccccX@{}}
+      \toprule
+      步 & \texttt{v1} & \texttt{v2} & 进 & \texttt{s} & 新建节点与新进位 \\
+      \midrule
+      1 & 9 & 1 & 0 & 10 & 建 \texttt{0}，进位 1 \\
+      2 & 9 & 0 & 1 & 10 & 建 \texttt{0}，进位 1 \\
+      3 & 0 & 0 & \textcolor{ink}{\textbf{1}} & 1 & 链表空但进位 1，建 \texttt{1} \\
+      \bottomrule
+    \end{tabularx}
+    \medskip
+    \textcolor{ink}{\footnotesize 结果链表：\texttt{0 -> 0 -> 1}（对应整数 $100$）。把 \texttt{or carry} 放进循环条件，省掉循环外单独补节点的代码。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2（2/2）
+% ============================================================
+\begin{frame}[fragile]{2\quad 两数相加（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def addTwoNumbers(
+    l1: ListNode | None, l2: ListNode | None
+) -> ListNode | None:
+    dummy = tail = ListNode(0)
+    carry = 0
+    while l1 or l2 or carry:
+        v1 = l1.val if l1 else 0
+        v2 = l2.val if l2 else 0
+        carry, val = divmod(v1 + v2 + carry, 10)
+        tail.next = ListNode(val)
+        tail = tail.next
+        if l1:
+            l1 = l1.next
+        if l2:
+            l2 = l2.next
+    return dummy.next
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L5}：初始化虚拟头节点、尾指针与进位 \texttt{carry}。
+        \item \textbf{L6}：只要还有数字未加完，或还有进位，就继续生成新节点。
+        \item \textbf{L7--L9}：空链表补 0；\texttt{divmod} 一次同时算出新进位和当前位数字。
+        \item \textbf{L10--L15}：尾插新节点并移动 \texttt{tail}；非空输入链表各推进一步。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(\max(m, n))$，空间 $O(1)$}（不含返回链表）。
+        \item \textbf{高频坑}：忘记把 \texttt{carry} 写进 L6 循环条件，在 \texttt{99 + 1} 或 \texttt{5 + 5} 处漏掉最高位的 1。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 19（1/2）
+% ============================================================
+\begin{frame}[label=q19]{19\quad 删除链表的倒数第 N 个结点（1/2：思路与间距图解）}
+\textbf{\small 题意：}给你一个链表，删除链表的\textbf{倒数第 \texttt{n} 个结点}，并且返回链表的头结点（要求一趟扫描实现）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{固定间距双指针 + \texttt{dummy}}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{两次遍历法}：先数总长度 $L$，再走 $L - n$ 步删节点。
+        \item \textbf{一趟扫描法（尺子原理）}：想删除倒数第 $n$ 个节点，关键是停在它的\textbf{前驱（倒数第 $n+1$ 个）}！
+        \item \textbf{操作步骤}：
+          \begin{enumerate}
+            \item 建 \texttt{dummy -> head}（完美处理“删除头节点”的情况）；
+            \item \texttt{fast, slow} 同从 \texttt{dummy} 出发，\texttt{fast} 先走 $n$ 步，拉开 $n$ 格间距；
+            \item 两指针同步右移，直到 \texttt{fast.next} 为 \texttt{None}；
+            \item 此时 \texttt{slow} 恰好在目标前驱，执行 \texttt{slow.next = slow.next.next}。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{示例：\texttt{1->2->3->4->5}，删除倒数第 $n=2$ 个（节点 4）}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.68]
+        \tikzset{nd/.style={draw=ink,fill=codebg,rounded corners=2pt,minimum width=0.55cm,minimum height=0.45cm,font=\scriptsize}}
+        \node[nd,fill=inkhead,text=ink] (d) at (0,0) {D};
+        \node[nd] (n1) at (0.95,0) {1};
+        \node[nd] (n2) at (1.9,0) {2};
+        \node[nd,fill=inkhead,text=ink] (n3) at (2.85,0) {3};
+        \node[nd,dashed,draw=muted] (n4) at (3.8,0) {4};
+        \node[nd] (n5) at (4.75,0) {5};
+        \draw[-{Stealth},ink] (d)--(n1);
+        \draw[-{Stealth},ink] (n1)--(n2);
+        \draw[-{Stealth},ink] (n2)--(n3);
+        \draw[-{Stealth},muted,dashed] (n3)--(n4);
+        \draw[-{Stealth},muted,dashed] (n4)--(n5);
+        \draw[-{Stealth},very thick,ink] (n3.north) to[bend left=45] (n5.north);
+        \node[ink,font=\scriptsize\bfseries,below] at (2.85,-0.35) {\texttt{slow}};
+        \node[inkmid,font=\scriptsize\bfseries,below] at (4.75,-0.35) {\texttt{fast}};
+        \draw[{Stealth}-{Stealth},inkmid] (2.85,-0.85) -- node[below,font=\scriptsize] {固定间距 $n=2$} (4.75,-0.85);
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{当 \texttt{n} 等于链表长度（删原头节点）时，\texttt{slow} 停在 \texttt{dummy}，同样无缝删除。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 19（2/2）
+% ============================================================
+\begin{frame}[fragile]{19\quad 删除链表的倒数第 N 个结点（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def removeNthFromEnd(
+    head: ListNode | None, n: int
+) -> ListNode | None:
+    dummy = ListNode(0, head)
+    slow = fast = dummy
+    for _ in range(n):
+        fast = fast.next
+    while fast.next:
+        slow = slow.next
+        fast = fast.next
+    slow.next = slow.next.next
+    return dummy.next
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(L)$}（严格一趟遍历）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L5}：建立 \texttt{dummy} 指向 \texttt{head}，快慢指针均从 \texttt{dummy} 出发。
+        \item \textbf{L6--L7}：\texttt{fast} 先走 $n$ 步，与 \texttt{slow} 拉开距离 $n$。
+        \item \textbf{L8--L10}：同步前进直到 \texttt{fast} 到达最后一个节点（\texttt{fast.next} 为空）。
+        \item \textbf{L11--L12}：跳过待删节点，返回 \texttt{dummy.next}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{停步条件对齐}：\texttt{fast} 先走 $n$ 步对应 \texttt{while fast.next:}；若先走 $n+1$ 步则对应 \texttt{while fast:}，切勿混用。
+        \item \textbf{单节点链表}：\texttt{[1], n=1} 时 \texttt{dummy} 避免空指针异常。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 24（1/2）
+% ============================================================
+\begin{frame}[label=q24]{24\quad 两两交换链表中的节点（1/2：思路与重连图解）}
+\textbf{\small 题意：}给你一个链表，\textbf{两两交换}其中相邻的节点，并返回交换后链表的头节点（只能改指针，不能只改节点值）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{记住 3 个指针 + 3 步改向}
+      \footnotesize
+      \begin{itemize}
+        \item 头节点会变成第 2 个节点，必须先建 \texttt{dummy -> head}。
+        \item 设当前待交换一对的前驱为 \texttt{prev}，待交换的两个节点为 \texttt{a = prev.next}、\texttt{b = a.next}。
+        \item 要把 \texttt{prev -> a -> b -> nxt} 改成 \texttt{prev -> b -> a -> nxt}，只需 3 步：
+          \begin{enumerate}
+            \item \texttt{prev.next = b}
+            \item \texttt{a.next = b.next}
+            \item \texttt{b.next = a}
+          \end{enumerate}
+        \item 完成后 \texttt{a} 成了下一对的前驱，令 \texttt{prev = a} 继续循环。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{三步指针重连示意图}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.72]
+        \tikzset{nd/.style={draw=ink,fill=codebg,rounded corners=2pt,minimum width=0.62cm,minimum height=0.45cm,font=\scriptsize}}
+        \node[nd,fill=inkhead,text=ink] (p) at (0,0.8) {\texttt{prev}};
+        \node[nd] (a) at (1.3,0.8) {\texttt{a}};
+        \node[nd] (b) at (2.6,0.8) {\texttt{b}};
+        \node[nd,dashed,draw=muted] (n) at (3.9,0.8) {\texttt{nxt}};
+        \draw[-{Stealth},muted,dashed] (p)--(a);
+        \draw[-{Stealth},muted,dashed] (a)--(b);
+        \draw[-{Stealth},muted,dashed] (b)--(n);
+        % 1: prev -> b
+        \draw[-{Stealth},very thick,ink] (p.north) to[bend left=42] node[above,font=\tiny] {1. \texttt{prev.next=b}} (b.north);
+        % 2: a -> nxt
+        \draw[-{Stealth},thick,inkmid] (a.south) to[bend right=42] node[below,font=\tiny] {2. \texttt{a.next=b.next}} (n.south);
+        % 3: b -> a
+        \draw[-{Stealth},very thick,ink] (b.west) -- node[above,font=\tiny] {3} (a.east);
+      \end{tikzpicture}
+    \end{center}
+    \begin{exampleblock}{循环条件}
+      \scriptsize
+      只要 \texttt{prev.next} 和 \texttt{prev.next.next} 都非空，就还有一整对可交换；剩 0 个或 1 个节点时自动结束。
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 24（2/2）
+% ============================================================
+\begin{frame}[fragile]{24\quad 两两交换链表中的节点（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def swapPairs(
+    head: ListNode | None
+) -> ListNode | None:
+    dummy = ListNode(0, head)
+    prev = dummy
+    while prev.next and prev.next.next:
+        a = prev.next
+        b = a.next
+        prev.next = b
+        a.next = b.next
+        b.next = a
+        prev = a
+    return dummy.next
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（每个节点访问一次）；\textbf{空间 $O(1)$}。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L5}：建 \texttt{dummy} 指向 \texttt{head}，\texttt{prev} 始终指向下一对节点的前驱。
+        \item \textbf{L6}：确保后面至少还有 2 个节点 \texttt{a, b}。
+        \item \textbf{L7--L11}：取出 \texttt{a, b}，按 3 步完成 \texttt{prev -> b -> a -> nxt} 重连。
+        \item \textbf{L12}：交换后 \texttt{a} 位于后方，成为下一轮的前驱。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{改向顺序}：必须先执行 \texttt{a.next = b.next}（L10），再执行 \texttt{b.next = a}（L11），否则会丢失 \texttt{b.next} 导致死环。
+        \item \textbf{L12 别写成 \texttt{prev = b}}：交换后 \texttt{a} 才在后面！
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 25（1/2）
+% ============================================================
+\begin{frame}[label=q25]{25\quad K 个一组翻转链表（1/2：思路与分组接线图解）}
+\textbf{\small 题意：}每 \texttt{k} 个节点一组进行翻转，返回修改后的链表；若最后剩余节点不足 \texttt{k} 个，则\textbf{保持原有顺序}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{把难题拆成 4 个清晰步骤}
+      \footnotesize
+      维护上一组的尾巴 \texttt{pre}（初始为 \texttt{dummy}），每轮处理一组：
+      \begin{enumerate}
+        \item \textbf{探测够不够 $k$ 个}：\texttt{tail} 从 \texttt{pre} 向后走 $k$ 步；若中途遇 \texttt{None}，说明剩余不足 $k$ 个，直接返回 \texttt{dummy.next}；
+        \item \textbf{记录断口}：\texttt{start = pre.next}，\texttt{nxt = tail.next}；
+        \item \textbf{原地翻转 \texttt{[start, tail]}}：把 \texttt{prev} 初始设为 \texttt{nxt}，反转直到 \texttt{cur is nxt}（一举两得：原组头 \texttt{start} 自动接上 \texttt{nxt}！）；
+        \item \textbf{接回前端并推进}：\texttt{pre.next = tail}，\texttt{pre = start}。
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{单组翻转前后接线图（$k=3$）}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.66]
+        \tikzset{nd/.style={draw=ink,fill=codebg,rounded corners=2pt,minimum width=0.55cm,minimum height=0.45cm,font=\scriptsize}}
+        % Before
+        \node[ink,font=\scriptsize\bfseries,anchor=west] at (-0.2,1.85) {翻转前：};
+        \node[nd,fill=inkhead,text=ink] (p1) at (0.3,1.2) {pre};
+        \node[nd] (s1) at (1.3,1.2) {1};
+        \node[nd] (m1) at (2.2,1.2) {2};
+        \node[nd] (t1) at (3.1,1.2) {3};
+        \node[nd,dashed,draw=muted] (n1) at (4.1,1.2) {nxt};
+        \draw[-{Stealth},ink] (p1)--(s1);
+        \draw[-{Stealth},ink] (s1)--(m1);
+        \draw[-{Stealth},ink] (m1)--(t1);
+        \draw[-{Stealth},muted] (t1)--(n1);
+        \node[muted,font=\tiny,below] at (1.3,0.9) {\texttt{start}};
+        \node[muted,font=\tiny,below] at (3.1,0.9) {\texttt{tail}};
+
+        % After
+        \node[ink,font=\scriptsize\bfseries,anchor=west] at (-0.2,0.15) {翻转后：};
+        \node[nd,fill=inkhead,text=ink] (p2) at (0.3,-0.5) {pre};
+        \node[nd,fill=inkhead,text=ink] (t2) at (1.3,-0.5) {3};
+        \node[nd,fill=inkhead,text=ink] (m2) at (2.2,-0.5) {2};
+        \node[nd,fill=inkhead,text=ink] (s2) at (3.1,-0.5) {1};
+        \node[nd,dashed,draw=muted] (n2) at (4.1,-0.5) {nxt};
+        \draw[-{Stealth},very thick,ink] (p2)--(t2);
+        \draw[-{Stealth},ink] (t2)--(m2);
+        \draw[-{Stealth},ink] (m2)--(s2);
+        \draw[-{Stealth},very thick,inkmid] (s2)--(n2);
+        \node[ink,font=\tiny\bfseries,below] at (3.1,-0.8) {新 \texttt{pre}};
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{技巧：翻转子区间时令 \texttt{prev = nxt}，省去了“先断尾、翻转后再手动接 \texttt{start.next = nxt}”的麻烦。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 25（2/2）
+% ============================================================
+\begin{frame}[fragile]{25\quad K 个一组翻转链表（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.3}{7.6}\selectfont\color{black}]
+def reverseKGroup(
+    head: ListNode | None, k: int
+) -> ListNode | None:
+    dummy = ListNode(0, head)
+    pre = dummy
+
+    while True:
+        tail = pre
+        for _ in range(k):
+            tail = tail.next
+            if not tail:
+                return dummy.next
+        start = pre.next
+        nxt = tail.next
+        prev, cur = nxt, start
+        while cur is not nxt:
+            tmp = cur.next
+            cur.next = prev
+            prev, cur = cur, tmp
+        pre.next = tail
+        pre = start
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L5}：\texttt{dummy} 兜底，\texttt{pre} 指向当前组前驱。
+        \item \textbf{L8--L12}：\texttt{tail} 向后走 $k$ 步找本组尾节点；不足 $k$ 个直接返回结果。
+        \item \textbf{L13--L14}：记下本组头 \texttt{start} 与下一组头 \texttt{nxt}。
+        \item \textbf{L15--L19}：以 \texttt{prev = nxt} 原地反转 \texttt{[start, tail]}，\texttt{start} 自动连向 \texttt{nxt}。
+        \item \textbf{L20--L21}：把新组头 \texttt{tail} 接到 \texttt{pre.next}，并将 \texttt{pre} 移到新组尾 \texttt{start}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(n)$，空间 $O(1)$}（每节点至多被探路和翻转各扫一次）。
+        \item \textbf{坑}：L16 终止条件必须是 \texttt{cur is not nxt}，不能写 \texttt{cur is not tail}（会漏翻转 \texttt{tail} 自己）。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 138（1/2）
+% ============================================================
+\begin{frame}[label=q138]{138\quad 随机链表的复制（1/2：思路与映射图解）}
+\textbf{\small 题意：}每个节点除 \texttt{next} 外还有一个指向任意节点或空的 \texttt{random} 指针，请构造该链表的\textbf{深拷贝}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{难点在哪？哈希映射如何秒杀？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{痛点}：顺着链表边走边复制时，当前节点的 \texttt{random} 可能指向后面\textbf{还没创建出来}的节点，没法直接连线。
+        \item \textbf{哈希表两遍法（最稳）}：
+          \begin{enumerate}
+            \item \textbf{第 1 遍}：为每个旧节点 \texttt{cur} 新建拷贝 \texttt{Node(cur.val)}，存入字典 \texttt{mp[cur] = new\_node}；
+            \item \textbf{第 2 遍}：所有新节点都已就位！直接按旧链结构连线：
+              \texttt{mp[cur].next = mp.get(cur.next)}，\\
+              \texttt{mp[cur].random = mp.get(cur.random)}。
+          \end{enumerate}
+        \item \textbf{进阶}：原地把新节点插在旧节点后面再拆分，可将空间降到 $O(1)$。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{旧节点 $\to$ 新节点哈希映射图解}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.72]
+        \tikzset{nd/.style={draw=ink,fill=codebg,rounded corners=2pt,minimum width=0.68cm,minimum height=0.45cm,font=\scriptsize}}
+        % Old row
+        \node[muted,font=\scriptsize,left] at (-0.2,1.6) {原链表};
+        \node[nd] (o1) at (0.5,1.6) {7};
+        \node[nd] (o2) at (1.9,1.6) {13};
+        \node[nd] (o3) at (3.3,1.6) {11};
+        \draw[-{Stealth},ink] (o1)--(o2);
+        \draw[-{Stealth},ink] (o2)--(o3);
+        \draw[-{Stealth},inkmid,dashed] (o1.north) to[bend left=35] node[above,font=\tiny] {\texttt{random}} (o3.north);
+        % Mapping arrows
+        \foreach \i in {1,2,3}{
+          \node[nd,fill=inkhead,text=ink] (n\i) at (-0.9+\i*1.4,0.1) {};
+        }
+        \node[ink,font=\scriptsize\bfseries] at (0.5,0.1) {7'};
+        \node[ink,font=\scriptsize\bfseries] at (1.9,0.1) {13'};
+        \node[ink,font=\scriptsize\bfseries] at (3.3,0.1) {11'};
+        \node[ink,font=\scriptsize,left] at (-0.2,0.1) {新链表};
+        \foreach \i in {1,2,3}{\draw[-{Stealth},muted,dotted,thick] (o\i)--(n\i);}
+        \draw[-{Stealth},ink] (n1)--(n2);
+        \draw[-{Stealth},ink] (n2)--(n3);
+        \draw[-{Stealth},ink,dashed] (n1.south) to[bend right=35] node[below,font=\tiny] {\texttt{mp[o1.random]}} (n3.south);
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{用 \texttt{mp.get(x)} 查字典，当 \texttt{x} 为 \texttt{None} 时自动返回 \texttt{None}，省去空值判断。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 138（2/2）
+% ============================================================
+\begin{frame}[fragile]{138\quad 随机链表的复制（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def copyRandomList(
+    head: Node | None
+) -> Node | None:
+    if not head:
+        return None
+    mp = {}
+    cur = head
+    while cur:
+        mp[cur] = Node(cur.val)
+        cur = cur.next
+
+    cur = head
+    while cur:
+        mp[cur].next = mp.get(cur.next)
+        mp[cur].random = mp.get(cur.random)
+        cur = cur.next
+    return mp[head]
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L5}：空链表直接返回 \texttt{None}。
+        \item \textbf{L6--L10}：第一遍遍历，建立“旧节点 $\to$ 新节点”的一一映射。
+        \item \textbf{L12--L16}：第二遍遍历，把每个新节点的 \texttt{next} 与 \texttt{random} 指向映射后的新节点。
+        \item \textbf{L17}：返回新链表头节点 \texttt{mp[head]}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(n)$，空间 $O(n)$}。
+        \item \textbf{坑}：直接写 \texttt{mp[cur.next]} 会在尾节点（\texttt{None}）处报 \texttt{KeyError}；必须用 \texttt{mp.get(...)} 或提前初始化 \texttt{mp = \{None: None\}}。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 148（1/2）
+% ============================================================
+\begin{frame}[label=q148]{148\quad 排序链表（1/2：思路与归并分治图解）}
+\textbf{\small 题意：}给你链表的头结点 \texttt{head}，请将其按\textbf{升序}排列并返回排序后的链表（要求 $O(n \log n)$ 时间）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么链表排序首选归并排序？}
+      \footnotesize
+      \begin{itemize}
+        \item 数组快排需要随机访问，不适合链表；\textbf{归并排序}只需顺序合并，且合并两条有序链表是\textbf{原地 $O(1)$ 空间}（21 题）！
+        \item \textbf{自顶向下归并三步走}：
+          \begin{enumerate}
+            \item \textbf{找中点并断链}：快慢指针（\texttt{fast = head.next} 使 \texttt{slow} 停在左半尾），切出 \texttt{mid = slow.next} 且令 \texttt{slow.next = None}；
+            \item \textbf{递归排左右}：分别排好 \texttt{head} 和 \texttt{mid}；
+            \item \textbf{合并有序链}：复用 21 题合并两条有序链表。
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{归并分治示意图：\texttt{4 -> 2 -> 1 -> 3}}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.68]
+        \tikzset{box/.style={draw=ink,fill=codebg,rounded corners=2pt,font=\scriptsize,inner sep=3pt}}
+        \node[box] (r) at (2.2,2.2) {\texttt{4 -> 2 -> 1 -> 3}};
+        \node[box] (l1) at (0.8,1.2) {\texttt{4 -> 2}};
+        \node[box] (r1) at (3.6,1.2) {\texttt{1 -> 3}};
+        \node[box,fill=inkhead,text=ink] (l2) at (0.8,0.2) {\texttt{2 -> 4}};
+        \node[box,fill=inkhead,text=ink] (r2) at (3.6,0.2) {\texttt{1 -> 3}};
+        \node[box,fill=ink,text=white] (ans) at (2.2,-0.8) {\texttt{1 -> 2 -> 3 -> 4}};
+        \draw[-{Stealth},inkmid] (r)--(l1);
+        \draw[-{Stealth},inkmid] (r)--(r1);
+        \draw[-{Stealth},inkmid,dashed] (l1)-- node[left,font=\tiny] {排} (l2);
+        \draw[-{Stealth},inkmid,dashed] (r1)-- node[right,font=\tiny] {排} (r2);
+        \draw[-{Stealth},very thick,ink] (l2)--(ans);
+        \draw[-{Stealth},very thick,ink] (r2)--(ans);
+      \end{tikzpicture}
+    \end{center}
+    \footnotesize\textcolor{muted}{关键点：必须令 \texttt{fast = head.next}！若 \texttt{fast = head}，2 节点链表会切出 \texttt{(2节点, 空)} 导致无限递归栈溢出。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 148（2/2）
+% ============================================================
+\begin{frame}[fragile]{148\quad 排序链表（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.0}{7.0}\selectfont\color{black}]
+def sortList(
+    head: ListNode | None
+) -> ListNode | None:
+    if not head or not head.next:
+        return head
+
+    slow, fast = head, head.next
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    mid = slow.next
+    slow.next = None
+
+    l1 = sortList(head)
+    l2 = sortList(mid)
+
+    dummy = tail = ListNode(0)
+    while l1 and l2:
+        if l1.val <= l2.val:
+            tail.next, l1 = l1, l1.next
+        else:
+            tail.next, l2 = l2, l2.next
+        tail = tail.next
+    tail.next = l1 if l1 else l2
+    return dummy.next
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4--L5}：空链表或单节点已经有序，递归终止。
+        \item \textbf{L7--L12}：\texttt{fast = head.next} 找左偏中点，记录右半头 \texttt{mid} 并彻底断链。
+        \item \textbf{L14--L15}：递归对左右两半分别排序。
+        \item \textbf{L17--L25}：标准 21 题逻辑，合并两条有序链表并返回新表头。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(n \log n)$，空间 $O(\log n)$}（递归栈深度；若用自底向上迭代可做到 $O(1)$ 空间）。
+        \item \textbf{两大坑}：(1) 漏写 L12 \texttt{slow.next = None} 断链；(2) L7 写成 \texttt{fast = head} 导致 2 节点死递归。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 23（1/2）
+% ============================================================
+\begin{frame}[label=q23]{23\quad 合并 K 个升序链表（1/2：思路与最小堆图解）}
+\textbf{\small 题意：}给你一个包含 \texttt{k} 个\textbf{升序}链表的数组 \texttt{lists}，将所有链表合并到一个升序链表中并返回。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么用最小堆（优先队列）？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{逐条合并痛点}：前两条合完再合第 3 条，前面的节点会被反复扫描，时间退化到 $O(kN)$。
+        \item \textbf{最小堆直觉}：每条链表都已有序，全局最小值\textbf{一定在 $k$ 条链表的当前表头之中}！
+        \item 用大小为 $k$ 的\textbf{最小堆}维护这 $k$ 个表头：
+          \begin{enumerate}
+            \item 每次 \texttt{heappop} 取出最小节点接到 \texttt{tail.next}；
+            \item 若该节点有后继 \texttt{node.next}，立刻 \texttt{heappush} 进堆补位；
+            \item 重复直到堆空，每个节点进出堆各一次，总时间 $O(N \log k)$！
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{最小堆维护 $k=3$ 个当前表头示意}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.68]
+        \tikzset{nd/.style={draw=ink,fill=codebg,rounded corners=2pt,minimum width=0.52cm,minimum height=0.42cm,font=\scriptsize}}
+        % 3 lists
+        \node[nd,fill=inkhead,text=ink] (a1) at (0,2.0) {1};
+        \node[nd] (a2) at (0.85,2.0) {4};
+        \node[nd] (a3) at (1.7,2.0) {5};
+        \draw[-{Stealth},ink] (a1)--(a2); \draw[-{Stealth},ink] (a2)--(a3);
+
+        \node[nd,fill=inkhead,text=ink] (b1) at (0,1.2) {1};
+        \node[nd] (b2) at (0.85,1.2) {3};
+        \draw[-{Stealth},ink] (b1)--(b2);
+
+        \node[nd,fill=inkhead,text=ink] (c1) at (0,0.4) {2};
+        \node[nd] (c2) at (0.85,0.4) {6};
+        \draw[-{Stealth},ink] (c1)--(c2);
+
+        % Heap box
+        \draw[draw=ink,fill=inklight,rounded corners=3pt,thick] (2.6,0.4) rectangle (4.5,2.1);
+        \node[ink,font=\scriptsize\bfseries] at (3.55,1.8) {最小堆 (size$\le k$)};
+        \node[nd,fill=ink,text=white] at (3.55,1.25) {1};
+        \node[nd] at (3.1,0.7) {1};
+        \node[nd] at (4.0,0.7) {2};
+
+        \draw[-{Stealth},thick,inkmid] (1.95,1.2) -- (2.55,1.2);
+      \end{tikzpicture}
+    \end{center}
+    \begin{exampleblock}{Python 专属避坑}
+      \scriptsize
+      \texttt{ListNode} 默认不支持 \texttt{<} 比较！入堆元组必须写成 \texttt{(node.val, idx, node)}，用唯一序号 \texttt{idx} 打破平局。
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 23（2/2）
+% ============================================================
+\begin{frame}[fragile]{23\quad 合并 K 个升序链表（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.9}\selectfont\color{black}]
+from heapq import heappush, heappop
+
+def mergeKLists(
+    lists: list[ListNode | None]
+) -> ListNode | None:
+    heap = []
+    for i, node in enumerate(lists):
+        if node:
+            heappush(heap, (node.val, i, node))
+
+    dummy = tail = ListNode(0)
+    while heap:
+        _, i, node = heappop(heap)
+        tail.next = node
+        tail = tail.next
+        nxt = node.next
+        if nxt:
+            heappush(heap, (nxt.val, i, nxt))
+    return dummy.next
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L6--L9}：将所有非空链表的表头压入最小堆，附带链表编号 \texttt{i} 防止节点值相同时比较 \texttt{ListNode}。
+        \item \textbf{L11--L15}：弹出当前全局最小节点，接到结果链表尾部。
+        \item \textbf{L16--L18}：若该节点还有后继，沿用同一个链表编号 \texttt{i} 将后继压入堆中。
+        \item \textbf{L19}：返回 \texttt{dummy.next}。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{时间 $O(N \log k)$}（$N$ 为总节点数），\textbf{空间 $O(k)$}（堆中每条链至多 1 个节点）。
+        \item \textbf{坑}：入堆前必须判 \texttt{if node:}（L8），因为输入 \texttt{lists} 中可能夹杂空链表 \texttt{None}。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 146（1/2）
+% ============================================================
+\begin{frame}[label=q146]{146\quad LRU 缓存（1/2：数据结构设计与图解）}
+\textbf{\small 题意：}设计最近最少使用（LRU）缓存，支持 \texttt{get(key)} 和 \texttt{put(key, value)}，两者均须在\textbf{平均 $O(1)$ 时间}内完成；超容时淘汰\textbf{最久未使用}的键。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么必须“哈希表 + 双向链表”？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{要 $O(1)$ 查找 \texttt{key}} $\implies$ 必须用\textbf{哈希表} \texttt{map[key] = node}；
+        \item \textbf{要 $O(1)$ 挪到表头 / 删掉表尾} $\implies$ 单链表删节点需要找前驱（$O(n)$），必须用\textbf{双向链表}！
+        \item \textbf{伪头 \texttt{h} + 伪尾 \texttt{t}}：彻底消除空链表与删首尾的边界判断。
+        \item 只需封装 2 个原子操作：
+          \begin{itemize}
+            \item \texttt{\_pop(x)}：把节点 \texttt{x} 从链表原地摘除；
+            \item \texttt{\_push(x)}：把节点 \texttt{x} 插到伪头 \texttt{h} 之后（最新位置）。
+          \end{itemize}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{哈希表 + 双向链表结构示意}}
+    \vspace{4pt}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.66]
+        \tikzset{nd/.style={draw=ink,fill=codebg,rounded corners=2pt,minimum width=0.68cm,minimum height=0.45cm,font=\scriptsize}}
+        % Doubly linked list
+        \node[nd,fill=inkhead,text=ink] (h) at (0,1.6) {\texttt{h}};
+        \node[nd] (n1) at (1.35,1.6) {k2:v2};
+        \node[nd] (n2) at (2.8,1.6) {k1:v1};
+        \node[nd,fill=inkhead,text=ink] (t) at (4.15,1.6) {\texttt{t}};
+        \draw[{Stealth}-{Stealth},ink] (h)--(n1);
+        \draw[{Stealth}-{Stealth},ink] (n1)--(n2);
+        \draw[{Stealth}-{Stealth},ink] (n2)--(t);
+        \node[ink,font=\tiny\bfseries,above] at (1.35,1.9) {最新使用};
+        \node[muted,font=\tiny,above] at (2.8,1.9) {最久未用(淘汰)};
+
+        % Hash map
+        \draw[draw=inkmid,fill=inklight,rounded corners=2pt] (0.5,0.0) rectangle (3.65,0.75);
+        \node[ink,font=\scriptsize\bfseries] at (2.075,0.52) {哈希表 \texttt{self.map}};
+        \node[font=\scriptsize] at (1.35,0.2) {\texttt{k2}};
+        \node[font=\scriptsize] at (2.8,0.2) {\texttt{k1}};
+        \draw[-{Stealth},inkmid,dashed] (1.35,0.75) -- (n1.south);
+        \draw[-{Stealth},inkmid,dashed] (2.8,0.75) -- (n2.south);
+      \end{tikzpicture}
+    \end{center}
+    \begin{exampleblock}{关键细节}
+      \scriptsize
+      双向链表节点必须同时存 \texttt{key} 和 \texttt{val}！因为淘汰表尾 \texttt{lru = t.prev} 时，需要用 \texttt{lru.k} 去哈希表里 \texttt{del map[lru.k]}。
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 146（2/2）
+% ============================================================
+\begin{frame}[fragile]{146\quad LRU 缓存（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.53\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{5.2}{5.9}\selectfont\color{black},aboveskip=1pt,belowskip=1pt]
+class Node:
+    def __init__(self, k=0, v=0):
+        self.k, self.v = k, v
+        self.prev = self.next = None
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.cap, self.map = capacity, {}
+        self.h, self.t = Node(), Node()
+        self.h.next = self.t
+        self.t.prev = self.h
+    def _pop(self, x: Node) -> None:
+        x.prev.next = x.next
+        x.next.prev = x.prev
+    def _push(self, x: Node) -> None:
+        x.prev, x.next = self.h, self.h.next
+        x.next.prev = x
+        self.h.next = x
+    def get(self, key: int) -> int:
+        if key not in self.map:
+            return -1
+        x = self.map[key]
+        self._pop(x)
+        self._push(x)
+        return x.v
+    def put(self, key: int, value: int) -> None:
+        if key in self.map:
+            self._pop(self.map[key])
+        x = self.map[key] = Node(key, value)
+        self._push(x)
+        if len(self.map) > self.cap:
+            lru = self.t.prev
+            self._pop(lru)
+            del self.map[lru.k]
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L1--L10}：定义双向链表节点与伪头 \texttt{h}、伪尾 \texttt{t}，初始互指。
+        \item \textbf{L11--L17}：\texttt{\_pop} 摘除任意节点；\texttt{\_push} 插到伪头后方（最新）。
+        \item \textbf{L18--L24}：\texttt{get} 命中后先摘除再插到头部刷新热度。
+        \item \textbf{L25--L33}：\texttt{put} 若已存在则先删旧节点，插入新节点到头部；超容时删伪尾前驱 \texttt{t.prev} 并同步删哈希表键。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{复杂度与易错点}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{\texttt{get/put} 均摊 $O(1)$，空间 $O(\text{capacity})$}。
+        \item \textbf{高频坑}：(1) 节点漏存 \texttt{k} 导致无法删哈希表；(2) \texttt{put} 更新已有 \texttt{key} 时忘记从链表摘除旧节点。
+      \end{itemize}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch06}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi

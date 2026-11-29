@@ -1,0 +1,446 @@
+\ifdefined\MASTERDOC\else
+% !TeX program = xelatex
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{fontspec,xeCJK,booktabs,tabularx,tikz,amsmath,amssymb,listings,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont{Microsoft YaHei}
+  \setCJKsansfont{Microsoft YaHei}
+  \setCJKmonofont{Microsoft YaHei}
+}{
+  \setCJKmainfont{FandolHei-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+
+\usetheme{Frankfurt}
+% 纯净蓝白灰单色系（主色 #254979，零红绿橙）
+\definecolor{ink}{HTML}{254979}       % 主色：沉稳学术蓝
+\definecolor{inkmid}{HTML}{4A6FA5}    % 辅色：中灰蓝
+\definecolor{inkhead}{HTML}{E3ECF5}   % 浅蓝标题底
+\definecolor{inklight}{HTML}{F4F7FB}  % 极浅蓝灰卡片底
+\definecolor{codebg}{HTML}{F8FAFC}    % 代码底色
+\definecolor{codeframe}{HTML}{CBD5E1} % 边框灰蓝
+\definecolor{muted}{HTML}{52606D}     % 辅助文字灰
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=inklight,fg=black}
+\setbeamercolor{block title example}{bg=inkhead,fg=ink}
+\setbeamercolor{block body example}{bg=inklight,fg=black}
+\setbeamercolor{block title alerted}{bg=inkhead,fg=ink}
+\setbeamercolor{block body alerted}{bg=inklight,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\partnamehere}{总览目录}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    HOT 100 算法精讲\hfill\partnamehere%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em,rightskip=1em]{section in head/foot}%
+    \partnamehere\hfill\insertframenumber\ / \inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.0}{8.5}\selectfont\color{black},
+  basewidth=0.45em,
+  keywordstyle=\color{ink}\bfseries,
+  stringstyle=\color{inkmid},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{muted},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  breaklines=false,
+  tabsize=4,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\date{}
+
+\begin{document}
+\hypertarget{toc}{}
+\fi
+\renewcommand{\partnamehere}{第 1 章\quad 哈希表}
+
+% ============================================================
+% 第 1 页：本章全景与识别信号
+% ============================================================
+\begin{frame}[label=ch01]{哈希表：用 $O(1)$ 查表把 $O(n^2)$ 枚举降到 $O(n)$}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.53\textwidth}
+    \begin{block}{大白话理解}
+      \footnotesize
+      暴力解法慢，往往是因为\textbf{反复回头找“某个值有没有出现过”}。\par\smallskip
+      \textbf{哈希表（\texttt{dict} / \texttt{set}）}相当于一本按关键词索引的速查手册：
+      \begin{itemize}
+        \item \textbf{以空间换时间}：把已经见过的信息按“键”存下来，查询从 $O(n)$ 降为 $O(1)$；
+        \item \textbf{三种高频用法}：查补数（配对）、按指纹分组（归类）、集合判存在（去重与找起点）；
+        \item 核心永远只有一问：\textbf{“把什么当成 \texttt{key}，把什么当成 \texttt{value}？”}
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{做题识别信号（看到这些词先想它）}
+      \footnotesize
+      \begin{itemize}
+        \item 需要快速判断\textbf{某元素/补数是否存在}，或记录\textbf{下标 / 频次}；
+        \item 按某种\textbf{共同特征分组}（如异位词、同构串）；
+        \item 题目要求\textbf{严格 $O(n)$}，不能先排序（如最长连续序列）。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \begin{exampleblock}{本章 3 道例题（循序渐进）}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.38}
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textbf{题目} & \textbf{哈希用法与核心考点} \\
+        \midrule
+        \hyperlink{q1}{\textbf{1. 两数之和}} & 边扫边查补数：\texttt{值 $\to$ 下标} \\
+        \hyperlink{q49}{\textbf{49. 字母异位词分组}} & 构造规范指纹：\texttt{26维计数 $\to$ 单词列表} \\
+        \hyperlink{q128}{\textbf{128. 最长连续序列}} & 集合 $O(1)$ 查重：只从连续段起点向右数 \\
+        \bottomrule
+      \end{tabularx}
+    \end{exampleblock}
+    \medskip
+    \begin{center}
+      \begin{tikzpicture}[scale=0.82]
+        \node[draw=ink,fill=inklight,rounded corners=2pt,minimum width=1.45cm,minimum height=0.62cm,font=\scriptsize] (k) at (0,0) {元素 / 指纹};
+        \node[draw=inkmid,fill=inkhead,rounded corners=2pt,minimum width=1.25cm,minimum height=0.62cm,font=\scriptsize\bfseries,text=ink] (h) at (2.15,0) {hash()};
+        \node[draw=ink,fill=codebg,rounded corners=2pt,minimum width=1.75cm,minimum height=0.62cm,font=\scriptsize] (v) at (4.55,0) {$O(1)$ 读写答案};
+        \draw[-{Stealth},thick,ink] (k) -- (h);
+        \draw[-{Stealth},thick,ink] (h) -- (v);
+        \node[muted,font=\tiny] at (2.15,-0.62) {把内层 $O(n)$ 线性查找压成一次常数查表};
+      \end{tikzpicture}
+    \end{center}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{toc}{\scriptsize 返回总目录}
+\end{frame}
+
+% ============================================================
+% 第 2 页：通用思维框架与代码骨架
+% ============================================================
+\begin{frame}[fragile]{哈希表通用框架：写代码前先定“键、值、时机”}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{写哈希表题前的 3 步思考}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{设计 \texttt{key}（查什么？）}
+          \begin{itemize}
+            \item 配对题：存元素值本身，查 \texttt{target - x}；
+            \item 分组题：存不可变的特征指纹（如 \texttt{tuple}）；
+            \item 存在题：只需 \texttt{set} 存元素值。
+          \end{itemize}
+        \item \textbf{设计 \texttt{value}（记住什么？）}
+          \begin{itemize}
+            \item 要返回位置就存\textbf{下标}；要统计数量就存\textbf{频次}；要归类就存\textbf{列表}。
+          \end{itemize}
+        \item \textbf{决定读写顺序（何时存？）}
+          \begin{itemize}
+            \item 避免和自己配对时：\textbf{先查表，再把自己写入}；
+            \item 查全局存在性时：\textbf{先一次性建好 \texttt{set}}，再遍历集合。
+          \end{itemize}
+      \end{enumerate}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{哈希表边扫边查通用骨架}}
+\begin{lstlisting}
+table = {}
+
+for i, x in enumerate(nums):
+    key = make_query_key(x)
+    if key in table:
+        update_answer(table[key], i)
+    table[make_store_key(x)] = i
+\end{lstlisting}
+    \begin{exampleblock}{行号对照说明}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L1}：初始化空哈希表（分组/计数常用 \texttt{defaultdict}）。
+        \item \textbf{L4--L6}：先用当前元素构造查询键并查表，避免自己匹配自己。
+        \item \textbf{L7}：查完后再登记当前元素；若需集合查全局，则先 \texttt{set(nums)}。
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch01}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 1：LeetCode 1（第 1 页：题意与推演）
+% ============================================================
+\begin{frame}[label=q1]{1\quad 两数之和（1/2：思路与逐步推演）}
+\textbf{\small 题意：}给定整数数组 \texttt{nums} 和目标值 \texttt{target}，找出和为 \texttt{target} 的两个不同下标并返回（保证恰有一组解）。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{暴力痛点 $\to$ 哈希表直觉}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力}：两层循环枚举所有下标对 $(i, j)$，时间 $O(n^2)$。
+        \item \textbf{优化直觉}：遍历到当前数字 $x$ 时，它唯一想找的搭档就是补数 \texttt{need = target - x}。
+        \item 用字典 \texttt{seen} 记下“已经扫过的数及其下标”：每到 $x$，\textbf{先问字典 \texttt{need} 来过没}；来过立刻返回，没来过就把自己登记进去。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.52\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [3, 2, 4]}，\texttt{target = 6}}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.30}
+    \begin{tabularx}{\linewidth}{@{}ccccX@{}}
+      \toprule
+      $i$ & $x$ & \texttt{need} & 在 \texttt{seen} 中？ & 动作与更新后 \texttt{seen} \\
+      \midrule
+      0 & 3 & 3 & 否 & 先查后存，不自配；\texttt{\{3:0\}} \\
+      1 & 2 & 4 & 否 & 登记 2；\texttt{\{3:0, 2:1\}} \\
+      2 & 4 & 2 & \textcolor{ink}{\textbf{是（下标 1）}} & 命中！返回 \texttt{[1, 2]} \\
+      \bottomrule
+    \end{tabularx}
+    \smallskip
+    \textcolor{ink}{\footnotesize 核心亮点：\texttt{target=6} 且首元素为 \texttt{3} 时，“先查再存”天然杜绝了 \texttt{3} 和自己配成 \texttt{[0,0]}。}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch01}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 1：LeetCode 1（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{1\quad 两数之和（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def twoSum(nums: list[int], target: int):
+    seen = {}
+
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return [seen[need], i]
+        seen[x] = i
+
+    return []
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（单次扫描，字典读写均摊 $O(1)$）；\textbf{空间 $O(n)$}（最坏存入 $n$ 个键值对）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：\texttt{seen} 映射“元素值 $\to$ 下标”。
+        \item \textbf{L4--L5}：遍历当前下标 $i$ 和数值 $x$，算出所需补数 \texttt{need}。
+        \item \textbf{L6--L7}：若补数已在历史表中，直接返回历史下标与当前下标。
+        \item \textbf{L8}：未命中再登记当前元素，供后续元素查询。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{先存后查}：遇到 \texttt{nums=[3,2,4], target=6} 会误返回 \texttt{[0,0]}。
+        \item \textbf{重复值覆盖无妨}：若两相同数构成答案（如 \texttt{[3,3], 6}），第二个 \texttt{3} 在覆盖前就已命中第一个。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch01}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2：LeetCode 49（第 1 页：题意与推演）
+% ============================================================
+\begin{frame}[label=q49]{49\quad 字母异位词分组（1/2：思路与分组推演）}
+\textbf{\small 题意：}给定仅含小写字母的字符串数组 \texttt{strs}，把互为\textbf{字母异位词}（字母种类与个数完全相同）的字符串分到同一组。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{暴力痛点 $\to$ 指纹哈希直觉}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{暴力}：把每个单词和已有各组代表逐一比对，时间高达 $O(n^2 k)$。
+        \item \textbf{核心观察}：异位词只要提取出\textbf{唯一的“规范指纹”}，指纹相同的就一定属于同一组。
+        \item \textbf{两种指纹对比}：
+          \begin{enumerate}
+            \item 排序后的字符串：\texttt{tuple(sorted(s))}，单串 $O(k\log k)$；
+            \item \textbf{26 维计数元组}：统计 \texttt{a..z} 次数转 \texttt{tuple}，单串仅 $O(k)$，更快！
+          \end{enumerate}
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{strs = ["eat","tea","tan","ate","nat","bat"]}}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.26}
+    \begin{tabularx}{\linewidth}{@{}ccX@{}}
+      \toprule
+      单词 & 计数指纹（简写） & 归入分组 \\
+      \midrule
+      \texttt{"eat"} & \texttt{a:1, e:1, t:1} & 组 1：\texttt{["eat"]} \\
+      \texttt{"tea"} & \texttt{a:1, e:1, t:1} & 组 1：\texttt{["eat","tea"]} \\
+      \texttt{"tan"} & \texttt{a:1, n:1, t:1} & 组 2：\texttt{["tan"]} \\
+      \texttt{"ate"} & \texttt{a:1, e:1, t:1} & 组 1：\texttt{["eat","tea","ate"]} \\
+      \texttt{"nat"} & \texttt{a:1, n:1, t:1} & 组 2：\texttt{["tan","nat"]} \\
+      \texttt{"bat"} & \texttt{a:1, b:1, t:1} & 组 3：\texttt{["bat"]} \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch01}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 2：LeetCode 49（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{49\quad 字母异位词分组（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+from collections import defaultdict
+
+def groupAnagrams(strs: list[str]):
+    groups = defaultdict(list)
+
+    for s in strs:
+        cnt = [0] * 26
+        for ch in s:
+            cnt[ord(ch) - ord('a')] += 1
+        groups[tuple(cnt)].append(s)
+
+    return list(groups.values())
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      设 $n$ 为词数、$k$ 为最大词长：\textbf{时间 $O(n(k+26))$}；\textbf{空间 $O(nk)$}（存储全部字符串与计数键）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L4}：\texttt{defaultdict(list)} 自动为新指纹创建空列表。
+        \item \textbf{L7--L9}：为当前单词建立 26 维频次数组，统计每个小写字母出现次数。
+        \item \textbf{L10}：把列表转为不可变的 \texttt{tuple(cnt)} 作为字典键，将原串加入对应组。
+        \item \textbf{L12}：提取所有分组列表作为答案返回。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{直接拿 \texttt{list} 当键}：Python 中 \texttt{list} 不可哈希会报 \texttt{TypeError}，必须转 \texttt{tuple}。
+        \item \textbf{字符范围假设}：若面试追问含大小写或 Unicode，可改用 \texttt{"".join(sorted(s))} 作键。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch01}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 3：LeetCode 128（第 1 页：题意与推演）
+% ============================================================
+\begin{frame}[label=q128]{128\quad 最长连续序列（1/2：思路与逐步推演）}
+\textbf{\small 题意：}给定未排序整数数组 \texttt{nums}，找出数字连续的最长序列长度（不要求在原数组中连续），要求时间复杂度 \textbf{$O(n)$}。
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{为什么不排序？如何做到 $O(n)$？}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{排序痛点}：先排序再扫需 $O(n\log n)$，不满足题目 $O(n)$ 限制。
+        \item \textbf{朴素哈希痛点}：对每个 $x$ 都往右数 $x+1, x+2,\dots$ 会重复数同一条链，退化到 $O(n^2)$。
+        \item \textbf{破局关键}：只在 \textcolor{ink}{\textbf{\texttt{x - 1 not in num\_set}}} 时才启动计数——也就是说，\textbf{只从每条连续段的真正起点出发}！
+        \item 这样每条连续段只被从头到尾数一次，每个元素最多被访问 2 次，总时间严格 $O(n)$。
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \textbf{\small\textcolor{ink}{推演：\texttt{nums = [100, 4, 200, 1, 3, 2]}}}
+    \vspace{2pt}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabularx}{\linewidth}{@{}cccX@{}}
+      \toprule
+      $x$ & $x-1$ 在集合？ & 是否起点 & 动作与长度 \\
+      \midrule
+      100 & 否（无 99） & \textcolor{ink}{\textbf{是}} & 数 \texttt{100}，长度 1 \\
+      4 & 是（有 3） & 否 & \textcolor{muted}{直接跳过} \\
+      200 & 否（无 199） & \textcolor{ink}{\textbf{是}} & 数 \texttt{200}，长度 1 \\
+      1 & 否（无 0） & \textcolor{ink}{\textbf{是}} & 数 \texttt{1$\to$2$\to$3$\to$4}，\textcolor{ink}{\textbf{长度 4}} \\
+      3 & 是（有 2） & 否 & \textcolor{muted}{直接跳过} \\
+      2 & 是（有 1） & 否 & \textcolor{muted}{直接跳过} \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch01}{\scriptsize 返回本章目录}
+\end{frame}
+
+% ============================================================
+% 例题 3：LeetCode 128（第 2 页：纯净代码 + 逐行拆解）
+% ============================================================
+\begin{frame}[fragile]{128\quad 最长连续序列（2/2：完整代码与逐行说明）}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def longestConsecutive(nums: list[int]) -> int:
+    num_set = set(nums)
+    best = 0
+
+    for x in num_set:
+        if x - 1 not in num_set:
+            cur = x
+            while cur + 1 in num_set:
+                cur += 1
+            best = max(best, cur - x + 1)
+
+    return best
+\end{lstlisting}
+    \begin{exampleblock}{复杂度}
+      \scriptsize
+      \textbf{时间 $O(n)$}（外层遍历集合 + 内层 \texttt{while} 全局累计不超过 $n$ 次）；\textbf{空间 $O(n)$}（哈希集合）。
+    \end{exampleblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{逐行作用}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{L2}：将数组转为集合，同时实现去重和 $O(1)$ 查找。
+        \item \textbf{L5--L6}：遍历去重后的集合，仅当 $x-1$ 不存在时确认 $x$ 是连续段起点。
+        \item \textbf{L7--L9}：从起点 $x$ 不断向右试探 $cur + 1$，直到断链。
+        \item \textbf{L10}：用段长 \texttt{cur - x + 1} 更新全局最大值。
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{高频易错点}
+      \scriptsize
+      \begin{enumerate}
+        \item \textbf{L5 写成 \texttt{for x in nums}}：若数组有大量重复的起点值，会反复走内层 \texttt{while} 导致超时！必须遍历 \texttt{num\_set}。
+        \item \textbf{空数组边界}：\texttt{nums = []} 时循环不执行，直接返回 \texttt{best = 0}，无需特判。
+      \end{enumerate}
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\vfill\hfill\hyperlink{ch01}{\scriptsize 返回本章目录}
+\end{frame}
+
+\ifdefined\MASTERDOC\else
+\end{document}
+\fi
