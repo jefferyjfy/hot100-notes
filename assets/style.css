@@ -941,3 +941,8 @@ footer.chapter-footer {
     text-align: left;
   }
 }
+.problem-details { margin: 12px 0 24px; border: 1px solid #d4dfed; border-radius: 8px; background: #f7f9fc; }
+.problem-details > summary { padding: 12px 16px; cursor: pointer; color: #254979; font-size: 15px; font-weight: 600; }
+.problem-description { padding: 0 18px 18px; }
+.problem-description > a { display: inline-block; margin-top: 10px; text-decoration: underline; text-underline-offset: 3px; }
+.problem-details > summary:focus-visible { outline: 2px solid #4a6fa5; outline-offset: 2px; }

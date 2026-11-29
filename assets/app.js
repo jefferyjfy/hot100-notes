@@ -168,3 +168,134 @@
     { passive: true }
   );
 })();
+
+(function () {
+  const problemSlugs = {
+  "1": "two-sum",
+  "2": "add-two-numbers",
+  "3": "longest-substring-without-repeating-characters",
+  "4": "median-of-two-sorted-arrays",
+  "5": "longest-palindromic-substring",
+  "11": "container-with-most-water",
+  "15": "3sum",
+  "17": "letter-combinations-of-a-phone-number",
+  "19": "remove-nth-node-from-end-of-list",
+  "20": "valid-parentheses",
+  "21": "merge-two-sorted-lists",
+  "22": "generate-parentheses",
+  "23": "merge-k-sorted-lists",
+  "24": "swap-nodes-in-pairs",
+  "25": "reverse-nodes-in-k-group",
+  "31": "next-permutation",
+  "32": "longest-valid-parentheses",
+  "33": "search-in-rotated-sorted-array",
+  "34": "find-first-and-last-position-of-element-in-sorted-array",
+  "35": "search-insert-position",
+  "39": "combination-sum",
+  "41": "first-missing-positive",
+  "42": "trapping-rain-water",
+  "45": "jump-game-ii",
+  "46": "permutations",
+  "48": "rotate-image",
+  "49": "group-anagrams",
+  "51": "n-queens",
+  "53": "maximum-subarray",
+  "54": "spiral-matrix",
+  "55": "jump-game",
+  "56": "merge-intervals",
+  "62": "unique-paths",
+  "64": "minimum-path-sum",
+  "70": "climbing-stairs",
+  "72": "edit-distance",
+  "73": "set-matrix-zeroes",
+  "74": "search-a-2d-matrix",
+  "75": "sort-colors",
+  "76": "minimum-window-substring",
+  "78": "subsets",
+  "79": "word-search",
+  "84": "largest-rectangle-in-histogram",
+  "94": "binary-tree-inorder-traversal",
+  "98": "validate-binary-search-tree",
+  "101": "symmetric-tree",
+  "102": "binary-tree-level-order-traversal",
+  "104": "maximum-depth-of-binary-tree",
+  "105": "construct-binary-tree-from-preorder-and-inorder-traversal",
+  "108": "convert-sorted-array-to-binary-search-tree",
+  "114": "flatten-binary-tree-to-linked-list",
+  "118": "pascals-triangle",
+  "121": "best-time-to-buy-and-sell-stock",
+  "124": "binary-tree-maximum-path-sum",
+  "128": "longest-consecutive-sequence",
+  "131": "palindrome-partitioning",
+  "136": "single-number",
+  "138": "copy-list-with-random-pointer",
+  "139": "word-break",
+  "141": "linked-list-cycle",
+  "142": "linked-list-cycle-ii",
+  "146": "lru-cache",
+  "148": "sort-list",
+  "152": "maximum-product-subarray",
+  "153": "find-minimum-in-rotated-sorted-array",
+  "155": "min-stack",
+  "160": "intersection-of-two-linked-lists",
+  "169": "majority-element",
+  "189": "rotate-array",
+  "198": "house-robber",
+  "199": "binary-tree-right-side-view",
+  "200": "number-of-islands",
+  "206": "reverse-linked-list",
+  "207": "course-schedule",
+  "208": "implement-trie-prefix-tree",
+  "215": "kth-largest-element-in-an-array",
+  "226": "invert-binary-tree",
+  "230": "kth-smallest-element-in-a-bst",
+  "234": "palindrome-linked-list",
+  "236": "lowest-common-ancestor-of-a-binary-tree",
+  "238": "product-of-array-except-self",
+  "239": "sliding-window-maximum",
+  "240": "search-a-2d-matrix-ii",
+  "279": "perfect-squares",
+  "283": "move-zeroes",
+  "287": "find-the-duplicate-number",
+  "295": "find-median-from-data-stream",
+  "300": "longest-increasing-subsequence",
+  "322": "coin-change",
+  "347": "top-k-frequent-elements",
+  "394": "decode-string",
+  "416": "partition-equal-subset-sum",
+  "437": "path-sum-iii",
+  "438": "find-all-anagrams-in-a-string",
+  "543": "diameter-of-binary-tree",
+  "560": "subarray-sum-equals-k",
+  "739": "daily-temperatures",
+  "763": "partition-labels",
+  "994": "rotting-oranges",
+  "1143": "longest-common-subsequence"
+};
+  document.querySelectorAll('main h2[id^="p"]').forEach((heading) => {
+    const slug = problemSlugs[heading.id.slice(1)];
+    if (!slug || heading.nextElementSibling?.classList.contains("problem-details")) return;
+    let description = heading.nextElementSibling;
+    while (description && description.tagName !== "H2") {
+      if (description.tagName === "P" && description.textContent.includes("题意")) break;
+      description = description.nextElementSibling;
+    }
+    const details = document.createElement("details");
+    details.className = "problem-details";
+    const summary = document.createElement("summary");
+    summary.textContent = "查看题目 · 题意摘要与力扣原题";
+    details.appendChild(summary);
+    const content = document.createElement("div");
+    content.className = "problem-description";
+    if (description?.tagName === "P") content.appendChild(description);
+    const link = document.createElement("a");
+    link.href = "https://leetcode.cn/problems/" + slug + "/description/";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "在力扣打开原题 ↗";
+    content.appendChild(link);
+    details.appendChild(content);
+    heading.after(details);
+  });
+})();
+
