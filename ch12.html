@@ -1,4 +1,41 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>堆与TopK · HOT 100 算法精讲</title><style>*{box-sizing:border-box}html{scroll-padding:20px}body{margin:0;color:#263c43;font:17px/1.8 'Microsoft YaHei',sans-serif}a{color:#18604c;text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:285px;padding:24px 18px;background:#f4f7f5;border-right:1px solid #dbe3df;overflow:auto}aside a{display:block;text-decoration:none;padding:4px 8px}aside a:hover,aside a:focus{background:#dcebe4}summary{cursor:pointer;font-weight:bold}aside>details>summary{font-size:21px;margin-bottom:12px}aside details details{margin:8px 0}aside details details summary{font-size:15px}aside details details a{font-size:14px;margin-left:10px}main{max-width:1260px;margin-left:285px;padding:44px clamp(20px,5vw,85px) 15vh}h1,h2,h3,h4{line-height:1.45}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:28px;border-top:1px solid #ccdcd6;padding-top:22px}h3{font-size:22px;margin-top:32px}h4{font-size:18px;color:#26574b;margin:20px 0 6px}p{margin:8px 0}li{margin:4px 0}pre{background:#162c30;color:#edf6f4;padding:18px;overflow:auto;border-radius:8px;font:15px/1.7 Consolas,monospace}p code,li code,td code{font-size:.93em;background:#eff4f2;padding:1px 3px}.table{overflow:auto}table{border-collapse:collapse;font-size:15px;margin:12px 0}td{border:1px solid #d5e1dd;padding:6px 10px}tr:first-child{background:#edf5f1}footer{margin-top:40px}.contents{padding-left:0;list-style:none}.contents li{border-bottom:1px solid #dce4e1;padding:7px 0}.contents small{color:#60736d;margin-left:12px}@media(max-width:760px){aside{position:static;width:auto;border-bottom:1px solid #dbe3df;padding:10px 16px}main{margin:0;padding:18px 16px 12vh}pre{font-size:13px}}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><aside><details open id="menu"><summary>HOT 100 算法精讲</summary><nav><a href="index.html">全书目录</a><details ><summary>01 · 哈希表</summary><a href="ch01.html">本章提要与通用框架</a><a href="ch01.html#p1">1 · 两数之和</a><a href="ch01.html#p49">49 · 字母异位词分组</a><a href="ch01.html#p128">128 · 最长连续序列</a></details><details ><summary>02 · 双指针</summary><a href="ch02.html">本章提要与通用框架</a><a href="ch02.html#p283">283 · 移动零</a><a href="ch02.html#p11">11 · 盛最多水的容器</a><a href="ch02.html#p15">15 · 三数之和</a><a href="ch02.html#p42">42 · 接雨水</a><a href="ch02.html#p75">75 · 颜色分类</a></details><details ><summary>03 · 滑动窗口与单调队列</summary><a href="ch03.html">本章提要与通用框架</a><a href="ch03.html#p3">3 · 无重复字符的最长子串</a><a href="ch03.html#p438">438 · 找到字符串中所有字母异位词</a><a href="ch03.html#p76">76 · 最小覆盖子串</a><a href="ch03.html#p239">239 · 滑动窗口最大值</a></details><details ><summary>04 · 前缀和与数组技巧</summary><a href="ch04.html">本章提要与通用框架</a><a href="ch04.html#p560">560 · 和为 K 的子数组</a><a href="ch04.html#p437">437 · 路径总和 III</a><a href="ch04.html#p56">56 · 合并区间</a><a href="ch04.html#p189">189 · 轮转数组</a><a href="ch04.html#p238">238 · 除了自身以外数组的乘积</a><a href="ch04.html#p41">41 · 缺失的第一个正数</a></details><details ><summary>05 · 矩阵与网格技巧</summary><a href="ch05.html">本章提要与通用框架</a><a href="ch05.html#p73">73 · 矩阵置零</a><a href="ch05.html#p54">54 · 螺旋矩阵</a><a href="ch05.html#p48">48 · 旋转图像</a><a href="ch05.html#p240">240 · 搜索二维矩阵 II</a></details><details ><summary>06 · 链表高频套路</summary><a href="ch06.html">本章提要与通用框架</a><a href="ch06.html#p160">160 · 相交链表</a><a href="ch06.html#p206">206 · 反转链表</a><a href="ch06.html#p234">234 · 回文链表</a><a href="ch06.html#p141">141 · 环形链表</a><a href="ch06.html#p142">142 · 环形链表 II</a><a href="ch06.html#p21">21 · 合并两个有序链表</a><a href="ch06.html#p2">2 · 两数相加</a><a href="ch06.html#p19">19 · 删除链表的倒数第 N 个结点</a><a href="ch06.html#p24">24 · 两两交换链表中的节点</a><a href="ch06.html#p25">25 · K 个一组翻转链表</a><a href="ch06.html#p138">138 · 随机链表的复制</a><a href="ch06.html#p148">148 · 排序链表</a><a href="ch06.html#p23">23 · 合并 K 个升序链表</a><a href="ch06.html#p146">146 · LRU 缓存</a></details><details ><summary>07 · 二叉树核心遍历与构造</summary><a href="ch07.html">本章提要与通用框架</a><a href="ch07.html#p94">94 · 二叉树的中序遍历</a><a href="ch07.html#p104">104 · 二叉树的最大深度</a><a href="ch07.html#p226">226 · 翻转二叉树</a><a href="ch07.html#p101">101 · 对称二叉树</a><a href="ch07.html#p543">543 · 二叉树的直径</a><a href="ch07.html#p102">102 · 二叉树的层序遍历</a><a href="ch07.html#p108">108 · 将有序数组转换为二叉搜索树</a><a href="ch07.html#p98">98 · 验证二叉搜索树</a><a href="ch07.html#p230">230 · 二叉搜索树中第 K 小的元素</a><a href="ch07.html#p199">199 · 二叉树的右视图</a><a href="ch07.html#p114">114 · 二叉树展开为链表</a><a href="ch07.html#p105">105 · 从前序与中序遍历序列构造二叉树</a><a href="ch07.html#p236">236 · 二叉树的最近公共祖先</a><a href="ch07.html#p124">124 · 二叉树中的最大路径和</a></details><details ><summary>08 · 图论搜索与前缀树</summary><a href="ch08.html">本章提要与通用框架</a><a href="ch08.html#p200">200 · 岛屿数量</a><a href="ch08.html#p994">994 · 腐烂的橘子</a><a href="ch08.html#p207">207 · 课程表</a><a href="ch08.html#p208">208 · 实现 Trie (前缀树)</a></details><details ><summary>09 · 回溯与剪枝</summary><a href="ch09.html">本章提要与通用框架</a><a href="ch09.html#p46">46 · 全排列</a><a href="ch09.html#p78">78 · 子集</a><a href="ch09.html#p17">17 · 电话号码的字母组合</a><a href="ch09.html#p39">39 · 组合总和</a><a href="ch09.html#p22">22 · 括号生成</a><a href="ch09.html#p79">79 · 单词搜索</a><a href="ch09.html#p131">131 · 分割回文串</a><a href="ch09.html#p51">51 · N 皇后</a></details><details ><summary>10 · 二分查找</summary><a href="ch10.html">本章提要与通用框架</a><a href="ch10.html#p35">35 · 搜索插入位置</a><a href="ch10.html#p74">74 · 搜索二维矩阵</a><a href="ch10.html#p34">34 · 查找元素的第一个和最后一个位置</a><a href="ch10.html#p33">33 · 搜索旋转排序数组</a><a href="ch10.html#p153">153 · 寻找旋转排序数组中的最小值</a><a href="ch10.html#p4">4 · 寻找两个正序数组的中位数</a></details><details ><summary>11 · 栈与单调栈</summary><a href="ch11.html">本章提要与通用框架</a><a href="ch11.html#p20">20 · 有效的括号</a><a href="ch11.html#p155">155 · 最小栈</a><a href="ch11.html#p394">394 · 字符串解码</a><a href="ch11.html#p739">739 · 每日温度</a><a href="ch11.html#p84">84 · 柱状图中最大的矩形</a></details><details open><summary>12 · 堆与TopK</summary><a href="ch12.html">本章提要与通用框架</a><a href="ch12.html#p215">215 · 数组中的第 K 个最大元素</a><a href="ch12.html#p347">347 · 前 K 个高频元素</a><a href="ch12.html#p295">295 · 数据流的中位数</a></details><details ><summary>13 · 贪心与位运算数学技巧</summary><a href="ch13.html">本章提要与通用框架</a><a href="ch13.html#p121">121 · 买卖股票的最佳时机</a><a href="ch13.html#p55">55 · 跳跃游戏</a><a href="ch13.html#p45">45 · 跳跃游戏 II</a><a href="ch13.html#p763">763 · 划分字母区间</a><a href="ch13.html#p136">136 · 只出现一次的数字</a><a href="ch13.html#p169">169 · 多数元素</a><a href="ch13.html#p31">31 · 下一个排列</a><a href="ch13.html#p287">287 · 寻找重复数</a></details><details ><summary>14 · 一维动态规划与背包</summary><a href="ch14.html">本章提要与通用框架</a><a href="ch14.html#p70">70 · 爬楼梯</a><a href="ch14.html#p118">118 · 杨辉三角</a><a href="ch14.html#p198">198 · 打家劫舍</a><a href="ch14.html#p279">279 · 完全平方数</a><a href="ch14.html#p322">322 · 零钱兑换</a><a href="ch14.html#p139">139 · 单词拆分</a><a href="ch14.html#p300">300 · 最长递增子序列</a><a href="ch14.html#p53">53 · 最大子数组和</a><a href="ch14.html#p152">152 · 乘积最大子数组</a><a href="ch14.html#p416">416 · 分割等和子集</a><a href="ch14.html#p32">32 · 最长有效括号</a></details><details ><summary>15 · 二维与多维动态规划</summary><a href="ch15.html">本章提要与通用框架</a><a href="ch15.html#p62">62 · 不同路径</a><a href="ch15.html#p64">64 · 最小路径和</a><a href="ch15.html#p5">5 · 最长回文子串</a><a href="ch15.html#p1143">1143 · 最长公共子序列</a><a href="ch15.html#p72">72 · 编辑距离</a></details></nav></details></aside><main><h1>12 · 堆与TopK</h1><p><a href="ch12.pdf">阅读本章 PDF</a>　<a href="ch12.tex" download>下载 TeX 源码</a></p><h3>第 12 章  堆与 Top-K：只维护最关心的那几个最值</h3><h4>大白话理解（把它当成“VIP 席位榜单”）</h4>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>12 · 堆与TopK · HOT 100 算法精讲</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+<div class="mobile-bar"><a class="brand-link" href="index.html"><span class="brand-badge">100</span>HOT 100 算法精讲</a><button type="button" class="menu-btn" id="mobile-menu-btn">目录</button></div>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<aside>
+  <div class="sidebar-head">
+    <a class="brand-link" href="index.html"><span class="brand-badge">100</span>HOT 100 算法精讲</a>
+    <div class="sidebar-search-wrap">
+      <span class="sidebar-search-icon">⌕</span>
+      <input type="search" id="sidebar-search" class="sidebar-search" placeholder="搜索题号、题名或算法..." autocomplete="off">
+    </div>
+  </div>
+  <div class="sidebar-nav-wrap">
+    <div id="search-results" class="search-results"></div>
+    <nav id="sidebar-nav-tree"><a class="nav-home" href="index.html">全书目录（15 章 · 100 题）</a><details><summary>01 · 哈希表</summary><a href="ch01.html">本章提要与通用框架</a><a href="ch01.html#p1">1 · 两数之和</a><a href="ch01.html#p49">49 · 字母异位词分组</a><a href="ch01.html#p128">128 · 最长连续序列</a></details><details><summary>02 · 双指针</summary><a href="ch02.html">本章提要与通用框架</a><a href="ch02.html#p283">283 · 移动零</a><a href="ch02.html#p11">11 · 盛最多水的容器</a><a href="ch02.html#p15">15 · 三数之和</a><a href="ch02.html#p42">42 · 接雨水</a><a href="ch02.html#p75">75 · 颜色分类</a></details><details><summary>03 · 滑动窗口与单调队列</summary><a href="ch03.html">本章提要与通用框架</a><a href="ch03.html#p3">3 · 无重复字符的最长子串</a><a href="ch03.html#p438">438 · 找到字符串中所有字母异位词</a><a href="ch03.html#p76">76 · 最小覆盖子串</a><a href="ch03.html#p239">239 · 滑动窗口最大值</a></details><details><summary>04 · 前缀和与数组技巧</summary><a href="ch04.html">本章提要与通用框架</a><a href="ch04.html#p560">560 · 和为 K 的子数组</a><a href="ch04.html#p437">437 · 路径总和 III</a><a href="ch04.html#p56">56 · 合并区间</a><a href="ch04.html#p189">189 · 轮转数组</a><a href="ch04.html#p238">238 · 除了自身以外数组的乘积</a><a href="ch04.html#p41">41 · 缺失的第一个正数</a></details><details><summary>05 · 矩阵与网格技巧</summary><a href="ch05.html">本章提要与通用框架</a><a href="ch05.html#p73">73 · 矩阵置零</a><a href="ch05.html#p54">54 · 螺旋矩阵</a><a href="ch05.html#p48">48 · 旋转图像</a><a href="ch05.html#p240">240 · 搜索二维矩阵 II</a></details><details><summary>06 · 链表高频套路</summary><a href="ch06.html">本章提要与通用框架</a><a href="ch06.html#p160">160 · 相交链表</a><a href="ch06.html#p206">206 · 反转链表</a><a href="ch06.html#p234">234 · 回文链表</a><a href="ch06.html#p141">141 · 环形链表</a><a href="ch06.html#p142">142 · 环形链表 II</a><a href="ch06.html#p21">21 · 合并两个有序链表</a><a href="ch06.html#p2">2 · 两数相加</a><a href="ch06.html#p19">19 · 删除链表的倒数第 N 个结点</a><a href="ch06.html#p24">24 · 两两交换链表中的节点</a><a href="ch06.html#p25">25 · K 个一组翻转链表</a><a href="ch06.html#p138">138 · 随机链表的复制</a><a href="ch06.html#p148">148 · 排序链表</a><a href="ch06.html#p23">23 · 合并 K 个升序链表</a><a href="ch06.html#p146">146 · LRU 缓存</a></details><details><summary>07 · 二叉树核心遍历与构造</summary><a href="ch07.html">本章提要与通用框架</a><a href="ch07.html#p94">94 · 二叉树的中序遍历</a><a href="ch07.html#p104">104 · 二叉树的最大深度</a><a href="ch07.html#p226">226 · 翻转二叉树</a><a href="ch07.html#p101">101 · 对称二叉树</a><a href="ch07.html#p543">543 · 二叉树的直径</a><a href="ch07.html#p102">102 · 二叉树的层序遍历</a><a href="ch07.html#p108">108 · 将有序数组转换为二叉搜索树</a><a href="ch07.html#p98">98 · 验证二叉搜索树</a><a href="ch07.html#p230">230 · 二叉搜索树中第 K 小的元素</a><a href="ch07.html#p199">199 · 二叉树的右视图</a><a href="ch07.html#p114">114 · 二叉树展开为链表</a><a href="ch07.html#p105">105 · 从前序与中序遍历序列构造二叉树</a><a href="ch07.html#p236">236 · 二叉树的最近公共祖先</a><a href="ch07.html#p124">124 · 二叉树中的最大路径和</a></details><details><summary>08 · 图论搜索与前缀树</summary><a href="ch08.html">本章提要与通用框架</a><a href="ch08.html#p200">200 · 岛屿数量</a><a href="ch08.html#p994">994 · 腐烂的橘子</a><a href="ch08.html#p207">207 · 课程表</a><a href="ch08.html#p208">208 · 实现 Trie (前缀树)</a></details><details><summary>09 · 回溯与剪枝</summary><a href="ch09.html">本章提要与通用框架</a><a href="ch09.html#p46">46 · 全排列</a><a href="ch09.html#p78">78 · 子集</a><a href="ch09.html#p17">17 · 电话号码的字母组合</a><a href="ch09.html#p39">39 · 组合总和</a><a href="ch09.html#p22">22 · 括号生成</a><a href="ch09.html#p79">79 · 单词搜索</a><a href="ch09.html#p131">131 · 分割回文串</a><a href="ch09.html#p51">51 · N 皇后</a></details><details><summary>10 · 二分查找</summary><a href="ch10.html">本章提要与通用框架</a><a href="ch10.html#p35">35 · 搜索插入位置</a><a href="ch10.html#p74">74 · 搜索二维矩阵</a><a href="ch10.html#p34">34 · 查找元素的第一个和最后一个位置</a><a href="ch10.html#p33">33 · 搜索旋转排序数组</a><a href="ch10.html#p153">153 · 寻找旋转排序数组中的最小值</a><a href="ch10.html#p4">4 · 寻找两个正序数组的中位数</a></details><details><summary>11 · 栈与单调栈</summary><a href="ch11.html">本章提要与通用框架</a><a href="ch11.html#p20">20 · 有效的括号</a><a href="ch11.html#p155">155 · 最小栈</a><a href="ch11.html#p394">394 · 字符串解码</a><a href="ch11.html#p739">739 · 每日温度</a><a href="ch11.html#p84">84 · 柱状图中最大的矩形</a></details><details open><summary>12 · 堆与TopK</summary><a href="ch12.html">本章提要与通用框架</a><a href="ch12.html#p215">215 · 数组中的第 K 个最大元素</a><a href="ch12.html#p347">347 · 前 K 个高频元素</a><a href="ch12.html#p295">295 · 数据流的中位数</a></details><details><summary>13 · 贪心与位运算数学技巧</summary><a href="ch13.html">本章提要与通用框架</a><a href="ch13.html#p121">121 · 买卖股票的最佳时机</a><a href="ch13.html#p55">55 · 跳跃游戏</a><a href="ch13.html#p45">45 · 跳跃游戏 II</a><a href="ch13.html#p763">763 · 划分字母区间</a><a href="ch13.html#p136">136 · 只出现一次的数字</a><a href="ch13.html#p169">169 · 多数元素</a><a href="ch13.html#p31">31 · 下一个排列</a><a href="ch13.html#p287">287 · 寻找重复数</a></details><details><summary>14 · 一维动态规划与背包</summary><a href="ch14.html">本章提要与通用框架</a><a href="ch14.html#p70">70 · 爬楼梯</a><a href="ch14.html#p118">118 · 杨辉三角</a><a href="ch14.html#p198">198 · 打家劫舍</a><a href="ch14.html#p279">279 · 完全平方数</a><a href="ch14.html#p322">322 · 零钱兑换</a><a href="ch14.html#p139">139 · 单词拆分</a><a href="ch14.html#p300">300 · 最长递增子序列</a><a href="ch14.html#p53">53 · 最大子数组和</a><a href="ch14.html#p152">152 · 乘积最大子数组</a><a href="ch14.html#p416">416 · 分割等和子集</a><a href="ch14.html#p32">32 · 最长有效括号</a></details><details><summary>15 · 二维与多维动态规划</summary><a href="ch15.html">本章提要与通用框架</a><a href="ch15.html#p62">62 · 不同路径</a><a href="ch15.html#p64">64 · 最小路径和</a><a href="ch15.html#p5">5 · 最长回文子串</a><a href="ch15.html#p1143">1143 · 最长公共子序列</a><a href="ch15.html#p72">72 · 编辑距离</a></details></nav>
+  </div>
+</aside>
+<main>
+<header class="chapter-header">
+  <div class="breadcrumb"><a href="index.html">全书目录</a> / 第 12 章</div>
+  <h1>12 · 堆与TopK</h1>
+  <div class="chapter-toolbar">
+    <a class="chip-link primary" href="ch12.pdf" target="_blank">阅读本章 PDF</a>
+    <a class="chip-link" href="ch12.tex" download>下载本章 TeX 源码</a>
+    <a class="chip-link" href="hot100.pdf" target="_blank">全书合集 PDF</a>
+    <a class="chip-link" href="index.html">返回全书目录</a>
+  </div>
+</header>
+<h3>第 12 章  堆与 Top-K：只维护最关心的那几个最值</h3><h4>大白话理解（把它当成“VIP 席位榜单”）</h4>
 <p>全排序要花 \(O(n \log n)\) 把所有人的名次都排出来；但很多题只关心<strong>前 \(k\) 名</strong>或<strong>动态插入时的中位数</strong>。<br></p>
 <p><strong>堆（优先队列）</strong>像一个自动把最值顶到门口的榜单：</p>
 <ul>
@@ -32,9 +69,9 @@ for x in nums:
         heapq.heapreplace(heap, x)</code></pre>
 <h4>行号对照说明</h4>
 <ul>
-<li><strong>L5--L6</strong>：席位还没满 \(k\) 个时，直接入堆占位。
+<li><strong>L5–L6</strong>：席位还没满 \(k\) 个时，直接入堆占位。
 </li>
-<li><strong>L7--L8</strong>：席位已满且新人 <code>x</code> 严格大于守门员 <code>heap[0]</code>，用 <code>heapreplace</code> 一步完成弹出堆顶 + 压入新人。
+<li><strong>L7–L8</strong>：席位已满且新人 <code>x</code> 严格大于守门员 <code>heap[0]</code>，用 <code>heapreplace</code> 一步完成弹出堆顶 + 压入新人。
 </li>
 <li>循环结束后，<code>heap</code> 里留下的就是最大的 \(k\) 个数，堆顶 <code>heap[0]</code> 恰好是第 \(k\) 大。
 </li></ul>
@@ -68,9 +105,9 @@ def findKthLargest(nums: list[int], k: int):
 <ul>
 <li><strong>L4</strong>：初始化空列表作为小顶堆，容量上限为 <code>k</code>。
 </li>
-<li><strong>L6--L7</strong>：前 <code>k</code> 个元素直接入堆填满席位。
+<li><strong>L6–L7</strong>：前 <code>k</code> 个元素直接入堆填满席位。
 </li>
-<li><strong>L8--L9</strong>：后续元素只有严格大于堆顶门槛时，才替换掉当前最小值并下沉调整。
+<li><strong>L8–L9</strong>：后续元素只有严格大于堆顶门槛时，才替换掉当前最小值并下沉调整。
 </li>
 <li><strong>L10</strong>：遍历结束后，<code>heap[0]</code> 即为前 \(k\) 大中最小的那个——第 \(k\) 大元素。
 </li></ul>
@@ -105,7 +142,7 @@ def topKFrequent(nums: list[int], k: int):
 <ul>
 <li><strong>L5</strong>：<code>Counter</code> 统计每个数字的出现次数。
 </li>
-<li><strong>L7--L11</strong>：遍历所有 <code>(num, freq)</code>，用容量 \(k\) 的小顶堆维护频次最高的前 \(k\) 项；注意入堆元组写成 <code>(freq, num)</code>。
+<li><strong>L7–L11</strong>：遍历所有 <code>(num, freq)</code>，用容量 \(k\) 的小顶堆维护频次最高的前 \(k\) 项；注意入堆元组写成 <code>(freq, num)</code>。
 </li>
 <li><strong>L12</strong>：列表推导提取堆中保留的 \(k\) 个数字返回。
 </li></ul>
@@ -153,17 +190,25 @@ class MedianFinder:
 <p><strong><code>addNum</code> 时间 \(O(\log n)\)</strong>，<strong><code>findMedian</code> 时间 \(O(1)\)</strong>；<strong>空间 \(O(n)\)</strong>。</p>
 <h4>逐行作用</h4>
 <ul>
-<li><strong>L5--L6</strong>：<code>lo</code> 存相反数模拟大顶堆；<code>hi</code> 是标准小顶堆。
+<li><strong>L5–L6</strong>：<code>lo</code> 存相反数模拟大顶堆；<code>hi</code> 是标准小顶堆。
 </li>
-<li><strong>L9--L11</strong>：新数先过一遍 <code>lo</code>，将左半最大值转入 <code>hi</code>，确保 <code>lo</code> 所有元素 \(\le\) <code>hi</code> 所有元素。
+<li><strong>L9–L11</strong>：新数先过一遍 <code>lo</code>，将左半最大值转入 <code>hi</code>，确保 <code>lo</code> 所有元素 \(\le\) <code>hi</code> 所有元素。
 </li>
-<li><strong>L12--L14</strong>：若右堆比左堆多 1 个，把右堆最小值转回左堆，恢复 <code>len(lo) &gt;= len(hi)</code> 的平衡。
+<li><strong>L12–L14</strong>：若右堆比左堆多 1 个，把右堆最小值转回左堆，恢复 <code>len(lo) &gt;= len(hi)</code> 的平衡。
 </li>
-<li><strong>L17--L19</strong>：总数为奇数直接返回左堆顶 <code>-lo[0]</code>；偶数返回两堆顶平均值。
+<li><strong>L17–L19</strong>：总数为奇数直接返回左堆顶 <code>-lo[0]</code>；偶数返回两堆顶平均值。
 </li></ul>
 <h4>高频易错点</h4>
 <ol>
 <li><strong>忘记对 <code>lo</code> 的进出元素取负号（L9、L10、L14、L18、L19）</strong>：Python <code>heapq</code> 只有小顶堆，存和取都必须加负号。
 </li>
 <li><strong>直接按数量决定放左堆还是右堆</strong>：容易破坏“左堆 \(\le\) 右堆”的有序性；先“过左转右”再平衡最稳妥。
-</li></ol><footer><a href="index.html">返回全书目录</a></footer></main><script>if(innerWidth<=760)document.querySelector("#menu").open=false;</script></body></html>
+</li></ol>
+<footer class="chapter-footer">
+  <a class="nav-card prev" href="ch11.html"><small>← 上一章</small><strong>11 · 栈与单调栈</strong></a>
+  <a class="nav-center" href="index.html">全书目录</a>
+  <a class="nav-card next" href="ch13.html"><small>下一章 →</small><strong>13 · 贪心与位运算数学技巧</strong></a>
+</footer>
+</main>
+</body>
+</html>
